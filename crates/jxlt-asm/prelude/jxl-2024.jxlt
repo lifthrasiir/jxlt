@@ -166,3 +166,4 @@
 %field PrefixCode.hskip = u2
 %field PrefixCode.nsym_minus_1 = u2
 %field PrefixCode.tree_select = u1
+%field Noise.lut = u10

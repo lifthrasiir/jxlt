@@ -43,6 +43,9 @@ pub struct FrameInfo {
     pub num_groups: u64,
     pub xsize_blocks: u64,
     pub ysize_blocks: u64,
+    /// Frame size rounded up to whole blocks (unpadded for modular frames).
+    pub xsize_padded: u64,
+    pub ysize_padded: u64,
     pub xsize_dc_groups: u64,
     pub ysize_dc_groups: u64,
     pub num_dc_groups: u64,
@@ -233,6 +236,8 @@ pub fn frame_header(r: &mut Reader, img: &ImageInfo, is_preview: bool) -> R<Fram
     f.ysize = div_ceil(ys, f.upsampling as u64);
     f.xsize_blocks = div_ceil(f.xsize, 8 << maxh) << maxh;
     f.ysize_blocks = div_ceil(f.ysize, 8 << maxv) << maxv;
+    (f.xsize_padded, f.ysize_padded) =
+        if f.modular { (f.xsize, f.ysize) } else { (f.xsize_blocks * 8, f.ysize_blocks * 8) };
     f.xsize_groups = div_ceil(f.xsize, f.group_dim);
     f.ysize_groups = div_ceil(f.ysize, f.group_dim);
     f.xsize_dc_groups = div_ceil(f.xsize_blocks, f.group_dim);

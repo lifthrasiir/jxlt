@@ -1,0 +1,6 @@
+# Standard prelude for ISO/IEC 18181-1:2024 codestreams.
+# Flat tables only: encodings by name, never conditions.
+
+%def Toc = U32[u10 | u14+1024 | u22+17408 | u30+4211712]
+%field TOC.permuted = u1
+%field TOC.entry = Toc

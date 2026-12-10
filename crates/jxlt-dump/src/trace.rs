@@ -324,14 +324,12 @@ impl<'a> Reader<'a> {
         Ok(v)
     }
 
-    /// Reads padding up to a byte boundary.
+    /// Reads padding up to a byte boundary. A zero-width `align` is still
+    /// recorded: it keeps the layout of hand-edited text robust.
     pub fn align(&mut self) -> R<()> {
         let pos = self.pos;
         let n = ((8 - pos % 8) % 8) as u32;
-        if n == 0 {
-            return Ok(());
-        }
-        let v = self.read_untraced(n)?;
+        let v = if n == 0 { 0 } else { self.read_untraced(n)? };
         if v == 0 {
             self.toks.push(Tok::Align { pos });
         } else {

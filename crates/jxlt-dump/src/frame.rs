@@ -26,6 +26,10 @@ pub struct FrameInfo {
     pub x_qm_scale: u32,
     pub b_qm_scale: u32,
     pub num_passes: u32,
+    pub pass_shift: Vec<u32>,
+    pub downsample: Vec<u32>,
+    pub last_pass: Vec<u32>,
+    pub xyb: bool,
     pub dc_level: u32,
     pub custom_size: bool,
     pub frame_xsize: u64,
@@ -46,6 +50,9 @@ pub struct FrameInfo {
     /// Frame size rounded up to whole blocks (unpadded for modular frames).
     pub xsize_padded: u64,
     pub ysize_padded: u64,
+    /// Frame size before dividing by `upsampling`.
+    pub xsize_upsampled: u64,
+    pub ysize_upsampled: u64,
     pub xsize_dc_groups: u64,
     pub ysize_dc_groups: u64,
     pub num_dc_groups: u64,
@@ -100,6 +107,7 @@ pub fn frame_header(r: &mut Reader, img: &ImageInfo, is_preview: bool) -> R<Fram
             return r.invalid("only a regular frame can be a preview");
         }
         f.modular = r.bool("is_modular")?;
+        f.xyb = img.xyb_encoded;
         f.flags = r.u64("flags")?;
         if !img.xyb_encoded {
             f.do_ycbcr = r.bool("do_ycbcr")?;
@@ -140,16 +148,19 @@ pub fn frame_header(r: &mut Reader, img: &ImageInfo, is_preview: bool) -> R<Fram
                     return r.invalid("num_downsample > num_passes");
                 }
                 for _ in 0..f.num_passes - 1 {
-                    r.bits(2, "shift")?;
+                    let s = r.bits(2, "shift")? as u32;
+                    f.pass_shift.push(s);
                 }
                 for _ in 0..nd {
-                    r.u32([c(1), c(2), c(4), c(8)], "downsample")?;
+                    let ds = r.u32([c(1), c(2), c(4), c(8)], "downsample")?;
+                    f.downsample.push(ds);
                 }
                 for _ in 0..nd {
                     let lp = r.u32([c(0), c(1), c(2), d(3, 0)], "last_pass")?;
                     if lp >= f.num_passes {
                         return r.invalid("last_pass >= num_passes");
                     }
+                    f.last_pass.push(lp);
                 }
             }
             r.end();
@@ -232,6 +243,7 @@ pub fn frame_header(r: &mut Reader, img: &ImageInfo, is_preview: bool) -> R<Fram
     let maxh = f.chroma_modes.iter().map(|&m| hshift[m as usize]).max().unwrap();
     let maxv = f.chroma_modes.iter().map(|&m| vshift[m as usize]).max().unwrap();
     f.group_dim = 128 << f.group_size_shift;
+    (f.xsize_upsampled, f.ysize_upsampled) = (xs, ys);
     f.xsize = div_ceil(xs, f.upsampling as u64);
     f.ysize = div_ceil(ys, f.upsampling as u64);
     f.xsize_blocks = div_ceil(f.xsize, 8 << maxh) << maxh;
@@ -311,5 +323,48 @@ pub fn num_toc_entries(f: &FrameInfo) -> u64 {
         1
     } else {
         2 + f.num_dc_groups + f.num_groups * f.num_passes as u64
+    }
+}
+
+impl FrameInfo {
+    /// The range of channel shifts decoded in the given pass (libjxl's
+    /// `GetDownsamplingBracket`).
+    pub fn downsampling_bracket(&self, pass: u32) -> (i32, i32) {
+        let (mut min_shift, mut max_shift) = (3, 2);
+        let mut i = 0;
+        loop {
+            for (j, &lp) in self.last_pass.iter().enumerate() {
+                if i == lp {
+                    min_shift = match self.downsample[j] {
+                        8 => 3,
+                        4 => 2,
+                        2 => 1,
+                        _ => 0,
+                    };
+                }
+            }
+            if i == self.num_passes - 1 {
+                min_shift = 0;
+            }
+            if i == pass {
+                return (min_shift, max_shift);
+            }
+            max_shift = min_shift - 1;
+            i += 1;
+        }
+    }
+
+    /// Chroma shift of channel `c` (in Cb, Y, Cr order), as libjxl's
+    /// `YCbCrChromaSubsampling::HShift`.
+    pub fn hshift(&self, c: usize) -> u32 {
+        const H: [u32; 4] = [0, 1, 1, 0];
+        let max = self.chroma_modes.iter().map(|&m| H[m as usize]).max().unwrap();
+        max - H[self.chroma_modes[c] as usize]
+    }
+
+    pub fn vshift(&self, c: usize) -> u32 {
+        const V: [u32; 4] = [0, 1, 0, 1];
+        let max = self.chroma_modes.iter().map(|&m| V[m as usize]).max().unwrap();
+        max - V[self.chroma_modes[c] as usize]
     }
 }

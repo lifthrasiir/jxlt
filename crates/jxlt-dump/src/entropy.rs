@@ -604,6 +604,15 @@ fn context_map(r: &mut Reader, num_dist: u32) -> R<Vec<u8>> {
 }
 
 impl Code {
+    /// The only token a context can produce, if its histogram is degenerate.
+    pub fn degenerate(&self, ctx: u32) -> Option<u32> {
+        let cl = self.clusters[ctx as usize] as usize;
+        match &self.hists {
+            Hists::Prefix(h) => h[cl].single.map(|s| s as u32),
+            Hists::Ans { hists, .. } => hists[cl].dist.iter().position(|&d| d == 4096).map(|p| p as u32),
+        }
+    }
+
     /// Reads an entropy code for `num_ctx` contexts.
     pub fn parse(r: &mut Reader, num_ctx: u32) -> R<Code> {
         Self::parse_inner(r, num_ctx, true)

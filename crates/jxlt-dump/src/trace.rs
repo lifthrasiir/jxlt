@@ -13,6 +13,18 @@ pub enum Enc {
     Be(u32),
     /// Bytes printed as a string or hex string.
     Bytes(Vec<u8>),
+    /// A variable-length code, printed as its bits in stream order; the
+    /// value is the decoded meaning.
+    Code { pos: u64, nbits: u64 },
+}
+
+/// One bit-carrying part of an entropy-coded symbol.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Part {
+    /// Prefix codeword, in stream order.
+    Bits { pos: u64, nbits: u64 },
+    /// ANS refill or hybrid-uint extra bits.
+    U { n: u32, v: u64 },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -50,6 +62,10 @@ pub enum Tok {
     /// A zero-length label.
     Point(String),
     Splice { stream: String, from: u64, to: Option<u64> },
+    /// An entropy-coded symbol (frozen form).
+    Sym { annot: String, parts: Vec<Part> },
+    /// A non-emitting alternative interpretation, shown as hex bytes.
+    View { name: String, bytes: Vec<u8> },
 }
 
 #[derive(Debug, Clone)]
@@ -174,6 +190,9 @@ impl<'a> Reader<'a> {
     }
 
     pub fn bits(&mut self, n: u32, name: &str) -> R<u64> {
+        if n == 0 {
+            return Ok(0);
+        }
         let pos = self.pos;
         let v = self.read_untraced(n)?;
         self.push_field(name, Enc::U(n), v, if n >= 16 { Disp::Hex } else { Disp::Dec }, pos);
@@ -181,6 +200,9 @@ impl<'a> Reader<'a> {
     }
 
     pub fn bits_dec(&mut self, n: u32, name: &str) -> R<u64> {
+        if n == 0 {
+            return Ok(0);
+        }
         let v = self.bits(n, name)?;
         self.set_disp(Disp::Dec);
         Ok(v)
@@ -243,6 +265,24 @@ impl<'a> Reader<'a> {
         let v = self.read_untraced(16)? as u16;
         self.push_field(name, Enc::F16, v as u64, Disp::Dec, pos);
         Ok(v)
+    }
+
+    /// Runs `f` (which reads untraced) and records the bits it consumed as
+    /// one coded field whose value is the closure's result.
+    pub fn coded<T: Into<u64> + Copy>(&mut self, name: &str, f: impl FnOnce(&mut Self) -> R<T>) -> R<T> {
+        let pos = self.pos;
+        let v = f(self)?;
+        let nbits = self.pos - pos;
+        self.push_field(name, Enc::Code { pos, nbits }, v.into(), Disp::Dec, pos);
+        Ok(v)
+    }
+
+    /// Appends text to the annotation of the most recent symbol.
+    pub fn note_sym(&mut self, s: &str) {
+        if let Some(Tok::Sym { annot, .. }) = self.toks.last_mut() {
+            annot.push(' ');
+            annot.push_str(s);
+        }
     }
 
     /// Reads `n` bytes as one string-like field.
@@ -362,4 +402,25 @@ impl<'a> Reader<'a> {
     pub fn seek(&mut self, pos: u64) {
         self.pos = pos;
     }
+}
+
+/// Formats a list compactly, collapsing runs (`0*41`).
+pub fn compact_list<T: PartialEq + std::fmt::Display>(v: &[T]) -> String {
+    let mut parts = Vec::new();
+    let mut i = 0;
+    while i < v.len() {
+        let mut j = i + 1;
+        while j < v.len() && v[j] == v[i] {
+            j += 1;
+        }
+        if j - i >= 3 {
+            parts.push(format!("{}*{}", v[i], j - i));
+        } else {
+            for x in &v[i..j] {
+                parts.push(x.to_string());
+            }
+        }
+        i = j;
+    }
+    format!("[{}]", parts.join(" "))
 }

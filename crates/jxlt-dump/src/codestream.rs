@@ -2,6 +2,7 @@
 
 use crate::frame::{FrameInfo, TOC_DIST, frame_header, num_toc_entries, section_kind};
 use crate::headers::{ImageInfo, custom_transform_data, image_metadata, size_header};
+use crate::entropy::{Code, Stream, permutation};
 use crate::print::quote;
 use crate::trace::{Error, R, Reader, Tok, Val};
 
@@ -43,9 +44,7 @@ pub fn dump_codestream(r: &mut Reader, _opts: &Options) {
     if attempt(r, |r| custom_transform_data(r, xyb)).is_none() {
         return;
     }
-    if info.want_icc {
-        r.annot("!unparsed \"ICC profile decoding is not implemented yet\"");
-        r.raw_to_limit();
+    if info.want_icc && attempt(r, icc).is_none() {
         return;
     }
     if attempt(r, |r| r.align()).is_none() {
@@ -96,8 +95,15 @@ fn frame(r: &mut Reader, info: &ImageInfo, is_preview: bool, index: usize) -> R<
         return r.invalid(format!("too many TOC entries ({n})"));
     }
     r.begin("TOC");
+    let mut logical_of: Vec<u64> = (0..n).collect();
     if r.bool("permuted")? {
-        return r.invalid("TOC permutation is not implemented yet");
+        let code = Code::parse(r, 8)?;
+        let mut s = Stream::begin(&code, r)?;
+        let perm = permutation(r, &mut s, n as u32, 0)?;
+        s.finish(r)?;
+        for (logical, &physical) in perm.iter().enumerate() {
+            logical_of[physical as usize] = logical as u64;
+        }
     }
     r.align()?;
     let mut entries = Vec::with_capacity(n as usize);
@@ -110,11 +116,15 @@ fn frame(r: &mut Reader, info: &ImageInfo, is_preview: bool, index: usize) -> R<
     let mut end = FrameEnd::More;
     for (i, &(tok, size)) in entries.iter().enumerate() {
         let label = format!("f{index}s{i}");
-        let kind = section_kind(&f, i as u64);
-        let (name, annots) = match kind.split_once(' ') {
+        let logical = logical_of[i];
+        let kind = section_kind(&f, logical);
+        let (name, mut annots) = match kind.split_once(' ') {
             Some((n, a)) => (n.to_string(), vec![a.trim_start_matches('<').trim_end_matches('>').to_string()]),
             None => (kind.clone(), vec![]),
         };
+        if logical != i as u64 {
+            annots.push(format!("logical={logical}"));
+        }
         let avail = r.remaining();
         r.begin_labeled(&name, label.clone(), annots);
         if 8 * size > avail {
@@ -124,7 +134,7 @@ fn frame(r: &mut Reader, info: &ImageInfo, is_preview: bool, index: usize) -> R<
             end = FrameEnd::Truncated;
             break;
         }
-        section(r, &f, i as u64, size)?;
+        section(r, &f, logical, size)?;
         r.end();
         if let Tok::Field { val, .. } = &mut r.toks[tok] {
             *val = Val::Expr(format!("bytes(${label})"), size);
@@ -139,4 +149,51 @@ fn frame(r: &mut Reader, info: &ImageInfo, is_preview: bool, index: usize) -> R<
 
 fn section(r: &mut Reader, _f: &FrameInfo, _logical: u64, size: u64) -> R<()> {
     r.raw(8 * size)
+}
+
+fn icc_byte_kind1(b: u8) -> u32 {
+    match b {
+        b'a'..=b'z' | b'A'..=b'Z' => 0,
+        b'0'..=b'9' | b'.' | b',' => 1,
+        0 => 2,
+        1 => 3,
+        2..=15 => 4,
+        255 => 6,
+        241..=254 => 5,
+        _ => 7,
+    }
+}
+
+fn icc_byte_kind2(b: u8) -> u32 {
+    match b {
+        b'a'..=b'z' | b'A'..=b'Z' => 0,
+        b'0'..=b'9' | b'.' | b',' => 1,
+        0..=15 => 2,
+        241..=255 => 3,
+        _ => 4,
+    }
+}
+
+fn icc(r: &mut Reader) -> R<()> {
+    r.begin("ICC");
+    let enc_size = r.u64("enc_size")?;
+    if enc_size > 1 << 28 {
+        return r.invalid("encoded ICC profile too large");
+    }
+    let code = Code::parse(r, 41)?;
+    let mut s = Stream::begin(&code, r)?;
+    let mut bytes: Vec<u8> = Vec::with_capacity(enc_size as usize);
+    for i in 0..enc_size as usize {
+        let ctx = if i <= 128 {
+            0
+        } else {
+            1 + icc_byte_kind1(bytes[i - 1]) + 8 * icc_byte_kind2(bytes[i - 2])
+        };
+        let v = s.read(r, ctx)?;
+        bytes.push(v as u8);
+    }
+    s.finish(r)?;
+    r.push(Tok::View { name: "icc_stream".into(), bytes });
+    r.end();
+    Ok(())
 }

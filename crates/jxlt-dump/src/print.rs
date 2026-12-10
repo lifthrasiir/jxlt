@@ -5,7 +5,7 @@ use std::fmt::Write;
 use jxlt_asm::PreludeTables;
 use jxlt_asm::ast::{Dist, Tmpl};
 
-use crate::trace::{Disp, Enc, Tok, Val, fmt_pos};
+use crate::trace::{Disp, Enc, Part, Tok, Val, fmt_pos};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum PosMode {
@@ -188,12 +188,18 @@ impl<'p> Printer<'p> {
                     format!("U64.{sel}")
                 }
             }
-            Enc::Bytes(_) => return None,
+            Enc::Bytes(_) | Enc::Code { .. } => return None,
         })
     }
 
-    fn val_text(enc: &Enc, val: &Val, disp: Disp) -> String {
+    fn bits_text(data: &[u8], pos: u64, nbits: u64) -> String {
+        let s: String = (pos..pos + nbits).map(|q| if data[(q / 8) as usize] >> (q % 8) & 1 != 0 { '1' } else { '0' }).collect();
+        format!("b\"{s}\"")
+    }
+
+    fn val_text(data: &[u8], enc: &Enc, val: &Val, disp: Disp) -> String {
         match (enc, val) {
+            (Enc::Code { pos, nbits }, v) => format!("{} <{}>", Self::bits_text(data, *pos, *nbits), v.get()),
             (Enc::Bytes(b), _) => {
                 if printable(b) {
                     quote(b)
@@ -223,6 +229,12 @@ impl<'p> Printer<'p> {
         let pre = |first: &mut bool| -> String {
             if std::mem::take(first) { prefix.to_string() } else { String::new() }
         };
+        if nbits < 32 {
+            let s: String = (p..end).map(|q| if bit(q) { '1' } else { '0' }).collect();
+            let pf = pre(&mut first);
+            self.line(&format!("{pf}b\"{s}\""));
+            return;
+        }
         if p % 8 != 0 {
             let lead_end = end.min((p / 8 + 1) * 8);
             let s: String = (p..lead_end).map(|q| if bit(q) { '1' } else { '0' }).collect();
@@ -267,7 +279,7 @@ impl<'p> Printer<'p> {
                     if let Some(e) = self.enc_text(name, enc, val.get()) {
                         write!(l, "{e} ").unwrap();
                     }
-                    l.push_str(&Self::val_text(enc, val, *disp));
+                    l.push_str(&Self::val_text(data, enc, val, *disp));
                     l.push_str(&Self::annots_text(annots));
                     self.line(&l);
                 }
@@ -281,6 +293,31 @@ impl<'p> Printer<'p> {
                 }
                 Tok::Annot(a) => self.line(&format!("<{a}>")),
                 Tok::Point(l) => self.line(&format!("${l};")),
+                Tok::Sym { annot, parts } => {
+                    let mut l = format!("<{annot}>");
+                    for p in parts {
+                        match p {
+                            Part::Bits { pos, nbits } => {
+                                write!(l, " {}", Self::bits_text(data, *pos, *nbits)).unwrap();
+                            }
+                            Part::U { n, v } => {
+                                if *n == 16 || *n == 32 {
+                                    write!(l, " u{n} 0x{v:x}").unwrap();
+                                } else {
+                                    write!(l, " u{n} {v}").unwrap();
+                                }
+                            }
+                        }
+                    }
+                    self.line(&l);
+                }
+                Tok::View { name, bytes } => {
+                    self.open(&format!("%view {name}"));
+                    for chunk in bytes.chunks(32) {
+                        self.line(&hex(chunk));
+                    }
+                    self.close();
+                }
                 Tok::Splice { stream, from, to } => {
                     let to = match to {
                         Some(t) => t.to_string(),

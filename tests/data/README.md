@@ -13,3 +13,5 @@ Test inputs encoded with `cjxl` (libjxl 0.11) from small synthetic images:
 | prog_big.jxl | 600×450 RGB | `-d 1 -p` |
 | container_big.jxl | 600×450 RGB | `-d 1 --container=1` |
 | modular_lossy.jxl | 600×450 RGB | `-d 2 -m 1` |
+| icc_lossy.jxl | 40×24 RGB PNG with an embedded ICC profile | `-d 1` |
+| perm_big.jxl | 600×450 RGB | `-d 1 --group_order=1` (permuted TOC) |

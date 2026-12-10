@@ -3,6 +3,7 @@
 pub mod codestream;
 pub mod container;
 pub mod frame;
+pub mod entropy;
 pub mod headers;
 pub mod print;
 pub mod trace;

@@ -148,3 +148,21 @@
 
 %field TOC.permuted = u1
 %field TOC.entry = Toc
+
+# Entropy coding (variable-width fields such as split_exponent are explicit)
+%field ICC.enc_size = U64
+%field EntropyCode.lz77_enabled = u1
+%field EntropyCode.min_symbol = U32[224 | 512 | 4096 | u15+8]
+%field EntropyCode.min_length = U32[3 | 4 | u2+5 | u8+9]
+%field EntropyCode.use_prefix_code = u1
+%field EntropyCode.log_alpha_size_minus_5 = u2
+%field ContextMap.is_simple = u1
+%field ContextMap.nbits = u2
+%field ContextMap.use_mtf = u1
+%field AnsHistogram.is_simple = u1
+%field AnsHistogram.is_binary = u1
+%field AnsHistogram.is_flat = u1
+%field AnsHistogram.prob = u12
+%field PrefixCode.hskip = u2
+%field PrefixCode.nsym_minus_1 = u2
+%field PrefixCode.tree_select = u1

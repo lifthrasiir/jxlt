@@ -1,0 +1,310 @@
+//! Frame header and TOC.
+
+use crate::headers::{ImageInfo, extensions, name_string};
+use crate::trace::{R, Reader, c, d};
+use jxlt_asm::ast::Dist;
+
+pub const TOC_DIST: [Dist; 4] = [d(10, 0), d(14, 1024), d(22, 17408), d(30, 4211712)];
+const ORIGIN: [Dist; 4] = [d(8, 0), d(11, 256), d(14, 2304), d(30, 18688)];
+
+pub const FLAG_NOISE: u64 = 1;
+pub const FLAG_PATCHES: u64 = 2;
+pub const FLAG_SPLINES: u64 = 16;
+pub const FLAG_USE_DC_FRAME: u64 = 32;
+pub const FLAG_SKIP_ADAPTIVE_LF_SMOOTHING: u64 = 128;
+
+#[derive(Debug, Clone, Default)]
+pub struct FrameInfo {
+    pub frame_type: u32,
+    pub modular: bool,
+    pub flags: u64,
+    pub do_ycbcr: bool,
+    pub chroma_modes: [u32; 3],
+    pub upsampling: u32,
+    pub ec_upsampling: Vec<u32>,
+    pub group_size_shift: u32,
+    pub x_qm_scale: u32,
+    pub b_qm_scale: u32,
+    pub num_passes: u32,
+    pub dc_level: u32,
+    pub custom_size: bool,
+    pub frame_xsize: u64,
+    pub frame_ysize: u64,
+    pub is_last: bool,
+    pub save_before_ct: bool,
+    pub epf_iters: u32,
+    pub gab: bool,
+    // Derived dimensions.
+    pub xsize: u64,
+    pub ysize: u64,
+    pub group_dim: u64,
+    pub xsize_groups: u64,
+    pub ysize_groups: u64,
+    pub num_groups: u64,
+    pub xsize_blocks: u64,
+    pub ysize_blocks: u64,
+    pub xsize_dc_groups: u64,
+    pub ysize_dc_groups: u64,
+    pub num_dc_groups: u64,
+}
+
+const FRAME_TYPES: [&str; 4] = ["Regular", "LF", "ReferenceOnly", "SkipProgressive"];
+
+fn div_ceil(a: u64, b: u64) -> u64 {
+    a.div_ceil(b)
+}
+
+fn blending_info(r: &mut Reader, num_ec: usize, partial: bool) -> R<u32> {
+    r.begin("BlendingInfo");
+    let mode = r.u32([c(0), c(1), c(2), d(2, 3)], "mode")?;
+    let name = ["Replace", "Add", "Blend", "AlphaWeightedAdd", "Mul"].get(mode as usize);
+    match name {
+        Some(n) => r.note(*n),
+        None => return r.invalid(format!("invalid blend mode {mode}")),
+    }
+    let alpha_mode = num_ec > 0 && (mode == 2 || mode == 3);
+    if alpha_mode {
+        let a = r.u32([c(0), c(1), c(2), d(3, 3)], "alpha_channel")?;
+        if a as usize >= num_ec {
+            return r.invalid("invalid alpha channel for blending");
+        }
+    }
+    if alpha_mode || mode == 4 {
+        r.bool("clamp")?;
+    }
+    if mode != 0 || partial {
+        r.u32([c(0), c(1), c(2), c(3)], "source")?;
+    }
+    r.end();
+    Ok(mode)
+}
+
+pub fn frame_header(r: &mut Reader, img: &ImageInfo, is_preview: bool) -> R<FrameInfo> {
+    let mut f = FrameInfo { upsampling: 1, group_size_shift: 1, x_qm_scale: 3, b_qm_scale: 2, num_passes: 1, ..Default::default() };
+    f.is_last = true;
+    f.epf_iters = 2;
+    f.gab = true;
+    let num_ec = img.extra.len();
+    f.ec_upsampling = vec![1; num_ec];
+    r.begin("FrameHeader");
+    let all_default = r.bool("all_default")?;
+    let mut duration = 0u32;
+    let mut save_as_reference = 0;
+    if !all_default {
+        f.frame_type = r.u32([c(0), c(1), c(2), c(3)], "frame_type")?;
+        r.note(FRAME_TYPES[f.frame_type as usize]);
+        if is_preview && f.frame_type != 0 {
+            return r.invalid("only a regular frame can be a preview");
+        }
+        f.modular = r.bool("is_modular")?;
+        f.flags = r.u64("flags")?;
+        if !img.xyb_encoded {
+            f.do_ycbcr = r.bool("do_ycbcr")?;
+        }
+        if f.do_ycbcr && f.flags & FLAG_USE_DC_FRAME == 0 {
+            r.begin("YCbCrChromaSubsampling");
+            for i in 0..3 {
+                f.chroma_modes[i] = r.bits(2, "channel_mode")? as u32;
+            }
+            r.end();
+        }
+        if f.flags & FLAG_USE_DC_FRAME == 0 {
+            f.upsampling = r.u32([c(1), c(2), c(4), c(8)], "upsampling")?;
+            for i in 0..num_ec {
+                let u = r.u32([c(1), c(2), c(4), c(8)], "ec_upsampling")? << img.extra[i].dim_shift;
+                if u < f.upsampling || u > 8 {
+                    return r.invalid(format!("invalid extra channel upsampling {u}"));
+                }
+                f.ec_upsampling[i] = u;
+            }
+        }
+        if f.modular {
+            f.group_size_shift = r.bits(2, "group_size_shift")? as u32;
+        }
+        if !f.modular && img.xyb_encoded {
+            f.x_qm_scale = r.bits(3, "x_qm_scale")? as u32;
+            f.b_qm_scale = r.bits(3, "b_qm_scale")? as u32;
+        }
+        if f.frame_type != 2 {
+            r.begin("Passes");
+            f.num_passes = r.u32([c(1), c(2), c(3), d(3, 4)], "num_passes")?;
+            if f.num_passes > 11 {
+                return r.invalid("too many passes");
+            }
+            if f.num_passes != 1 {
+                let nd = r.u32([c(0), c(1), c(2), d(1, 3)], "num_downsample")?;
+                if nd > f.num_passes {
+                    return r.invalid("num_downsample > num_passes");
+                }
+                for _ in 0..f.num_passes - 1 {
+                    r.bits(2, "shift")?;
+                }
+                for _ in 0..nd {
+                    r.u32([c(1), c(2), c(4), c(8)], "downsample")?;
+                }
+                for _ in 0..nd {
+                    let lp = r.u32([c(0), c(1), c(2), d(3, 0)], "last_pass")?;
+                    if lp >= f.num_passes {
+                        return r.invalid("last_pass >= num_passes");
+                    }
+                }
+            }
+            r.end();
+        }
+        if f.frame_type == 1 {
+            f.dc_level = r.u32([c(1), c(2), c(3), c(4)], "dc_level")?;
+        }
+        let mut partial = false;
+        if f.frame_type != 1 {
+            f.custom_size = r.bool("custom_size_or_origin")?;
+            if f.custom_size {
+                let (mut x0, mut y0) = (0i64, 0i64);
+                if f.frame_type == 0 || f.frame_type == 3 {
+                    for (n, v) in [("x0", &mut x0), ("y0", &mut y0)] {
+                        let u = r.u32(ORIGIN, n)? as i64;
+                        *v = if u & 1 != 0 { -((u + 1) / 2) } else { u / 2 };
+                        r.note(format!("signed={v}"));
+                    }
+                }
+                f.frame_xsize = r.u32(ORIGIN, "xsize")? as u64;
+                f.frame_ysize = r.u32(ORIGIN, "ysize")? as u64;
+                if f.frame_xsize == 0 || f.frame_ysize == 0 {
+                    return r.invalid("zero frame dimension");
+                }
+                let (iw, ih) = if is_preview { (img.preview_xsize, img.preview_ysize) } else { (img.xsize, img.ysize) };
+                if f.frame_type == 0 || f.frame_type == 3 {
+                    partial = x0 > 0 || y0 > 0 || (f.frame_xsize as i64 + x0) < iw as i64 || (f.frame_ysize as i64 + y0) < ih as i64;
+                }
+            }
+        }
+        let mut blend_mode = 0;
+        if f.frame_type == 0 || f.frame_type == 3 {
+            blend_mode = blending_info(r, num_ec, partial)?;
+            for _ in 0..num_ec {
+                blending_info(r, num_ec, partial)?;
+            }
+            if img.have_animation {
+                r.begin("AnimationFrame");
+                duration = r.u32([c(0), c(1), d(8, 0), d(32, 0)], "duration")?;
+                if img.have_timecodes {
+                    r.bits(32, "timecode")?;
+                }
+                r.end();
+            }
+            f.is_last = r.bool("is_last")?;
+        } else {
+            f.is_last = false;
+        }
+        if f.frame_type != 1 && !f.is_last {
+            save_as_reference = r.u32([c(0), c(1), c(2), c(3)], "save_as_reference")?;
+        }
+        if f.frame_type != 1 {
+            let can_be_referenced = !f.is_last && (duration == 0 || save_as_reference != 0);
+            if can_be_referenced && blend_mode == 0 && !partial && (f.frame_type == 0 || f.frame_type == 3) {
+                f.save_before_ct = r.bool("save_before_color_transform")?;
+            } else if f.frame_type == 2 {
+                f.save_before_ct = r.bool("save_before_color_transform")?;
+            }
+        } else {
+            f.save_before_ct = true;
+        }
+        name_string(r)?;
+        loop_filter(r, &mut f)?;
+        extensions(r)?;
+    }
+    r.end();
+
+    // Dimensions (FrameDimensions::Set).
+    let (mut xs, mut ys) = if is_preview { (img.preview_xsize, img.preview_ysize) } else { (img.xsize, img.ysize) };
+    if f.custom_size {
+        xs = f.frame_xsize;
+        ys = f.frame_ysize;
+    }
+    if f.dc_level != 0 {
+        xs = div_ceil(xs, 1 << (3 * f.dc_level));
+        ys = div_ceil(ys, 1 << (3 * f.dc_level));
+    }
+    let hshift = [0u64, 1, 1, 0];
+    let vshift = [0u64, 1, 0, 1];
+    let maxh = f.chroma_modes.iter().map(|&m| hshift[m as usize]).max().unwrap();
+    let maxv = f.chroma_modes.iter().map(|&m| vshift[m as usize]).max().unwrap();
+    f.group_dim = 128 << f.group_size_shift;
+    f.xsize = div_ceil(xs, f.upsampling as u64);
+    f.ysize = div_ceil(ys, f.upsampling as u64);
+    f.xsize_blocks = div_ceil(f.xsize, 8 << maxh) << maxh;
+    f.ysize_blocks = div_ceil(f.ysize, 8 << maxv) << maxv;
+    f.xsize_groups = div_ceil(f.xsize, f.group_dim);
+    f.ysize_groups = div_ceil(f.ysize, f.group_dim);
+    f.xsize_dc_groups = div_ceil(f.xsize_blocks, f.group_dim);
+    f.ysize_dc_groups = div_ceil(f.ysize_blocks, f.group_dim);
+    f.num_groups = f.xsize_groups * f.ysize_groups;
+    f.num_dc_groups = f.xsize_dc_groups * f.ysize_dc_groups;
+    Ok(f)
+}
+
+fn loop_filter(r: &mut Reader, f: &mut FrameInfo) -> R<()> {
+    r.begin("LoopFilter");
+    if !r.bool("all_default")? {
+        f.gab = r.bool("gab")?;
+        if f.gab && r.bool("gab_custom")? {
+            for n in ["gab_x_weight1", "gab_x_weight2", "gab_y_weight1", "gab_y_weight2", "gab_b_weight1", "gab_b_weight2"] {
+                r.f16(n)?;
+            }
+        }
+        f.epf_iters = r.bits(2, "epf_iters")? as u32;
+        if f.epf_iters > 0 {
+            if !f.modular && r.bool("epf_sharp_custom")? {
+                for _ in 0..8 {
+                    r.f16("epf_sharp_lut")?;
+                }
+            }
+            if r.bool("epf_weight_custom")? {
+                for _ in 0..3 {
+                    r.f16("epf_channel_scale")?;
+                }
+                r.f16("epf_pass1_zeroflush")?;
+                r.f16("epf_pass2_zeroflush")?;
+            }
+            if r.bool("epf_sigma_custom")? {
+                if !f.modular {
+                    r.f16("epf_quant_mul")?;
+                }
+                r.f16("epf_pass0_sigma_scale")?;
+                r.f16("epf_pass2_sigma_scale")?;
+                r.f16("epf_border_sad_mul")?;
+            }
+            if f.modular {
+                r.f16("epf_sigma_for_modular")?;
+            }
+        }
+        extensions(r)?;
+    }
+    r.end();
+    Ok(())
+}
+
+/// Logical role of a section.
+pub fn section_kind(f: &FrameInfo, logical: u64) -> String {
+    if f.num_groups == 1 && f.num_passes == 1 {
+        return "All".into();
+    }
+    if logical == 0 {
+        return "LfGlobal".into();
+    }
+    if logical < 1 + f.num_dc_groups {
+        return format!("LfGroup <group={}>", logical - 1);
+    }
+    if logical == 1 + f.num_dc_groups {
+        return "HfGlobal".into();
+    }
+    let k = logical - 2 - f.num_dc_groups;
+    format!("PassGroup <pass={} group={}>", k / f.num_groups, k % f.num_groups)
+}
+
+pub fn num_toc_entries(f: &FrameInfo) -> u64 {
+    if f.num_groups == 1 && f.num_passes == 1 {
+        1
+    } else {
+        2 + f.num_dc_groups + f.num_groups * f.num_passes as u64
+    }
+}

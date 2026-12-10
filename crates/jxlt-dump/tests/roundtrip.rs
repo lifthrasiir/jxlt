@@ -1,0 +1,161 @@
+//! The central invariant: `asm(dump(f)) == f` for every input, valid or not.
+
+use std::path::PathBuf;
+
+use jxlt_dump::print::PosMode;
+
+fn data_dir() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tests/data")
+}
+
+fn fixtures() -> Vec<(String, Vec<u8>)> {
+    let mut v: Vec<_> = std::fs::read_dir(data_dir())
+        .unwrap()
+        .filter_map(|e| {
+            let p = e.unwrap().path();
+            (p.extension()? == "jxl").then(|| (p.file_name().unwrap().to_string_lossy().into_owned(), std::fs::read(&p).unwrap()))
+        })
+        .collect();
+    v.sort();
+    assert!(!v.is_empty());
+    v
+}
+
+fn check(name: &str, data: &[u8], pos: PosMode) {
+    let opts = jxlt_dump::Options { pos, ..Default::default() };
+    let text = jxlt_dump::dump(data, &opts);
+    let out = match jxlt_asm::assemble(name, &text, &jxlt_asm::Options::default()) {
+        Ok(o) => o,
+        Err(e) => panic!("{name}: assembly failed: {e}\n--- text ---\n{text}"),
+    };
+    if out != data {
+        let at = out.iter().zip(data).position(|(a, b)| a != b).unwrap_or(out.len().min(data.len()));
+        panic!("{name}: round trip differs at byte {at} (len {} vs {})\n--- text ---\n{text}", out.len(), data.len());
+    }
+}
+
+#[test]
+fn fixtures_roundtrip() {
+    for (name, data) in fixtures() {
+        for pos in [PosMode::None, PosMode::Blocks, PosMode::All] {
+            check(&name, &data, pos);
+        }
+        let text = jxlt_dump::dump(&data, &Default::default());
+        assert!(!text.contains("<!"), "{name}: unexpected anomaly in a valid file:\n{text}");
+    }
+}
+
+#[test]
+fn no_prelude_roundtrip() {
+    for (name, data) in fixtures() {
+        let text = jxlt_dump::dump(&data, &jxlt_dump::Options { no_prelude: true, ..Default::default() });
+        assert!(!text.contains("%prelude"));
+        assert_eq!(jxlt_asm::assemble(&name, &text, &Default::default()).unwrap(), data, "{name}");
+    }
+}
+
+/// Re-wraps a naked codestream into a container with several `jxlp` boxes.
+fn split_into_jxlp(cs: &[u8], parts: &[usize]) -> Vec<u8> {
+    let mut out = jxlt_dump::container::SIGNATURE.to_vec();
+    out.extend_from_slice(&[0, 0, 0, 0x14]);
+    out.extend_from_slice(b"ftypjxl \0\0\0\0jxl ");
+    let mut cuts = vec![0];
+    cuts.extend(parts.iter().map(|&p| p.min(cs.len())));
+    cuts.push(cs.len());
+    for (i, w) in cuts.windows(2).enumerate() {
+        let chunk = &cs[w[0]..w[1]];
+        let mut idx = i as u32;
+        if i == cuts.len() - 2 {
+            idx |= 0x8000_0000;
+        }
+        out.extend_from_slice(&(12 + chunk.len() as u32).to_be_bytes());
+        out.extend_from_slice(b"jxlp");
+        out.extend_from_slice(&idx.to_be_bytes());
+        out.extend_from_slice(chunk);
+    }
+    out
+}
+
+#[test]
+fn jxlp_container() {
+    let cs = std::fs::read(data_dir().join("vardct_grad.jxl")).unwrap();
+    let f = split_into_jxlp(&cs, &[3, 7, 100]);
+    check("jxlp", &f, PosMode::Blocks);
+    let text = jxlt_dump::dump(&f, &Default::default());
+    assert!(text.contains("%splice cs[3, 7]"), "{text}");
+    assert!(!text.contains("<!"), "{text}");
+}
+
+/// Small deterministic PRNG (xorshift64*).
+struct Rng(u64);
+
+impl Rng {
+    fn next(&mut self) -> u64 {
+        self.0 ^= self.0 >> 12;
+        self.0 ^= self.0 << 25;
+        self.0 ^= self.0 >> 27;
+        self.0.wrapping_mul(0x2545_f491_4f6c_dd1d)
+    }
+
+    fn below(&mut self, n: usize) -> usize {
+        (self.next() % n as u64) as usize
+    }
+}
+
+fn mutate(rng: &mut Rng, data: &[u8]) -> Vec<u8> {
+    let mut d = data.to_vec();
+    match rng.below(5) {
+        0 => {
+            for _ in 0..1 + rng.below(3) {
+                let i = rng.below(d.len() * 8);
+                d[i / 8] ^= 1 << (i % 8);
+            }
+        }
+        1 => d.truncate(rng.below(d.len())),
+        2 => {
+            let i = rng.below(d.len());
+            d[i] = rng.next() as u8;
+        }
+        3 => {
+            let i = rng.below(d.len() + 1);
+            let n = 1 + rng.below(16);
+            let junk: Vec<u8> = (0..n).map(|_| rng.next() as u8).collect();
+            d.splice(i..i, junk);
+        }
+        _ => {
+            // Bit flips confined to the headers, where structure is densest.
+            let lim = d.len().min(40);
+            let i = rng.below(lim * 8);
+            d[i / 8] ^= 1 << (i % 8);
+        }
+    }
+    d
+}
+
+#[test]
+fn mutated_roundtrip() {
+    let mut rng = Rng(0x9e37_79b9_7f4a_7c15);
+    let fx = fixtures();
+    let iters: usize = std::env::var("JXLT_FUZZ_ITERS").ok().and_then(|s| s.parse().ok()).unwrap_or(400);
+    for it in 0..iters {
+        let (name, data) = &fx[it % fx.len()];
+        let m = mutate(&mut rng, data);
+        check(&format!("{name}#{it}"), &m, PosMode::Blocks);
+    }
+}
+
+#[test]
+fn garbage_roundtrip() {
+    let mut rng = Rng(42);
+    for it in 0..200 {
+        let n = rng.below(300);
+        let mut d: Vec<u8> = (0..n).map(|_| rng.next() as u8).collect();
+        match it % 3 {
+            0 if d.len() >= 2 => d[..2].copy_from_slice(&[0xff, 0x0a]),
+            1 if d.len() >= 12 => d[..12].copy_from_slice(&jxlt_dump::container::SIGNATURE),
+            _ => {}
+        }
+        check(&format!("garbage#{it}"), &d, PosMode::Blocks);
+    }
+    check("empty", &[], PosMode::Blocks);
+}

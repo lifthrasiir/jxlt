@@ -1,6 +1,150 @@
 # Standard prelude for ISO/IEC 18181-1:2024 codestreams.
 # Flat tables only: encodings by name, never conditions.
 
-%def Toc = U32[u10 | u14+1024 | u22+17408 | u30+4211712]
+%def Enum    = U32[0 | 1 | u4+2 | u6+18]
+%def Dim     = U32[u9+1 | u13+1 | u18+1 | u30+1]
+%def NameLen = U32[0 | u4 | u5+16 | u10+48]
+%def Toc     = U32[u10 | u14+1024 | u22+17408 | u30+4211712]
+%def Xy      = U32[u19 | u19+524288 | u20+1048576 | u21+2097152]
+%def Origin  = U32[u8 | u11+256 | u14+2304 | u30+18688]
+%def Pow2    = U32[1 | 2 | 4 | 8]
+%def Val0123 = U32[0 | 1 | 2 | 3]
+
+# Container
+%field Box.size = be32
+%field Box.largesize = be64
+%field Box.index = be32
+
+%field SizeHeader.small = u1
+%field SizeHeader.ysize_div8_minus_1 = u5
+%field SizeHeader.ysize = Dim
+%field SizeHeader.ratio = u3
+%field SizeHeader.xsize_div8_minus_1 = u5
+%field SizeHeader.xsize = Dim
+
+%field PreviewHeader.div8 = u1
+%field PreviewHeader.ysize_div8 = U32[16 | 32 | u5+1 | u9+33]
+%field PreviewHeader.ysize = U32[u6+1 | u8+65 | u10+321 | u12+1345]
+%field PreviewHeader.ratio = u3
+%field PreviewHeader.xsize_div8 = U32[16 | 32 | u5+1 | u9+33]
+%field PreviewHeader.xsize = U32[u6+1 | u8+65 | u10+321 | u12+1345]
+
+%field AnimationHeader.tps_numerator = U32[100 | 1000 | u10+1 | u30+1]
+%field AnimationHeader.tps_denominator = U32[1 | 1001 | u8+1 | u10+1]
+%field AnimationHeader.num_loops = U32[0 | u3 | u16 | u32]
+%field AnimationHeader.have_timecodes = u1
+
+%field ImageMetadata.all_default = u1
+%field ImageMetadata.extra_fields = u1
+%field ImageMetadata.orientation_minus_1 = u3
+%field ImageMetadata.have_intrinsic_size = u1
+%field ImageMetadata.have_preview = u1
+%field ImageMetadata.have_animation = u1
+%field ImageMetadata.modular_16_bit_buffer_sufficient = u1
+%field ImageMetadata.num_extra_channels = U32[0 | 1 | u4+2 | u12+1]
+%field ImageMetadata.xyb_encoded = u1
+%field ImageMetadata.extensions = U64
+%field ImageMetadata.extension_bits = U64
+
+%field BitDepth.floating_point_sample = u1
+%field BitDepth.bits_per_sample = U32[8 | 10 | 12 | u6+1]
+%field BitDepth.exponent_bits_per_sample_minus_1 = u4
+
+%field ExtraChannelInfo.all_default = u1
+%field ExtraChannelInfo.type = Enum
+%field ExtraChannelInfo.dim_shift = U32[0 | 3 | 4 | u3+1]
+%field ExtraChannelInfo.name_length = NameLen
+%field ExtraChannelInfo.alpha_associated = u1
+%field ExtraChannelInfo.spot_color = F16
+%field ExtraChannelInfo.cfa_channel = U32[1 | u2 | u4+3 | u8+19]
+
+%field ColorEncoding.all_default = u1
+%field ColorEncoding.want_icc = u1
+%field ColorEncoding.color_space = Enum
+%field ColorEncoding.white_point = Enum
+%field ColorEncoding.primaries = Enum
+%field ColorEncoding.rendering_intent = Enum
+%field Customxy.x = Xy
+%field Customxy.y = Xy
+%field CustomTransferFunction.have_gamma = u1
+%field CustomTransferFunction.gamma = u24
+%field CustomTransferFunction.transfer_function = Enum
+
+%field ToneMapping.all_default = u1
+%field ToneMapping.intensity_target = F16
+%field ToneMapping.min_nits = F16
+%field ToneMapping.relative_to_max_display = u1
+%field ToneMapping.linear_below = F16
+
+%field CustomTransformData.all_default = u1
+%field CustomTransformData.custom_weights_mask = u3
+%field CustomTransformData.upsampling2_weights = F16
+%field CustomTransformData.upsampling4_weights = F16
+%field CustomTransformData.upsampling8_weights = F16
+%field OpsinInverseMatrix.all_default = u1
+%field OpsinInverseMatrix.inverse_matrix = F16
+%field OpsinInverseMatrix.opsin_biases = F16
+%field OpsinInverseMatrix.quant_biases = F16
+
+%field FrameHeader.all_default = u1
+%field FrameHeader.frame_type = Val0123
+%field FrameHeader.is_modular = u1
+%field FrameHeader.flags = U64
+%field FrameHeader.do_ycbcr = u1
+%field FrameHeader.upsampling = Pow2
+%field FrameHeader.ec_upsampling = Pow2
+%field FrameHeader.group_size_shift = u2
+%field FrameHeader.x_qm_scale = u3
+%field FrameHeader.b_qm_scale = u3
+%field FrameHeader.dc_level = U32[1 | 2 | 3 | 4]
+%field FrameHeader.custom_size_or_origin = u1
+%field FrameHeader.x0 = Origin
+%field FrameHeader.y0 = Origin
+%field FrameHeader.xsize = Origin
+%field FrameHeader.ysize = Origin
+%field FrameHeader.is_last = u1
+%field FrameHeader.save_as_reference = Val0123
+%field FrameHeader.save_before_color_transform = u1
+%field FrameHeader.name_length = NameLen
+%field FrameHeader.extensions = U64
+%field FrameHeader.extension_bits = U64
+%field YCbCrChromaSubsampling.channel_mode = u2
+%field Passes.num_passes = U32[1 | 2 | 3 | u3+4]
+%field Passes.num_downsample = U32[0 | 1 | 2 | u1+3]
+%field Passes.shift = u2
+%field Passes.downsample = Pow2
+%field Passes.last_pass = U32[0 | 1 | 2 | u3]
+%field BlendingInfo.mode = U32[0 | 1 | 2 | u2+3]
+%field BlendingInfo.alpha_channel = U32[0 | 1 | 2 | u3+3]
+%field BlendingInfo.clamp = u1
+%field BlendingInfo.source = Val0123
+%field AnimationFrame.duration = U32[0 | 1 | u8 | u32]
+%field AnimationFrame.timecode = u32
+
+%field LoopFilter.all_default = u1
+%field LoopFilter.gab = u1
+%field LoopFilter.gab_custom = u1
+%field LoopFilter.gab_x_weight1 = F16
+%field LoopFilter.gab_x_weight2 = F16
+%field LoopFilter.gab_y_weight1 = F16
+%field LoopFilter.gab_y_weight2 = F16
+%field LoopFilter.gab_b_weight1 = F16
+%field LoopFilter.gab_b_weight2 = F16
+%field LoopFilter.epf_iters = u2
+%field LoopFilter.epf_sharp_custom = u1
+%field LoopFilter.epf_sharp_lut = F16
+%field LoopFilter.epf_weight_custom = u1
+%field LoopFilter.epf_channel_scale = F16
+%field LoopFilter.epf_pass1_zeroflush = F16
+%field LoopFilter.epf_pass2_zeroflush = F16
+%field LoopFilter.epf_sigma_custom = u1
+%field LoopFilter.epf_quant_mul = F16
+%field LoopFilter.epf_pass0_sigma_scale = F16
+%field LoopFilter.epf_pass2_sigma_scale = F16
+%field LoopFilter.epf_border_sad_mul = F16
+%field LoopFilter.epf_sigma_for_modular = F16
+%field LoopFilter.extensions = U64
+%field LoopFilter.extension_bits = U64
+
 %field TOC.permuted = u1
 %field TOC.entry = Toc

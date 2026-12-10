@@ -1,3 +1,86 @@
-fn main() {
-    println!("Hello, world!");
+use std::io::{Read, Write};
+use std::process::ExitCode;
+
+use jxlt_dump::print::PosMode;
+
+const USAGE: &str = "usage:
+  jxlt dump [--pos=none|blocks|all] [--no-prelude] <in.jxl|-> [-o out.jxlt]
+  jxlt asm [--no-pos-check] <in.jxlt|-> [-o out.jxl]";
+
+fn read_input(path: &str) -> std::io::Result<Vec<u8>> {
+    if path == "-" {
+        let mut v = Vec::new();
+        std::io::stdin().read_to_end(&mut v)?;
+        Ok(v)
+    } else {
+        std::fs::read(path)
+    }
+}
+
+fn write_output(path: Option<&str>, data: &[u8]) -> std::io::Result<()> {
+    match path {
+        None | Some("-") => std::io::stdout().write_all(data),
+        Some(p) => std::fs::write(p, data),
+    }
+}
+
+fn run() -> Result<(), String> {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let Some(cmd) = args.first() else { return Err(USAGE.into()) };
+    let mut input = None;
+    let mut output = None;
+    let mut flags = Vec::new();
+    let mut it = args[1..].iter();
+    while let Some(a) = it.next() {
+        if a == "-o" {
+            output = Some(it.next().ok_or(USAGE)?.clone());
+        } else if a.starts_with("--") {
+            flags.push(a.clone());
+        } else if input.is_none() {
+            input = Some(a.clone());
+        } else {
+            return Err(USAGE.into());
+        }
+    }
+    let input = input.ok_or(USAGE)?;
+    let data = read_input(&input).map_err(|e| format!("{input}: {e}"))?;
+    match cmd.as_str() {
+        "dump" => {
+            let mut opts = jxlt_dump::Options::default();
+            for f in &flags {
+                match f.as_str() {
+                    "--pos=none" => opts.pos = PosMode::None,
+                    "--pos=blocks" => opts.pos = PosMode::Blocks,
+                    "--pos=all" => opts.pos = PosMode::All,
+                    "--no-prelude" => opts.no_prelude = true,
+                    _ => return Err(format!("unknown flag {f}\n{USAGE}")),
+                }
+            }
+            let text = jxlt_dump::dump(&data, &opts);
+            write_output(output.as_deref(), text.as_bytes()).map_err(|e| e.to_string())
+        }
+        "asm" => {
+            let mut opts = jxlt_asm::Options::default();
+            for f in &flags {
+                match f.as_str() {
+                    "--no-pos-check" => opts.check_pos = false,
+                    _ => return Err(format!("unknown flag {f}\n{USAGE}")),
+                }
+            }
+            let src = String::from_utf8(data).map_err(|_| format!("{input}: not UTF-8"))?;
+            let out = jxlt_asm::assemble(&input, &src, &opts).map_err(|e| e.to_string())?;
+            write_output(output.as_deref(), &out).map_err(|e| e.to_string())
+        }
+        _ => Err(USAGE.into()),
+    }
+}
+
+fn main() -> ExitCode {
+    match run() {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("{e}");
+            ExitCode::FAILURE
+        }
+    }
 }

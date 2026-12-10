@@ -4,9 +4,13 @@ pub mod codestream;
 pub mod container;
 pub mod frame;
 pub mod entropy;
+pub mod features;
 pub mod headers;
+pub mod modular;
 pub mod print;
+pub mod sections;
 pub mod trace;
+pub mod vardct;
 
 use print::{PosMode, Printer};
 use trace::Reader;

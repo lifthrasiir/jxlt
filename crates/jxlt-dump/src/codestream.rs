@@ -1,6 +1,7 @@
 //! Codestream-level structure: headers, frames, TOC and sections.
 
-use crate::frame::{FrameInfo, TOC_DIST, frame_header, num_toc_entries, section_kind};
+use crate::sections::{FrameState, section};
+use crate::frame::{TOC_DIST, frame_header, num_toc_entries, section_kind};
 use crate::headers::{ImageInfo, custom_transform_data, image_metadata, size_header};
 use crate::entropy::{Code, Stream, permutation};
 use crate::print::quote;
@@ -9,7 +10,10 @@ use crate::trace::{Error, R, Reader, Tok, Val};
 pub struct Options {}
 
 fn error_annot(e: &Error) -> String {
-    format!("!error {}", quote(e.describe().as_bytes()))
+    match e {
+        Error::Unsupported { .. } => format!("unsupported {}", quote(e.describe().as_bytes())),
+        _ => format!("!error {}", quote(e.describe().as_bytes())),
+    }
 }
 
 /// Runs `f`; on failure rolls back and dumps everything up to the limit raw.
@@ -113,7 +117,56 @@ fn frame(r: &mut Reader, info: &ImageInfo, is_preview: bool, index: usize) -> R<
     }
     r.align()?;
     r.end();
-    let mut end = FrameEnd::More;
+    // Physical layout of the sections.
+    let start = r.pos();
+    let limit = r.limit();
+    let mut offsets = Vec::with_capacity(n as usize);
+    let mut p = start;
+    for &(_, size) in &entries {
+        offsets.push(p);
+        p = p.saturating_add(8 * size);
+    }
+    let frame_end = p.min(limit);
+    let truncated = p > limit;
+    let mut phys_of = vec![0usize; n as usize];
+    for (phys, &l) in logical_of.iter().enumerate() {
+        phys_of[l as usize] = phys;
+    }
+    // Parse in logical order, collecting each section's tokens.
+    let mut st = FrameState::new(info, &f);
+    let mut parsed: Vec<Option<Vec<Tok>>> = vec![None; n as usize];
+    for (l, &phys) in phys_of.iter().enumerate() {
+        let (s, size) = (offsets[phys], entries[phys].1);
+        if s > limit || (s == limit && size > 0) {
+            continue;
+        }
+        let e = s.saturating_add(8 * size);
+        r.seek(s);
+        let old = r.set_limit(e.min(limit));
+        let cp = r.checkpoint();
+        if e > limit {
+            r.annot(format!("!truncated expected={size} got={}", (limit - s) / 8));
+            r.raw_to_limit();
+            if l == 0 {
+                st.lf_global_failed = true;
+            }
+        } else {
+            match section(r, &mut st, l as u64) {
+                Ok(()) => section_tail(r),
+                Err(e) => {
+                    r.rollback(cp);
+                    r.annot(error_annot(&e));
+                    r.raw_to_limit();
+                    if l == 0 {
+                        st.lf_global_failed = true;
+                    }
+                }
+            }
+        }
+        parsed[phys] = Some(r.take_since(cp));
+        r.set_limit(old);
+    }
+    // Print in physical order.
     for (i, &(tok, size)) in entries.iter().enumerate() {
         let label = format!("f{index}s{i}");
         let logical = logical_of[i];
@@ -125,30 +178,41 @@ fn frame(r: &mut Reader, info: &ImageInfo, is_preview: bool, index: usize) -> R<
         if logical != i as u64 {
             annots.push(format!("logical={logical}"));
         }
-        let avail = r.remaining();
+        r.seek(offsets[i].min(limit));
         r.begin_labeled(&name, label.clone(), annots);
-        if 8 * size > avail {
-            r.annot(format!("!truncated expected={size} got={}", avail / 8));
-            r.raw(avail)?;
-            r.end();
-            end = FrameEnd::Truncated;
-            break;
+        match parsed[i].take() {
+            Some(t) => r.toks.extend(t),
+            None => r.annot("!missing"),
         }
-        section(r, &f, logical, size)?;
         r.end();
-        if let Tok::Field { val, .. } = &mut r.toks[tok] {
-            *val = Val::Expr(format!("bytes(${label})"), size);
+        if offsets[i] + 8 * size <= limit {
+            if let Tok::Field { val, .. } = &mut r.toks[tok] {
+                *val = Val::Expr(format!("bytes(${label})"), size);
+            }
         }
     }
     r.end();
-    if matches!(end, FrameEnd::Truncated) {
-        return Ok(end);
+    r.seek(frame_end);
+    if truncated {
+        return Ok(FrameEnd::Truncated);
     }
     Ok(if f.is_last { FrameEnd::Last } else { FrameEnd::More })
 }
 
-fn section(r: &mut Reader, _f: &FrameInfo, _logical: u64, size: u64) -> R<()> {
-    r.raw(8 * size)
+/// Accounts for bits left in a section after a successful parse.
+fn section_tail(r: &mut Reader) {
+    let rem = r.remaining();
+    if rem == 0 {
+        return;
+    }
+    let pos = r.pos();
+    let zero = (pos..pos + rem).all(|q| !r.peek_bit(q));
+    if rem < 8 && zero && (pos + rem) % 8 == 0 {
+        r.align().unwrap();
+    } else {
+        r.annot(format!("!section-tail bits={rem}{}", if zero { " zero" } else { "" }));
+        r.raw_to_limit();
+    }
 }
 
 fn icc_byte_kind1(b: u8) -> u32 {

@@ -73,6 +73,8 @@ pub enum Error {
     /// Read past the current limit.
     Eof { at: u64, want: u64, limit: u64 },
     Invalid { at: u64, msg: String },
+    /// Valid as far as we know, but the dumper cannot interpret it yet.
+    Unsupported { at: u64, msg: String },
 }
 
 impl Error {
@@ -81,13 +83,13 @@ impl Error {
             Error::Eof { at, want, limit } => {
                 format!("read of {want} bits at {} runs past the end at {}", fmt_pos(*at), fmt_pos(*limit))
             }
-            Error::Invalid { at, msg } => format!("{msg} (at {})", fmt_pos(*at)),
+            Error::Invalid { at, msg } | Error::Unsupported { at, msg } => format!("{msg} (at {})", fmt_pos(*at)),
         }
     }
 
     pub fn at(&self) -> u64 {
         match self {
-            Error::Eof { at, .. } | Error::Invalid { at, .. } => *at,
+            Error::Eof { at, .. } | Error::Invalid { at, .. } | Error::Unsupported { at, .. } => *at,
         }
     }
 }
@@ -159,6 +161,15 @@ impl<'a> Reader<'a> {
 
     pub fn invalid<T>(&self, msg: impl Into<String>) -> R<T> {
         Err(Error::Invalid { at: self.pos, msg: msg.into() })
+    }
+
+    pub fn unsupported<T>(&self, msg: impl Into<String>) -> R<T> {
+        Err(Error::Unsupported { at: self.pos, msg: msg.into() })
+    }
+
+    /// Removes and returns the tokens recorded since `cp`.
+    pub fn take_since(&mut self, cp: Checkpoint) -> Vec<Tok> {
+        self.toks.split_off(cp.ntoks)
     }
 
     pub fn peek_bit(&self, at: u64) -> bool {

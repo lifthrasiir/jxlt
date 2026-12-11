@@ -5,7 +5,8 @@ use jxlt_dump::print::PosMode;
 
 const USAGE: &str = "usage:
   jxlt dump [--pos=none|blocks|all] [--no-prelude] <in.jxl|-> [-o out.jxlt]
-  jxlt asm [--no-pos-check] <in.jxlt|-> [-o out.jxl]";
+  jxlt asm [--no-pos-check] <in.jxlt|-> [-o out.jxl]
+  jxlt verify <in.jxl|->      dump, reassemble and compare; summarize annotations";
 
 fn read_input(path: &str) -> std::io::Result<Vec<u8>> {
     if path == "-" {
@@ -70,6 +71,31 @@ fn run() -> Result<(), String> {
             let src = String::from_utf8(data).map_err(|_| format!("{input}: not UTF-8"))?;
             let out = jxlt_asm::assemble(&input, &src, &opts).map_err(|e| e.to_string())?;
             write_output(output.as_deref(), &out).map_err(|e| e.to_string())
+        }
+        "verify" => {
+            if let Some(f) = flags.first() {
+                return Err(format!("unknown flag {f}\n{USAGE}"));
+            }
+            let text = jxlt_dump::dump(&data, &Default::default());
+            let out = jxlt_asm::assemble(&input, &text, &Default::default())
+                .map_err(|e| format!("{input}: the dump does not assemble: {e}"))?;
+            if out != data {
+                let at = out.iter().zip(&data).position(|(a, b)| a != b).unwrap_or(out.len().min(data.len()));
+                return Err(format!(
+                    "{input}: MISMATCH at byte {at} (reassembled {} bytes, original {})",
+                    out.len(),
+                    data.len()
+                ));
+            }
+            let count = |pat: &str| text.matches(pat).count();
+            println!(
+                "{input}: ok, {} bytes round-trip; {} error, {} unsupported, {} truncated annotations",
+                data.len(),
+                count("<!") - count("<!truncated"),
+                count("<unsupported"),
+                count("<!truncated")
+            );
+            Ok(())
         }
         _ => Err(USAGE.into()),
     }

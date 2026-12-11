@@ -1,0 +1,205 @@
+# expect: ok 1030x1 frames=1 hash=492e1b3dc24b8e8d
+# purpose: 1030x1 gray, H,V x3 squeeze: the base channel is wider than a group so the global stream has no channels, yet it carries an (empty) ANS section; libjxl reads no ANS state for a stream without channels, jxl-oxide reads one unconditionally (variant of sq_lf_groups with the 4-byte ANS state present: both decoders accept it)
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 1 ratio: 0 xsize: 1030 }
+ImageMetadata {
+  all_default: false
+  extra_fields: false
+  BitDepth { floating_point_sample: false bits_per_sample_int: 8 }
+  modular_16_bit_buffer_sufficient: true
+  num_extra_channels: 0
+  xyb_encoded: false
+  ColorEncoding { all_default: false want_icc: false color_space: Enum 1 white_point: Enum 1
+    CustomTransferFunction { have_gamma: false transfer_function: Enum 13 } rendering_intent: Enum 1 }
+  extensions: 0
+}
+  CustomTransformData { all_default: true }
+  align
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 0 is_modular: true flags: 0 do_ycbcr: false
+      upsampling: 1
+      group_size_shift: 0
+      Passes { num_passes: 1 }
+      custom_size_or_origin: false
+      BlendingInfo { mode: 0 }
+      is_last: true
+      name_length: 0
+      LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+      extensions: 0
+    }
+    TOC { permuted: false align
+      entry: =bytes($s0)
+      entry: =bytes($s1)
+      entry: =bytes($s2)
+      entry: =bytes($s3)
+      entry: =bytes($s4)
+      entry: =bytes($s5)
+      entry: =bytes($s6)
+      entry: =bytes($s7)
+      entry: =bytes($s8)
+      entry: =bytes($s9)
+      entry: =bytes($s10)
+      entry: =bytes($s11)
+      entry: =bytes($s12)
+      align }
+    $s0 LfGlobal {
+      LfGlobal {
+        LfChannelDequantization { all_default: u1 true }
+        GlobalModular {
+          has_global_tree: u1 true
+      MaTree {
+        $c2 %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+        %symbols $c2 {
+            1:0 2:5 3:0 4:0 5:0
+        }
+      }
+      $c1 %code { ctxs=1 hybrid=(0,0,0) map=[0*2] lz77=(224,7,4,0,0) }
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 1
+        Transform { id: Val0123 2 num_sq: U32[0 | u4+1 | u6+9 | u8+41] 6
+        SqueezeParams { horizontal: u1 1 in_place: u1 1 begin_c: U32[u3 | u6+8 | u10+72 | u13+1096] 0 num_c: U32[1 | 2 | 3 | u4+4] 1 }
+        SqueezeParams { horizontal: u1 0 in_place: u1 1 begin_c: U32[u3 | u6+8 | u10+72 | u13+1096] 0 num_c: U32[1 | 2 | 3 | u4+4] 1 }
+        SqueezeParams { horizontal: u1 1 in_place: u1 1 begin_c: U32[u3 | u6+8 | u10+72 | u13+1096] 0 num_c: U32[1 | 2 | 3 | u4+4] 1 }
+        SqueezeParams { horizontal: u1 0 in_place: u1 1 begin_c: U32[u3 | u6+8 | u10+72 | u13+1096] 0 num_c: U32[1 | 2 | 3 | u4+4] 1 }
+        SqueezeParams { horizontal: u1 1 in_place: u1 1 begin_c: U32[u3 | u6+8 | u10+72 | u13+1096] 0 num_c: U32[1 | 2 | 3 | u4+4] 1 }
+        SqueezeParams { horizontal: u1 0 in_place: u1 1 begin_c: U32[u3 | u6+8 | u10+72 | u13+1096] 0 num_c: U32[1 | 2 | 3 | u4+4] 1 }
+      }
+      }
+      ans_state: u32 0x130000
+        }
+      }
+      align
+    }
+    $s1 LfGroup {
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      %symbols $c1 ctx=0 {
+          0 lz(127,1)
+      }
+      align
+    }
+    $s2 LfGroup {
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      %symbols $c1 ctx=0 {
+          6
+      }
+      align
+    }
+    $s3 HfGlobal {
+      align
+    }
+    $s4 PassGroup {
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      %symbols $c1 ctx=0 {
+          3 lz(111,1)
+      }
+      align
+    }
+    $s5 PassGroup {
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      %symbols $c1 ctx=0 {
+          0 lz(111,1)
+      }
+      align
+    }
+    $s6 PassGroup {
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      %symbols $c1 ctx=0 {
+          3 lz(111,1)
+      }
+      align
+    }
+    $s7 PassGroup {
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      %symbols $c1 ctx=0 {
+          5 lz(111,1)
+      }
+      align
+    }
+    $s8 PassGroup {
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      %symbols $c1 ctx=0 {
+          3 0 lz(110,1)
+      }
+      align
+    }
+    $s9 PassGroup {
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      %symbols $c1 ctx=0 {
+          6 4 lz(110,1)
+      }
+      align
+    }
+    $s10 PassGroup {
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      %symbols $c1 ctx=0 {
+          0 lz(111,1)
+      }
+      align
+    }
+    $s11 PassGroup {
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      %symbols $c1 ctx=0 {
+          4 lz(111,1)
+      }
+      align
+    }
+    $s12 PassGroup {
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      %symbols $c1 ctx=0 {
+          4 6 5 1 4
+      }
+      align
+    }
+  }
+}

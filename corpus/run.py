@@ -39,7 +39,7 @@ HARNESS = os.environ.get("JXL_HARNESS")
 OUT = Path(os.environ.get("CORPUS_OUT", ROOT / "target" / "corpus"))
 LLVM = Path(os.environ.get("LLVM_BIN", "/opt/homebrew/opt/llvm/bin"))
 OXIDE = False
-EXPECT = re.compile(r"^# expect: (.*)$", re.M)
+EXPECT = re.compile(r"^# expect:[ \t]*(.*)$", re.M)
 
 
 def cases(args):
@@ -68,7 +68,10 @@ def decode(jxl, profile=None):
     env = dict(os.environ)
     env["LLVM_PROFILE_FILE"] = profile or "/dev/null"
     try:
-        p = subprocess.run([HARNESS, jxl], capture_output=True, text=True, env=env, timeout=120)
+        # jxl-oxide decodes every case in a few seconds, except when it
+        # deadlocks (see known-oxide-disagreements.txt).
+        p = subprocess.run([HARNESS, jxl], capture_output=True, text=True, env=env,
+                           timeout=30 if OXIDE else 120)
     except subprocess.TimeoutExpired:
         return "timeout"
     lines = p.stdout.splitlines()
@@ -139,19 +142,21 @@ def cmd_check_oxide(a):
             want = m.group(1).strip() if m else ""
             if oxide_class(got) != oxide_class(want) or re.search(r"panic|timeout|crash", got):
                 rows.append((name_of(case), want, got))
-    known = set()
+    known, flaky = set(), set()
     kf = ROOT / "corpus" / "known-oxide-disagreements.txt"
     if kf.exists():
         for l in kf.read_text().splitlines():
-            l = l.split("#")[0].split()
-            if l:
-                known.add(l[0])
+            name, _, why = l.partition("#")
+            if name.split():
+                known.add(name.split()[0])
+                if "nondeterministic" in why:
+                    flaky.add(name.split()[0])
     new = 0
     for name, want, got in sorted(rows):
         tag = "" if name in known else "  NEW"
         new += bool(tag)
         print(f"{name}{tag}\n  libjxl: {want}\n  oxide:  {got}")
-    fixed = (known & {name_of(c) for c in todo}) - {r[0] for r in rows}
+    fixed = (known & {name_of(c) for c in todo}) - {r[0] for r in rows} - flaky
     for name in sorted(fixed):
         print(f"{name}  agrees now (listed in {kf.name})")
     print(f"{len(rows)}/{len(todo)} cases disagree, {new} not in {kf.name}")

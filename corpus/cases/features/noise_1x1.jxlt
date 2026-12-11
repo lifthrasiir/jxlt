@@ -1,0 +1,67 @@
+# expect: ok 1x1 frames=1 hash=868e0f906f6c62a3
+# purpose: modular 1x1 frame with noise; jxl-oxide: jxl-render features/noise.rs convolve_fill for a 1-row group without neighbours, fill_once mirroring, fill_padded_row for a 1-px-wide group
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 1 ratio: 0 xsize: 1 }
+  ImageMetadata {
+    all_default: false
+    extra_fields: false
+    BitDepth { floating_point_sample: false bits_per_sample_int: 8 }
+    modular_16_bit_buffer_sufficient: true
+    num_extra_channels: 0
+    xyb_encoded: false
+    ColorEncoding { all_default: true }
+    extensions: 0
+  }
+  CustomTransformData { all_default: true }
+  align
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 0
+      is_modular: true
+      flags: 1
+      do_ycbcr: false
+      upsampling: 1
+      group_size_shift: 0
+      Passes { num_passes: 1 }
+      custom_size_or_origin: false
+      BlendingInfo { mode: 0 }
+      is_last: true
+      name_length: 0
+      LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+      extensions: 0
+    }
+    TOC { permuted: false align entry: =bytes($all) align }
+    $all All {
+      NoiseParameters {
+        lut: u10 200
+        lut: u10 300
+        lut: u10 400
+        lut: u10 500
+        lut: u10 600
+        lut: u10 700
+        lut: u10 800
+        lut: u10 900
+      }
+      LfChannelDequantization { all_default: u1 true }
+      GlobalModular {
+        has_global_tree: u1 true
+        MaTree {
+          $t %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+          %symbols $t { 1:0 2:0 3:0 4:0 5:0 }
+        }
+        $d %code { ctxs=1 hybrid=(4,1,0) lz77=(224,3,4,0,0) prefix }
+        GroupHeader {
+          use_global_tree: u1 true
+          WPHeader { all_default: u1 true }
+          num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+        }
+        %symbols $d ctx=0 { 60 128 200 }
+      }
+      align
+    }
+  }
+}

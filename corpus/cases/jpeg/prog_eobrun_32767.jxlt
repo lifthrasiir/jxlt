@@ -1,0 +1,613 @@
+# expect: ok 1456x1456 frames=1 hash=ef76846577a85d25
+# purpose: flat 1456x1456 progressive gray JPEG: an AC first scan and an AC refinement scan each have an EOB run reaching 32767 blocks, split by the writer. jxl-oxide: jxl-jbr scan.rs emit_eobrun at eobrun>=32767 in both progressive_first and progressive_refinement
+%jxlt 1
+%prelude "jxl-2024"
+%output file
+%stream file {
+  @0 $box0 Box <type="JXL "> {
+    size: =bytes($box0)
+    type: "JXL "
+    x"0d0a870a"
+  }
+  @12 $box1 Box <type="ftyp"> {
+    size: =bytes($box1)
+    type: "ftyp"
+    x"6a786c20 00000000 6a786c20"
+  }
+  @32 $box2 Box <type="jxlp"> {
+    size: =bytes($box2)
+    type: "jxlp"
+    index: 0x0
+    %splice cs[0, 8]
+  }
+  @52 $box3 Box <type="jbrd"> {
+    size: =bytes($box3)
+    type: "jbrd"
+    @60 JPEGData {
+      is_gray: u1 true
+      marker: u6 32 <0xe0 APP>
+      marker: u6 27 <0xdb DQT>
+      marker: u6 2 <0xc2 SOF2>
+      marker: u6 4 <0xc4 DHT>
+      marker: u6 26 <0xda SOS>
+      marker: u6 4 <0xc4 DHT>
+      marker: u6 26 <0xda SOS>
+      marker: u6 4 <0xc4 DHT>
+      marker: u6 26 <0xda SOS>
+      marker: u6 25 <0xd9 EOI>
+      app_marker_type: U32[0 | 1 | u1+2 | u2+4] 0 <unknown>
+      len: u16 16
+      num_quant_tables: U32[1 | 2 | 3 | 4] 1
+      @70.1 QuantTable {
+        precision: u1 0
+        index: u2 0
+        is_last: u1 true
+      }
+      component_type: u2 0 <gray>
+      quant_idx: u2 0
+      num_huffman_codes: U32[4 | u3+2 | u4+10 | u6+26] 3
+      @71.6 HuffmanCode {
+        is_ac: u1 false
+        id: u2 0
+        is_last: u1 true
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 2
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 0
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 5
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 256
+      }
+      @79.1 HuffmanCode {
+        is_ac: u1 true
+        id: u2 0
+        is_last: u1 true
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 2
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 128
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 224
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 256
+      }
+      @88 HuffmanCode {
+        is_ac: u1 true
+        id: u2 0
+        is_last: u1 true
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 2
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 128
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 224
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 256
+      }
+      @96.7 Scan {
+        num_components: U32[1 | 2 | 3 | 4] 1
+        Ss: u6 0
+        Se: u6 0
+        Al: u4 0
+        Ah: u4 0
+        comp_idx: u2 0
+        ac_tbl_idx: u2 0
+        dc_tbl_idx: u2 0
+        last_needed_pass: U32[0 | 1 | 2 | u3+3] 0
+      }
+      @100.5 Scan {
+        num_components: U32[1 | 2 | 3 | 4] 1
+        Ss: u6 1
+        Se: u6 63
+        Al: u4 1
+        Ah: u4 0
+        comp_idx: u2 0
+        ac_tbl_idx: u2 0
+        dc_tbl_idx: u2 0
+        last_needed_pass: U32[0 | 1 | 2 | u3+3] 0
+      }
+      @104.3 Scan {
+        num_components: U32[1 | 2 | 3 | 4] 1
+        Ss: u6 1
+        Se: u6 63
+        Al: u4 0
+        Ah: u4 1
+        comp_idx: u2 0
+        ac_tbl_idx: u2 0
+        dc_tbl_idx: u2 0
+        last_needed_pass: U32[0 | 1 | 2 | u3+3] 0
+      }
+      @108.1 ScanData {
+        num_reset_points: U32[0 | u2+1 | u4+4 | u16+20] 0
+        num_extra_zero_runs: U32[0 | u2+1 | u4+4 | u16+20] 0
+      }
+      @108.5 ScanData {
+        num_reset_points: U32[0 | u2+1 | u4+4 | u16+20] 1
+        reset_point: U32[0 | u3+1 | u5+9 | u28+41] 32767
+        num_extra_zero_runs: U32[0 | u2+1 | u4+4 | u16+20] 0
+      }
+      @113.1 ScanData {
+        num_reset_points: U32[0 | u2+1 | u4+4 | u16+20] 1
+        reset_point: U32[0 | u3+1 | u5+9 | u28+41] 32767
+        num_extra_zero_runs: U32[0 | u2+1 | u4+4 | u16+20] 0
+      }
+      tail_data_len: U32[0 | u8+1 | u16+257 | u22+65793] 0
+      has_zero_padding_bit: u1 false
+      align
+    }
+    x"0b0880e0 00104a46 49460001 01000001 00010000 03"
+    <brotli decompressed=17>
+    %view brotli {
+      x"e000104a 46494600 01010000 01000100 00"
+    }
+  }
+  @139 $box4 Box <type="jxlp"> {
+    size: =bytes($box4)
+    type: "jxlp"
+    index: 0x80000001 <last>
+    %splice cs[8, end]
+  }
+}
+%stream cs {
+  signature: x"ff0a"
+  @2 SizeHeader <file=@46> {
+    small: false
+    ysize: 1456
+    ratio: 1 <1:1 xsize=1456>
+  }
+  @4.3 ImageMetadata <file=@48.3> {
+    all_default: false
+    extra_fields: false
+    @4.5 BitDepth <file=@48.5> {
+      floating_point_sample: false
+      bits_per_sample_int: 8
+    }
+    modular_16_bit_buffer_sufficient: true
+    num_extra_channels: 0
+    xyb_encoded: false
+    @5.4 ColorEncoding <file=@49.4> {
+      all_default: false
+      want_icc: false
+      color_space: 1 <Gray>
+      white_point: 1 <D65>
+      @6.2 CustomTransferFunction {
+        have_gamma: false
+        transfer_function: 13 <sRGB>
+      }
+      rendering_intent: 1 <Relative>
+    }
+    extensions: 0
+  }
+  @7.5 CustomTransformData <file=@51.5> {
+    all_default: true
+  }
+  align
+  @8 Frame <file=@151> {
+    @8 FrameHeader <file=@151> {
+      all_default: false
+      frame_type: 0 <Regular>
+      is_modular: false
+      flags: 128
+      do_ycbcr: true
+      @9.7 YCbCrChromaSubsampling {
+        channel_mode: 0
+        channel_mode: 0
+        channel_mode: 0
+      }
+      upsampling: 1
+      @10.7 Passes {
+        num_passes: 1
+      }
+      custom_size_or_origin: false
+      @11.2 BlendingInfo {
+        mode: 0 <Replace>
+      }
+      is_last: true
+      name_length: 0
+      @11.7 LoopFilter {
+        all_default: false
+        gab: false
+        epf_iters: 0
+        extensions: 0
+      }
+      extensions: 0
+    }
+    @12.7 TOC <file=@155.7> {
+      permuted: false
+      align
+      entry: =bytes($f0s0)
+      entry: =bytes($f0s1)
+      entry: =bytes($f0s2)
+      entry: =bytes($f0s3)
+      entry: =bytes($f0s4)
+      entry: =bytes($f0s5)
+      entry: =bytes($f0s6)
+      entry: =bytes($f0s7)
+      entry: =bytes($f0s8)
+      entry: =bytes($f0s9)
+      entry: =bytes($f0s10)
+      entry: =bytes($f0s11)
+      entry: =bytes($f0s12)
+      entry: =bytes($f0s13)
+      entry: =bytes($f0s14)
+      entry: =bytes($f0s15)
+      entry: =bytes($f0s16)
+      entry: =bytes($f0s17)
+      entry: =bytes($f0s18)
+      entry: =bytes($f0s19)
+      entry: =bytes($f0s20)
+      entry: =bytes($f0s21)
+      entry: =bytes($f0s22)
+      entry: =bytes($f0s23)
+      entry: =bytes($f0s24)
+      entry: =bytes($f0s25)
+      entry: =bytes($f0s26)
+      entry: =bytes($f0s27)
+      entry: =bytes($f0s28)
+      entry: =bytes($f0s29)
+      entry: =bytes($f0s30)
+      entry: =bytes($f0s31)
+      entry: =bytes($f0s32)
+      entry: =bytes($f0s33)
+      entry: =bytes($f0s34)
+      entry: =bytes($f0s35)
+      entry: =bytes($f0s36)
+      entry: =bytes($f0s37)
+      entry: =bytes($f0s38)
+      align
+    }
+    @72 $f0s0 LfGlobal <file=@215> {
+      @72 LfChannelDequantization {
+        all_default: u1 false
+        m_lf_unscaled: F16 0.501953125
+        m_lf_unscaled: F16 0.501953125
+        m_lf_unscaled: F16 0.501953125
+      }
+      @78.1 Quantizer {
+        global_scale: U32[u11+1 | u11+2049 | u12+4097 | u16+8193] 65536
+        quant_lf: U32[16 | u5+1 | u8+1 | u16+1] 1
+      }
+      @81.2 HfBlockContext {
+        use_default: u1 false
+        nb_lf_thr: u4 0
+        nb_lf_thr: u4 2
+        lf_thr: U32[u4 | u8+16 | u16+272 | u32+65808] 57 <signed=-29>
+        lf_thr: U32[u4 | u8+16 | u16+272 | u32+65808] 55 <signed=-28>
+        nb_lf_thr: u4 0
+        nb_qf_thr: u4 0
+        @85.7 ContextMap {
+          is_simple: false
+          use_mtf: false
+          $e0 %code { ctxs=1 hybrid=(2,0,1) log_alpha=7 hist[0]=[3904 64*3] hist.rule=libjxl_0_7 hist[0].method=general hist[0].shift=0 hist[0].omit=0 }
+          %symbols $e0 ctx=0 {
+            0*39 1 2 3 0*36 1 2 3 0*36
+          }
+        }
+      }
+      @97.7 LfChannelCorrelation {
+        all_default: u1 false
+        colour_factor: U32[84 | 256 | u8+2 | u16+258] 84
+        base_correlation_x: F16 0.0
+        base_correlation_b: F16 0.0
+        x_factor_lf: u8 128
+        b_factor_lf: u8 128
+      }
+      @104.2 GlobalModular {
+        has_global_tree: u1 true
+        @104.3 MaTree {
+          $e1 %code { ctxs=6 hybrid=(4,2,0) map=[0 1 2 1*3] log_alpha=7 hist[0]=[103*16 102*24] hist[1]=[3296 0 32 0*13 768] hist[2]=[128 0*4 128 3840] hist.rule=libjxl_0_7 hist[0].method=flat hist[1].method=general hist[1].shift=2 hist[1].omit=0 hist[2].method=general hist[2].shift=0 hist[2].omit=6 map.method=simple }
+          %symbols $e1 {
+            <property=1> 1:2 <splitval> 0:4 <property=1> 1:2 <splitval> 0:6 <property=15> 1:16 <splitval> 0:0
+            <leaf> 1:0 <predictor> 2:5 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0 <leaf> 1:0 <predictor> 2:0
+            <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0 <property=15> 1:16 <splitval> 0:94 <property=15> 1:16
+            <splitval> 0:61 <property=15> 1:16 <splitval> 0:382 <property=15> 1:16 <splitval> 0:22
+            <property=15> 1:16 <splitval> 0:13 <property=15> 1:16 <splitval> 0:253 <property=15> 1:16
+            <splitval> 0:784 <property=15> 1:16 <splitval> 0:190 <property=15> 1:16 <splitval> 0:46
+            <property=15> 1:16 <splitval> 0:10 <property=15> 1:16 <splitval> 0:5 <property=15> 1:16
+            <splitval> 0:29 <property=15> 1:16 <splitval> 0:125 <property=15> 1:16 <splitval> 0:509
+            <property=15> 1:16 <splitval> 0:1000 <property=15> 1:16 <splitval> 0:510 <property=15> 1:16
+            <splitval> 0:254 <property=15> 1:16 <splitval> 0:126 <property=15> 1:16 <splitval> 0:62
+            <property=15> 1:16 <splitval> 0:30 <property=15> 1:16 <splitval> 0:14 <property=15> 1:16
+            <splitval> 0:6 <property=15> 1:16 <splitval> 0:1 <property=15> 1:16 <splitval> 0:7
+            <property=15> 1:16 <splitval> 0:21 <property=15> 1:16 <splitval> 0:45 <property=15> 1:16
+            <splitval> 0:93 <property=15> 1:16 <splitval> 0:189 <property=15> 1:16 <splitval> 0:381
+            <property=15> 1:16 <splitval> 0:783 <leaf> 1:0 <predictor> 2:6 <offset> 3:0 <mul_log> 4:0
+            <mul_bits> 5:0 <leaf> 1:0 <predictor> 2:6 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0 <leaf> 1:0
+            <predictor> 2:6 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0 <leaf> 1:0 <predictor> 2:6 <offset> 3:0
+            <mul_log> 4:0 <mul_bits> 5:0 <leaf> 1:0 <predictor> 2:6 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0
+            <leaf> 1:0 <predictor> 2:6 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0 <leaf> 1:0 <predictor> 2:6
+            <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0 <leaf> 1:0 <predictor> 2:6 <offset> 3:0 <mul_log> 4:0
+            <mul_bits> 5:0 <leaf> 1:0 <predictor> 2:6 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0 <leaf> 1:0
+            <predictor> 2:6 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0 <leaf> 1:0 <predictor> 2:6 <offset> 3:0
+            <mul_log> 4:0 <mul_bits> 5:0 <leaf> 1:0 <predictor> 2:6 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0
+            <leaf> 1:0 <predictor> 2:6 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0 <leaf> 1:0 <predictor> 2:6
+            <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0 <leaf> 1:0 <predictor> 2:6 <offset> 3:0 <mul_log> 4:0
+            <mul_bits> 5:0 <property=15> 1:16 <splitval> 0:2 <leaf> 1:0 <predictor> 2:6 <offset> 3:0
+            <mul_log> 4:0 <mul_bits> 5:0 <leaf> 1:0 <predictor> 2:6 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0
+            <leaf> 1:0 <predictor> 2:6 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0 <leaf> 1:0 <predictor> 2:6
+            <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0 <leaf> 1:0 <predictor> 2:6 <offset> 3:0 <mul_log> 4:0
+            <mul_bits> 5:0 <leaf> 1:0 <predictor> 2:6 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0 <leaf> 1:0
+            <predictor> 2:6 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0 <leaf> 1:0 <predictor> 2:6 <offset> 3:0
+            <mul_log> 4:0 <mul_bits> 5:0 <leaf> 1:0 <predictor> 2:6 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0
+            <leaf> 1:0 <predictor> 2:6 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0 <leaf> 1:0 <predictor> 2:6
+            <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0 <leaf> 1:0 <predictor> 2:6 <offset> 3:0 <mul_log> 4:0
+            <mul_bits> 5:0 <leaf> 1:0 <predictor> 2:6 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0 <leaf> 1:0
+            <predictor> 2:6 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0 <leaf> 1:0 <predictor> 2:6 <offset> 3:0
+            <mul_log> 4:0 <mul_bits> 5:0 <property=15> 1:16 <splitval> 0:999 <leaf> 1:0 <predictor> 2:6
+            <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0 <leaf> 1:0 <predictor> 2:6 <offset> 3:0 <mul_log> 4:0
+            <mul_bits> 5:0 <leaf> 1:0 <predictor> 2:6 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0 <leaf> 1:0
+            <predictor> 2:6 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0
+          }
+        }
+        $e2 %code { ctxs=36 hybrid=(4,2,0) map=[0 1*4 0 1*30] log_alpha=7 hist[0]=[256 128 256 128 1088 128*4 64 256 0 256 0 256 0 512 256 64 64] hist[1]=[4095 0*21 1] hist.rule=libjxl_0_7 hist[0].method=general hist[0].shift=0 hist[0].omit=4 map.method=simple }
+      }
+      align
+    }
+    @210 $f0s1 LfGroup <group=0> <file=@353> {
+      <collapsed>
+      x"0cb028ee d3817894 0b508a1b 0b1cd1ed 6600b900 a538"
+    }
+    @232 $f0s2 HfGlobal <file=@375> {
+      @232 DequantMatrices {
+        all_default: u1 false
+        @232.1 QuantEncoding <table=0> {
+          mode: u3 7 <RAW>
+          qtable_den: F16 0.0004901885986328125
+          @234.4 GroupHeader {
+            use_global_tree: true
+            @234.5 WPHeader {
+              all_default: true
+            }
+            num_transforms: 0 <channels=[8x8 8x8 8x8] meta=0>
+          }
+          %symbols $e2 ctx=0 {
+            <Channel 0 8x8>
+            16 3 2 0 4 6 26 22 3 0 0 4 4 12 14 20 1 4 2 4 16 18 14 4 6 4 4 6 18 8 10 2 8 2 14 12 12 14 16 8 16
+            18 0 30 22 5 18 21 12 2 10 7 2 10 1 4 10 5 9 3 7 4 4 1
+            <Channel 1 8x8>
+            16 3 2 0 4 6 26 22 3 0 0 4 4 12 14 20 1 4 2 4 16 18 14 4 6 4 4 6 18 8 10 2 8 2 14 12 12 14 16 8 16
+            18 0 30 22 5 18 21 12 2 10 7 2 10 1 4 10 5 9 3 7 4 4 1
+            <Channel 2 8x8>
+            16 3 2 0 4 6 26 22 3 0 0 4 4 12 14 20 1 4 2 4 16 18 14 4 6 4 4 6 18 8 10 2 8 2 14 12 12 14 16 8 16
+            18 0 30 22 5 18 21 12 2 10 7 2 10 1 4 10 5 9 3 7 4 4 1
+          }
+        }
+        @341.4 QuantEncoding <table=1> {
+          mode: u3 0 <Library>
+        }
+        @341.7 QuantEncoding <table=2> {
+          mode: u3 0 <Library>
+        }
+        @342.2 QuantEncoding <table=3> {
+          mode: u3 0 <Library>
+        }
+        @342.5 QuantEncoding <table=4> {
+          mode: u3 0 <Library>
+        }
+        @343 QuantEncoding <table=5> {
+          mode: u3 0 <Library>
+        }
+        @343.3 QuantEncoding <table=6> {
+          mode: u3 0 <Library>
+        }
+        @343.6 QuantEncoding <table=7> {
+          mode: u3 0 <Library>
+        }
+        @344.1 QuantEncoding <table=8> {
+          mode: u3 0 <Library>
+        }
+        @344.4 QuantEncoding <table=9> {
+          mode: u3 0 <Library>
+        }
+        @344.7 QuantEncoding <table=10> {
+          mode: u3 0 <Library>
+        }
+        @345.2 QuantEncoding <table=11> {
+          mode: u3 0 <Library>
+        }
+        @345.5 QuantEncoding <table=12> {
+          mode: u3 0 <Library>
+        }
+        @346 QuantEncoding <table=13> {
+          mode: u3 0 <Library>
+        }
+        @346.3 QuantEncoding <table=14> {
+          mode: u3 0 <Library>
+        }
+        @346.6 QuantEncoding <table=15> {
+          mode: u3 0 <Library>
+        }
+        @347.1 QuantEncoding <table=16> {
+          mode: u3 0 <Library>
+        }
+      }
+      num_hf_presets_minus_1: u6 0
+      @348.2 HfPass <pass=0> {
+        used_orders: U32[95 | 19 | 0 | u13] 0x0
+        $e3 %code { ctxs=1980 hybrid=(4,2,0) map=[0*1980] prefix }
+      }
+      align
+    }
+    @351 $f0s3 PassGroup <pass=0 group=0> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s4 PassGroup <pass=0 group=1> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s5 PassGroup <pass=0 group=2> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s6 PassGroup <pass=0 group=3> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s7 PassGroup <pass=0 group=4> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s8 PassGroup <pass=0 group=5> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s9 PassGroup <pass=0 group=6> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s10 PassGroup <pass=0 group=7> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s11 PassGroup <pass=0 group=8> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s12 PassGroup <pass=0 group=9> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s13 PassGroup <pass=0 group=10> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s14 PassGroup <pass=0 group=11> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s15 PassGroup <pass=0 group=12> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s16 PassGroup <pass=0 group=13> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s17 PassGroup <pass=0 group=14> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s18 PassGroup <pass=0 group=15> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s19 PassGroup <pass=0 group=16> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s20 PassGroup <pass=0 group=17> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s21 PassGroup <pass=0 group=18> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s22 PassGroup <pass=0 group=19> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s23 PassGroup <pass=0 group=20> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s24 PassGroup <pass=0 group=21> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s25 PassGroup <pass=0 group=22> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s26 PassGroup <pass=0 group=23> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s27 PassGroup <pass=0 group=24> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s28 PassGroup <pass=0 group=25> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s29 PassGroup <pass=0 group=26> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s30 PassGroup <pass=0 group=27> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s31 PassGroup <pass=0 group=28> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s32 PassGroup <pass=0 group=29> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s33 PassGroup <pass=0 group=30> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s34 PassGroup <pass=0 group=31> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s35 PassGroup <pass=0 group=32> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s36 PassGroup <pass=0 group=33> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s37 PassGroup <pass=0 group=34> {
+      <collapsed>
+      b""
+    }
+    @351 $f0s38 PassGroup <pass=0 group=35> {
+      <collapsed>
+      b""
+    }
+  }
+}

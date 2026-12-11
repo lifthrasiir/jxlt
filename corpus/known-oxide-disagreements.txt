@@ -1,0 +1,247 @@
+# Cases where jxl-oxide and libjxl's recorded verdict disagree
+# (run.py --oxide check): accept/reject, size or frame count, or a panic or
+# timeout. Measured against jxl-oxide 0.12.6 (git 672a946).
+# Format: CASE  # reason. --oxide check fails on new entries and on fixed
+# ones, except those whose reason says nondeterministic.
+
+# jxl-oxide panics
+features/noise_bottom_group_1px_high.jxlt               # noise with a 1-px-high bottom group row (jxl-render noise.rs takes two rows from the group below)
+frame/blend_crop_background_invalid.jxlt                # blending from a cropped reference frame smaller than the frame (jxl-grid mutable_subgrid.rs)
+frame/refonly_crop_blend_source_invalid.jxlt            # blending from a cropped reference frame smaller than the frame (jxl-grid mutable_subgrid.rs)
+headers/color_gamma_zero.jxlt                           # enum color encoding libjxl rejects; jxl-color icc/synthesize.rs panics (attempt to divide by zero)
+headers/color_space_unknown_noicc.jxlt                  # enum color encoding libjxl rejects; jxl-color icc/synthesize.rs panics (Unknown color space, ICC profile not embedded?)
+headers/color_tf_unknown.jxlt                           # enum color encoding libjxl rejects; jxl-color icc/synthesize.rs panics (explicit panic)
+headers/icc_cmyk_no_black.jxlt                          # CMYK ICC profile on an image without a black channel (jxl-render lib.rs index out of bounds)
+headers/icc_empty.jxlt                                  # unusable ICC profile (jxl-render lib.rs unwrap on None)
+headers/icc_hand_cmyk_header.jxlt                       # CMYK ICC profile on an image without a black channel (jxl-render lib.rs index out of bounds)
+headers/icc_preamble_2p63.jxlt                          # unusable ICC profile (jxl-render lib.rs unwrap on None)
+jpeg/jbrd_add_dri_prog.jxlt                             # JPEG reconstruction of subsampled progressive/multi-scan JPEG (jxl-jbr scan.rs subgrid out of range)
+jpeg/jbrd_empty_dht.jxlt                                # JPEG reconstruction with an empty DHT (jxl-jbr reconstruct.rs slice index)
+jpeg/jbrd_last_needed_pass.jxlt                         # JPEG reconstruction of subsampled progressive/multi-scan JPEG (jxl-jbr scan.rs subgrid out of range)
+jpeg/jbrd_pad_all_ones.jxlt                             # JPEG reconstruction of subsampled progressive/multi-scan JPEG (jxl-jbr scan.rs subgrid out of range)
+jpeg/jbrd_pad_mixed.jxlt                                # JPEG reconstruction of subsampled progressive/multi-scan JPEG (jxl-jbr scan.rs subgrid out of range)
+jpeg/jbrd_reset_points_prog.jxlt                        # JPEG reconstruction of subsampled progressive/multi-scan JPEG (jxl-jbr scan.rs subgrid out of range)
+jpeg/jbrd_scan_split.jxlt                               # JPEG reconstruction of subsampled progressive/multi-scan JPEG (jxl-jbr scan.rs subgrid out of range)
+jpeg/padding_zero_prog.jxlt                             # JPEG reconstruction of subsampled progressive/multi-scan JPEG (jxl-jbr scan.rs subgrid out of range)
+jpeg/prog_dc_separate.jxlt                              # JPEG reconstruction of subsampled progressive/multi-scan JPEG (jxl-jbr scan.rs subgrid out of range)
+jpeg/prog_default.jxlt                                  # JPEG reconstruction of subsampled progressive/multi-scan JPEG (jxl-jbr scan.rs subgrid out of range)
+jpeg/prog_spectral_only.jxlt                            # JPEG reconstruction of subsampled progressive/multi-scan JPEG (jxl-jbr scan.rs subgrid out of range)
+jpeg/restart_prog.jxlt                                  # JPEG reconstruction of subsampled progressive/multi-scan JPEG (jxl-jbr scan.rs subgrid out of range)
+jpeg/seq_multiscan.jxlt                                 # JPEG reconstruction of subsampled progressive/multi-scan JPEG (jxl-jbr scan.rs subgrid out of range)
+jpeg/synth_flat_prog.jxlt                               # JPEG reconstruction of subsampled progressive/multi-scan JPEG (jxl-jbr scan.rs subgrid out of range)
+jpeg/synth_sparse_prog.jxlt                             # JPEG reconstruction of subsampled progressive/multi-scan JPEG (jxl-jbr scan.rs subgrid out of range)
+
+# jxl-oxide hangs or is nondeterministic (never reported as agreeing)
+frame/vardct_lf_frame_two_levels.jxlt                   # nondeterministic: LF frame renders race; under load rayon workers deadlock in FrameRenderHandle::wait_until_render
+vardct/dcframe_basic.jxlt                               # nondeterministic: LF frame renders race with partial renders (passes 1-2 sometimes fail)
+vardct/dcframe_with_blockctx.jxlt                       # nondeterministic: LF frame renders race with partial renders (passes 1-2 sometimes fail)
+vardct/dcframe_frame_larger_than_dc.jxlt                # nondeterministic: pass 1 sometimes panics (jxl-render gabor.rs region assertion; DC frame smaller than the frame)
+features/vardct_patches_padding.jxlt                    # nondeterministic: pass 1 sometimes fails ("previous parsing errored" after partial renders)
+
+# libjxl accepts, jxl-oxide rejects
+container/brob_inner_brob.jxlt                          # bitstream validation failed: brob box, jxl boxes and jbrd box cannot be Brotli-compressed
+container/brob_unbounded_truncated.jxlt                 # brob box to EOF whose brotli stream is truncated: libjxl reads the codestream regardless
+container/jxlp_ooo_v1.jxlt                              # box order libjxl tolerates (jxlp index order, jxlc after jxlp, second container): InvalidBox
+container/jxlp_ooo_v1_three.jxlt                        # box order libjxl tolerates (jxlp index order, jxlc after jxlp, second container): InvalidBox
+container/jxlp_then_jxlc.jxlt                           # box order libjxl tolerates (jxlp index order, jxlc after jxlp, second container): InvalidBox
+container/meta_second_container.jxlt                    # box order libjxl tolerates (jxlp index order, jxlc after jxlp, second container): InvalidBox
+entropy/ans_hist_rle_past_alphabet_end.jxlt             # frame error: modular stream error: entropy decoder error: invalid ANS distribution
+entropy/ans_hist_rle_two_runs.jxlt                      # frame error: modular stream error: entropy decoder error: invalid ANS distribution
+entropy/lz77_copy_at_start.jxlt                         # frame error: modular stream error: entropy decoder error: LZ77 repeat symbol encountered without decoding any symbols
+entropy/lz77_only_copies_zero_predictor.jxlt            # frame error: modular stream error: entropy decoder error: LZ77 repeat symbol encountered without decoding any symbols
+features/patch_alpha_modes_no_alpha_ec.jxlt             # frame error: entropy decoder error: ANS stream verification failed
+features/patch_many_positions.jxlt                      # frame error: bitstream error: not supported by current profile: too many patches
+features/patch_modes_noalpha_clamp0.jxlt                # frame error: bitstream error: bitstream validation failed: blending_info.alpha_channel out of range
+features/patch_modes_noalpha_clamp1.jxlt                # frame error: bitstream error: bitstream validation failed: blending_info.alpha_channel out of range
+features/vardct_patches_all_modes.jxlt                  # frame error: bitstream error: bitstream validation failed: blending_info.alpha_channel out of range
+frame/blend_alpha_channel2.jxlt                         # frame error: bitstream error: bitstream validation failed: blending_info.alpha_channel is not the type of Alpha
+frame/blend_alpha_channel3.jxlt                         # frame error: bitstream error: bitstream validation failed: blending_info.alpha_channel is not the type of Alpha
+frame/blend_color_add_ec_replace.jxlt                   # EC BlendingInfo.source condition uses the frame blend mode; frame header misread
+frame/blend_color_awadd_ec_replace.jxlt                 # EC BlendingInfo.source condition uses the frame blend mode; frame header misread
+frame/blend_color_blend_ec_replace.jxlt                 # EC BlendingInfo.source condition uses the frame blend mode; header misread, last frame never found
+frame/blend_color_mul_ec_replace.jxlt                   # EC BlendingInfo.source condition uses the frame blend mode; header misread, last frame never found
+frame/blend_color_replace_ec_awadd.jxlt                 # EC BlendingInfo.source condition uses the frame blend mode; frame header misread
+frame/blend_color_replace_ec_blend.jxlt                 # EC BlendingInfo.source condition uses the frame blend mode; header misread, last frame never found
+frame/blend_color_replace_ec_mul.jxlt                   # EC BlendingInfo.source condition uses the frame blend mode; frame header misread
+frame/blend_source_empty_slot.jxlt                      # EC BlendingInfo.source condition uses the frame blend mode; header misread, last frame never found
+frame/flags_noise_groups.jxlt                           # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+frame/groups_alpha_gss0.jxlt                            # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+frame/groups_gss0_129x129.jxlt                          # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+frame/groups_gss0_two_lf_groups.jxlt                    # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+frame/groups_gss1_257x3.jxlt                            # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+frame/groups_gss2_513x2.jxlt                            # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+frame/groups_gss3_1025x1.jxlt                           # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+frame/groups_tall_gss1.jxlt                             # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+frame/groups_ups2_gss0.jxlt                             # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+frame/lf_epf_groups.jxlt                                # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+frame/lf_epf_perm_reverse_groups.jxlt                   # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+frame/lf_frame_groups.jxlt                              # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+frame/passes2_blend_add.jxlt                            # EC BlendingInfo.source condition uses the frame blend mode; frame header misread
+frame/passes2_ec_blend_only.jxlt                        # EC BlendingInfo.source condition uses the frame blend mode; header misread, last frame never found
+frame/passes_groups.jxlt                                # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+frame/passes_groups_alpha_blend.jxlt                    # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+frame/passes_groups_ds.jxlt                             # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+frame/toc_perm_partial_end.jxlt                         # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+frame/toc_permuted_groups.jxlt                          # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+frame/toc_permuted_identity_end0.jxlt                   # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+headers/color_space_xyb_perceptual.jxlt                 # ColorEncoding with colour_space XYB parsed differently ("TransferFunction read invalid enum value of 0")
+headers/color_xyb_cs_xyb.jxlt                           # ColorEncoding with colour_space XYB parsed differently ("TransferFunction read invalid enum value of 0")
+headers/ec_name_invalid_utf8.jxlt                       # EC BlendingInfo.source condition uses the frame blend mode; frame header misread
+headers/icc_bad_chad_short.jxlt                         # ICC profile libjxl does not inspect; invalid chad tag
+headers/icc_bad_chad_sig.jxlt                           # ICC profile libjxl does not inspect; invalid chad tag
+headers/icc_bad_chad_singular.jxlt                      # ICC profile libjxl does not inspect; invalid chad tag
+headers/icc_bad_colorant_short.jxlt                     # ICC profile libjxl does not inspect; invalid colorant tag
+headers/icc_bad_colorant_sig.jxlt                       # ICC profile libjxl does not inspect; invalid colorant tag
+headers/icc_bad_colorant_zero.jxlt                      # ICC profile libjxl does not inspect; invalid XYZType
+headers/icc_bad_intent4.jxlt                            # ICC profile libjxl does not inspect; invalid rendering intent
+headers/icc_bad_para0_count.jxlt                        # ICC profile libjxl does not inspect; invalid parametricCurveType
+headers/icc_bad_para3_count.jxlt                        # ICC profile libjxl does not inspect; invalid parametricCurveType
+headers/icc_bad_wtpt_sig.jxlt                           # ICC profile libjxl does not inspect; invalid wtpt tag
+headers/icc_bad_wtpt_zero.jxlt                          # ICC profile libjxl does not inspect; invalid XYZType
+headers/icc_header_only.jxlt                            # ICC profile libjxl does not inspect; profile is too short
+headers/icc_stride_boundary.jxlt                        # ICC profile libjxl does not inspect; unexpected end of profile while reading tag list
+headers/icc_symbol_ge256_late.jxlt                      # invalid ICC stream: decoded value out of range
+headers/icc_tag_beyond_profile.jxlt                     # invalid ICC stream: ICC profile size mismatch
+headers/icc_tag_loop_terminator.jxlt                    # invalid ICC stream: ICC profile size mismatch
+headers/preview_animation.jxlt                          # image header with a preview parsed differently (a later enum or field is misread)
+headers/preview_div8_ratio.jxlt                         # image header with a preview parsed differently (a later enum or field is misread)
+headers/preview_gray.jxlt                               # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+headers/preview_nondiv8_ratio.jxlt                      # image header with a preview parsed differently (a later enum or field is misread)
+headers/preview_orientation6.jxlt                       # image header with a preview parsed differently (a later enum or field is misread)
+jpeg/box_jbrd_brob.jxlt                                 # bitstream validation failed: brob box, jxl boxes and jbrd box cannot be Brotli-compressed
+modular/ec_dimshift_groups_empty.jxlt                   # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+modular/mg_group_trees.jxlt                             # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+modular/mg_rgb_rct_groups.jxlt                          # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+modular/pass2_plain.jxlt                                # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+modular/sq_group_own_tree.jxlt                          # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+modular/sq_lf_groups.jxlt                               # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+modular/sq_too_many_channels.jxlt                       # frame error: modular stream error: bitstream error: not supported by current profile: nb_channels_tr too large
+modular/ycbcr_modular_100.jxlt                          # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+modular/ycbcr_modular_203.jxlt                          # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+vardct/qf_negative_clamped.jxlt                         # frame error: vardct error: bitstream error: bitstream validation failed: non-positive HfMul
+vardct/quant_afv_bad_unused.jxlt                        # frame error: vardct error: bitstream error: bitstream validation failed: Dequant matrix has too large or non-positive el
+vardct/quant_bands_underflow_unused.jxlt                # frame error: vardct error: bitstream error: bitstream validation failed: Dequant matrix has too large or non-positive el
+
+# jxl-oxide fails only when fed incrementally (passes 1-2)
+container/jxlc_largesize.jxlt                           # container box header split across feeds ("invalid container")
+container/meta_largesize.jxlt                           # container box header split across feeds ("invalid container")
+frame/vardct_lf_frame_use_dc.jxlt                       # rendering a partially loaded frame poisons later decoding ("previous parsing errored")
+headers/icc_display_p3.jxlt                             # incrementally fed embedded ICC profile is parsed before it is complete
+headers/icc_generic_rgb.jxlt                            # incrementally fed embedded ICC profile is parsed before it is complete
+headers/icc_hand_prefix_hybrid.jxlt                     # incrementally fed embedded ICC profile is parsed before it is complete
+jpeg/app_all_kinds.jxlt                                 # incrementally fed embedded ICC profile is parsed before it is complete
+jpeg/app_icc_1.jxlt                                     # incrementally fed embedded ICC profile is parsed before it is complete
+jpeg/app_icc_3.jxlt                                     # incrementally fed embedded ICC profile is parsed before it is complete
+jpeg/app_icc_gray.jxlt                                  # incrementally fed embedded ICC profile is parsed before it is complete
+jpeg/box_jbrd_large_size.jxlt                           # container box header split across feeds ("invalid container")
+
+# libjxl accepts, jxl-oxide fails boxes or JPEG reconstruction (pass 3)
+container/brob_empty_payload.jxlt                       # Exif box with a tiff_header_offset past its payload: jxl-oxide first_exif() errors, libjxl ignores it
+container/brob_exif_header_only.jxlt                    # Exif box with a tiff_header_offset past its payload: jxl-oxide first_exif() errors, libjxl ignores it
+container/brob_exif_offset_past_payload.jxlt            # Exif box with a tiff_header_offset past its payload: jxl-oxide first_exif() errors, libjxl ignores it
+container/exif_header_only_empty_payload.jxlt           # Exif box with a tiff_header_offset past its payload: jxl-oxide first_exif() errors, libjxl ignores it
+container/exif_offset_equals_payload_len.jxlt           # Exif box with a tiff_header_offset past its payload: jxl-oxide first_exif() errors, libjxl ignores it
+container/exif_offset_past_payload.jxlt                 # Exif box with a tiff_header_offset past its payload: jxl-oxide first_exif() errors, libjxl ignores it
+jpeg/jbrd_seq_scan_al.jxlt                              # JPEG reconstruction: invalid reconstruction data
+jpeg/mismatch_adaptive_lf_smoothing.jxlt                # JPEG reconstruction: JPEG XL frame data is incompatible with reconstruction data
+jpeg/mismatch_refonly_first_frame.jxlt                  # JPEG reconstruction: JPEG XL frame data is incompatible with reconstruction data
+
+# libjxl rejects, jxl-oxide accepts (a check jxl-oxide lacks)
+container/brob_inner_ftyp.jxlt
+container/brob_size_past_eof.jxlt                       # libjxl fails box decompression or JPEG reconstruction (pass 3); jxl-oxide does not check
+container/ftyp_empty.jxlt
+container/ftyp_missing.jxlt
+container/ftyp_twice.jxlt
+container/ftyp_version2.jxlt
+container/ftyp_wrong_brand.jxlt
+container/meta_size_past_eof.jxlt                       # libjxl fails box decompression or JPEG reconstruction (pass 3); jxl-oxide does not check
+container/meta_trailing_garbage.jxlt                    # libjxl fails box decompression or JPEG reconstruction (pass 3); jxl-oxide does not check
+entropy/bad_ans_no_omit_position.jxlt
+entropy/bad_ans_only_rle.jxlt
+entropy/bad_lz77_huff_rle_length_overflow.jxlt
+features/patch_bad_delta_pos_out.jxlt
+features/patch_bad_delta_x_negative.jxlt
+features/patch_bad_delta_y_negative.jxlt
+features/patch_bad_modular_no_padding.jxlt
+features/patch_bad_patch_larger_than_frame.jxlt
+features/patch_bad_patch_taller_than_frame.jxlt
+features/patch_bad_pos_x_out.jxlt
+features/patch_bad_pos_y_out.jxlt
+features/patch_bad_ref_after_color_transform.jxlt
+features/patch_bad_ref_rect_too_high.jxlt
+features/patch_bad_ref_rect_too_wide.jxlt
+features/patch_bad_ref_rect_x_overflow.jxlt
+features/patch_bad_ref_rect_y_overflow.jxlt
+features/spline_bad_position_limit.jxlt
+features/spline_bad_position_limit_neg_x.jxlt
+features/spline_bad_position_limit_neg_y.jxlt
+features/spline_bad_position_limit_y.jxlt
+features/spline_bad_start_delta_out_of_range.jxlt
+features/spline_bad_start_x_out_of_range.jxlt
+features/spline_bad_start_y_negative_out_of_range.jxlt
+features/spline_bad_start_y_out_of_range.jxlt
+features/spline_bad_weird_number_dct.jxlt
+frame/blend_before_ref_nonxyb_invalid.jxlt
+frame/blend_xyb_before_ref_invalid.jxlt
+frame/inv_ec_ups_too_large.jxlt
+frame/inv_epf_sigma_negative.jxlt
+frame/inv_epf_sigma_zero.jxlt
+frame/inv_passes_ds_increasing.jxlt
+frame/inv_passes_ds_not_decreasing.jxlt
+frame/inv_passes_lp_ge_np.jxlt
+frame/inv_passes_lp_not_increasing.jxlt
+frame/inv_passes_nd_gt_np.jxlt
+frame/inv_preview_blend.jxlt
+frame/inv_preview_crop.jxlt
+frame/inv_preview_skip_progressive.jxlt
+frame/refonly_cropped_after_transform_invalid.jxlt
+frame/toc_entry_one_short.jxlt
+headers/color_gamma_max24.jxlt
+headers/color_gamma_too_big.jxlt
+headers/color_gamma_too_small.jxlt
+headers/color_prim_custom_degenerate.jxlt
+headers/color_white_custom_big.jxlt
+headers/color_white_custom_degenerate.jxlt
+headers/color_white_custom_neg.jxlt
+headers/ec_dim_shift4.jxlt
+headers/ec_type_unknown.jxlt
+headers/ext_loopfilter_and_frame_unknown.jxlt
+headers/ext_loopfilter_unknown.jxlt
+headers/icc_prefix_extra_symbol.jxlt
+jpeg/box_jbrd_before_ftyp.jxlt
+jpeg/cs_acs_dct2x2.jxlt                                 # libjxl fails box decompression or JPEG reconstruction (pass 3); jxl-oxide does not check
+jpeg/cs_acs_identity.jxlt                               # libjxl fails box decompression or JPEG reconstruction (pass 3); jxl-oxide does not check
+jpeg/cs_cfl_dc_b.jxlt                                   # libjxl fails box decompression or JPEG reconstruction (pass 3); jxl-oxide does not check
+jpeg/cs_cfl_dc_x.jxlt                                   # libjxl fails box decompression or JPEG reconstruction (pass 3); jxl-oxide does not check
+jpeg/cs_quant_huge.jxlt                                 # libjxl fails box decompression or JPEG reconstruction (pass 3); jxl-oxide does not check
+jpeg/jbrd_bad_app_size.jxlt                             # libjxl fails box decompression or JPEG reconstruction (pass 3); jxl-oxide does not check
+jpeg/jbrd_bad_com_size.jxlt                             # libjxl fails box decompression or JPEG reconstruction (pass 3); jxl-oxide does not check
+jpeg/jbrd_custom_four_comps.jxlt                        # libjxl fails box decompression or JPEG reconstruction (pass 3); jxl-oxide does not check
+jpeg/jbrd_empty_payload_no_stream.jxlt                  # libjxl fails box decompression or JPEG reconstruction (pass 3); jxl-oxide does not check
+jpeg/jbrd_extra_zero_runs_5.jxlt                        # libjxl fails box decompression or JPEG reconstruction (pass 3); jxl-oxide does not check
+jpeg/jbrd_four_quant.jxlt                               # libjxl fails box decompression or JPEG reconstruction (pass 3); jxl-oxide does not check
+jpeg/jbrd_huff_no_eoi.jxlt                              # libjxl fails box decompression or JPEG reconstruction (pass 3); jxl-oxide does not check
+jpeg/jbrd_pad_too_many.jxlt                             # libjxl fails box decompression or JPEG reconstruction (pass 3); jxl-oxide does not check
+jpeg/jbrd_pad_way_too_many.jxlt                         # libjxl fails box decompression or JPEG reconstruction (pass 3); jxl-oxide does not check
+jpeg/jbrd_quant_idx_oob.jxlt                            # libjxl fails box decompression or JPEG reconstruction (pass 3); jxl-oxide does not check
+jpeg/jbrd_restart_pad_surplus.jxlt                      # libjxl fails box decompression or JPEG reconstruction (pass 3); jxl-oxide does not check
+jpeg/jbrd_scan_four_components.jxlt                     # libjxl fails box decompression or JPEG reconstruction (pass 3); jxl-oxide does not check
+modular/rct_bad_type42.jxlt
+modular/tree_bad_nested_left.jxlt
+modular/tree_bad_nested_right.jxlt
+modular/tree_bad_property.jxlt
+modular/tree_bad_split_max.jxlt
+modular/tree_depth_2047.jxlt
+vardct/acsinv_subsampled_dct8_beside_dct16.jxlt
+vardct/cencinv_primaries_degenerate.jxlt
+vardct/cencinv_white_x_range.jxlt
+vardct/cencinv_white_y_zero.jxlt
+vardct/cflinv_base_b_range.jxlt
+vardct/cflinv_base_x_range.jxlt
+vardct/ctxmapinv_too_big.jxlt
+vardct/ctxmapinv_too_big_lf.jxlt
+vardct/ctxmapinv_too_many_contexts.jxlt
+vardct/passinv_downsample_gt_passes.jxlt
+vardct/passinv_downsample_not_decreasing.jxlt
+vardct/passinv_last_pass_not_increasing.jxlt
+vardct/passinv_last_pass_oob.jxlt

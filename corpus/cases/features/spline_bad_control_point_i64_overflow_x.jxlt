@@ -1,0 +1,65 @@
+# expect: error decode
+# purpose: one spline with 93000 control points (432x432 frame allows 93312), delta-deltas (-2^31, 0): libjxl splines.cc rejects the first delta (out of bounds); jxl-oxide: jxl-frame data/spline.rs "control point overflowed" for x (i64 accumulation overflows after 92682 points)
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 432 ratio: 1 }
+  ImageMetadata {
+    all_default: false
+    extra_fields: false
+    BitDepth { floating_point_sample: false bits_per_sample_int: 8 }
+    modular_16_bit_buffer_sufficient: true
+    num_extra_channels: 0
+    xyb_encoded: true
+    ColorEncoding { all_default: true }
+    extensions: 0
+  }
+  CustomTransformData { all_default: true }
+  align
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 0
+      is_modular: true
+      flags: 16
+      upsampling: 1
+      group_size_shift: 2
+      Passes { num_passes: 1 }
+      custom_size_or_origin: false
+      BlendingInfo { mode: 0 }
+      is_last: true
+      name_length: 0
+      LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+      extensions: 0
+    }
+    TOC { permuted: false align entry: =bytes($allm) align }
+    $allm All {
+      LfGlobal {
+        Splines {
+          $ss %code { ctxs=6 hybrid=(4,0,0) map=[0*7] lz77=(224,3,4,0,0) }
+          %symbols $ss {
+            2:0 1:2 1:2 0:zz(0) 3:93000 4:zz(-2147483648) 4:zz(0) 4:lz(185998, 1)
+            5:zz(0)*128
+          }
+        }
+        LfChannelDequantization { all_default: u1 true }
+        GlobalModular {
+          has_global_tree: u1 true
+          MaTree {
+            $tm %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+            %symbols $tm { 1:0 2:0 3:0 4:0 5:0 }
+          }
+          $dm %code { ctxs=1 hybrid=(4,1,0) lz77=(224,3,4,0,0) prefix }
+          GroupHeader {
+            use_global_tree: u1 true
+            WPHeader { all_default: u1 true }
+            num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+          }
+          %symbols $dm ctx=0 { zz(30) lz(186623, 1) zz(50) lz(186623, 1) zz(70) lz(186623, 1) }
+        }
+      }
+      align
+    }
+  }
+}

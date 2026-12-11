@@ -1,0 +1,73 @@
+# expect: ok 4x3 frames=1 hash=b7f83fee2e95fc5b pass5=image-size
+# purpose: jxl-oxide: jxl-color icc/parse.rs gray profile with kTRC curv identity + fake cicp PQ: trc_k override
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 3 ratio: 3 }
+  ImageMetadata {
+ all_default: false
+ extra_fields: false
+ BitDepth { floating_point_sample: false bits_per_sample_int: 8 }
+ modular_16_bit_buffer_sufficient: true
+ num_extra_channels: 0
+
+ xyb_encoded: false
+ ColorEncoding { all_default: false want_icc: true color_space: 1 }
+ extensions: 0
+}
+  CustomTransformData { all_default: true }
+  ICC {
+  enc_size: U64 175
+  $icc %code { ctxs=41 hybrid=(8,0,0) map=[0*41] log_alpha=8 }
+  %symbols $icc {
+   0:212 0:1 0:12 0:4 0:69 0:168 0:1 0:142 0:12 0:1 0:0 0:10 0:21 0:1 0:16 0:0
+   0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:245
+   0:11 0:255 0:57 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0
+   0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0
+   0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0
+   0:0 0:0 0:1 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0
+   0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0
+   0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0
+   0:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:99
+   17:105 1:99 1:112 1:0 3:0 19:246 22:214 32:0 35:1 20:0 19:0 19:0 19:0 19:211 24:45 40:0
+   35:0 19:0 19:0 19:99 17:16 8:99 33:112 1:0 3:0 19:0 19:0 19:9 21:16 24:0 35:1
+  }
+ }
+  align
+  Frame {
+ FrameHeader {
+  all_default: false
+  frame_type: 0 is_modular: true flags: 0 do_ycbcr: false upsampling: 1
+  group_size_shift: 1
+  Passes { num_passes: 1 }
+  custom_size_or_origin: false
+  BlendingInfo { mode: 0 }
+  is_last: true
+  name_length: 0
+  LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+  extensions: 0
+ }
+ TOC { permuted: false align entry: =bytes($all) align }
+ $all All {
+  LfGlobal {
+   LfChannelDequantization { all_default: u1 true }
+   GlobalModular {
+    has_global_tree: u1 true
+    MaTree {
+     $tall %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+     %symbols $tall { 1:0 2:0 3:0 4:0 5:0 }
+    }
+    $dall %code { ctxs=1 hybrid=(4,1,0) }
+    GroupHeader {
+     use_global_tree: u1 true
+     WPHeader { all_default: u1 true }
+     num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+    }
+    %symbols $dall ctx=0 { zz(60) zz(77) zz(94) zz(111) zz(128) zz(145) zz(162) zz(70) zz(87) zz(104) zz(121) zz(138) }
+   }
+  }
+  align
+ }
+}
+}

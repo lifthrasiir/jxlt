@@ -96,6 +96,9 @@ corpus/run.py --oxide check          # jxl-oxide vs the recorded libjxl verdicts
 check` compares accept/reject (main pass and passes 1-3), size and frame
 count only, and lists the cases that differ, panic or time out; those
 already known, with the reason, are in `known-oxide-disagreements.txt`.
+Some jxl-oxide results vary from run to run (races between frame renders);
+entries whose reason says `nondeterministic` are not reported when they
+happen to agree.
 
 `CORPUS_OUT` sets the scratch directory (default `target/corpus`); use a
 separate one per concurrent run (`--oxide` defaults to

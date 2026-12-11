@@ -1,0 +1,145 @@
+# expect: ok 300x130 frames=1 hash=c966d1f088d567fb
+# purpose: palette on RGB for a 300x130 image: index channel (a merged palette leader) split into group streams, meta channel in global stream (jxl-oxide image.rs prepare_groups Merged leader)
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 130 ratio: 0 xsize: 300 }
+ImageMetadata {
+  all_default: false
+  extra_fields: false
+  BitDepth { floating_point_sample: false bits_per_sample_int: 8 }
+  modular_16_bit_buffer_sufficient: true
+  num_extra_channels: 0
+  xyb_encoded: false
+  ColorEncoding { all_default: true }
+  extensions: 0
+}
+  CustomTransformData { all_default: true }
+  align
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 0 is_modular: true flags: 0 do_ycbcr: false
+      upsampling: 1
+      group_size_shift: 0
+      Passes { num_passes: 1 }
+      custom_size_or_origin: false
+      BlendingInfo { mode: 0 }
+      is_last: true
+      name_length: 0
+      LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+      extensions: 0
+    }
+    TOC { permuted: false align
+      entry: =bytes($s0)
+      entry: =bytes($s1)
+      entry: =bytes($s2)
+      entry: =bytes($s3)
+      entry: =bytes($s4)
+      entry: =bytes($s5)
+      entry: =bytes($s6)
+      entry: =bytes($s7)
+      entry: =bytes($s8)
+      align }
+    $s0 LfGlobal {
+      LfGlobal {
+        LfChannelDequantization { all_default: u1 true }
+        GlobalModular {
+          has_global_tree: u1 true
+      MaTree {
+        $c2 %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+        %symbols $c2 {
+            1:0 2:0 3:0 4:0 5:0
+        }
+      }
+      $c1 %code { ctxs=1 hybrid=(0,0,0) map=[0*2] lz77=(224,7,4,0,0) }
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 1
+        Transform { id: Val0123 1 begin_c: U32[u3 | u6+8 | u10+72 | u13+1096] 0 num_c: U32[1 | 3 | 4 | u13+1] 3
+        nb_colors: U32[u8 | u10+256 | u12+1280 | u16+5376] 4
+        nb_deltas: U32[0 | u8+1 | u10+257 | u16+1281] 0 d_pred: u4 0 }
+      }
+      %symbols $c1 ctx=0 {
+          244 108 388 416 330 12 112 146 500 128 172 44
+      }
+        }
+      }
+      align
+    }
+    $s1 LfGroup {
+      align
+    }
+    $s2 HfGlobal {
+      align
+    }
+    $s3 PassGroup {
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      %symbols $c1 ctx=0 {
+          4 lz(1329,1) 3 lz(2112,1) 1 1 lz(2325,1) 3 4 lz(3060,1) 1 4 lz(2629,1) 3 lz(2186,1) 2 3 lz(2243,1) 5 lz(488,1)
+      }
+      align
+    }
+    $s4 PassGroup {
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      %symbols $c1 ctx=0 {
+          0 lz(1768,1) 2 lz(2226,1) 3 3 lz(1403,1) 1 2 lz(1100,1) 5 lz(3963,1) 5 lz(2560,1) 2 6 lz(1013,1) 1 lz(2340,1)
+      }
+      align
+    }
+    $s5 PassGroup {
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      %symbols $c1 ctx=0 {
+          6 2 lz(2529,1) 0 lz(1467,1) 5 lz(1608,1) 0 5 lz(22,1)
+      }
+      align
+    }
+    $s6 PassGroup {
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      %symbols $c1 ctx=0 {
+          1 lz(255,1)
+      }
+      align
+    }
+    $s7 PassGroup {
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      %symbols $c1 ctx=0 {
+          5 lz(255,1)
+      }
+      align
+    }
+    $s8 PassGroup {
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      %symbols $c1 ctx=0 {
+          348 232 368 188 88 344 60 126 438 384 432 456 3 lz(75,1)
+      }
+      align
+    }
+  }
+}

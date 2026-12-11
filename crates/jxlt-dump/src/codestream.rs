@@ -67,8 +67,8 @@ pub fn dump_codestream(r: &mut Reader, opts: &Options) {
     let mut index = 0;
     let mut preview_pending = info.have_preview;
     let mut refs = [None; 4];
-    // LF frames decoded, by dc_level - 1 (libjxl's `dc_frames`).
-    let mut dc_frames = [false; 4];
+    // Sizes of the LF frames decoded, by dc_level - 1 (libjxl's `dc_frames`).
+    let mut dc_frames: [Option<(u64, u64)>; 4] = [None; 4];
     loop {
         if r.remaining() == 0 {
             r.annot("!truncated \"no last frame\"");
@@ -108,7 +108,7 @@ fn frame(
     index: usize,
     opts: &Options,
     refs: &mut [Option<crate::sections::RefFrame>; 4],
-    dc_frames: &mut [bool; 4],
+    dc_frames: &mut [Option<(u64, u64)>; 4],
 ) -> R<FrameEnd> {
     r.begin("Frame");
     if is_preview {
@@ -235,7 +235,7 @@ fn frame(
             Some(crate::sections::RefFrame { xsize, ysize, before_ct: f.save_before_ct, x0, y0 });
     }
     if f.frame_type == 1 && !is_preview {
-        dc_frames[f.dc_level as usize - 1] = true;
+        dc_frames[f.dc_level as usize - 1] = Some((f.xsize_upsampled, f.ysize_upsampled));
     }
     if truncated {
         return Ok(FrameEnd::Truncated);
@@ -250,13 +250,25 @@ fn frame_state_errors(
     info: &ImageInfo,
     f: &crate::frame::FrameInfo,
     refs: &[Option<crate::sections::RefFrame>; 4],
-    dc_frames: &[bool; 4],
+    dc_frames: &[Option<(u64, u64)>; 4],
 ) -> Vec<String> {
     let mut errs = Vec::new();
     if f.flags & crate::frame::FLAG_USE_DC_FRAME != 0 {
         if f.dc_level >= 4 {
             errs.push(format!("invalid DC level for kUseDcFrame: {}", f.dc_level));
-        } else if !dc_frames[f.dc_level as usize] {
+        } else if let Some((w, h)) = dc_frames[f.dc_level as usize] {
+            // dec_group.cc: every channel's block grid must lie inside the
+            // stored LF image (all planes at its full size).
+            const HS: [u32; 4] = [0, 1, 1, 0];
+            const VS: [u32; 4] = [0, 1, 0, 1];
+            let (xb, yb) = (f.xsize_blocks, f.ysize_blocks);
+            let fits = f.chroma_modes.iter().all(|&m| xb >> HS[m as usize] <= w && yb >> VS[m as usize] <= h);
+            if !f.modular && !fits {
+                errs.push(format!(
+                    "Frame dimensions are too big for the image: {xb}x{yb} blocks, LF frame {w}x{h}"
+                ));
+            }
+        } else {
             errs.push(format!(
                 "kUseDcFrame specified for dc_level {}, but no frame was decoded with level {}",
                 f.dc_level,

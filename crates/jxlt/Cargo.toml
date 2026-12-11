@@ -6,3 +6,6 @@ edition = "2024"
 [dependencies]
 jxlt-asm = { path = "../jxlt-asm" }
 jxlt-dump = { path = "../jxlt-dump" }
+
+[lints]
+workspace = true

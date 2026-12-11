@@ -36,11 +36,10 @@ pub fn dump_container(r: &mut Reader) -> (Vec<u8>, Vec<Segment>) {
         }
         index += 1;
     }
-    if let Some(t) = last_splice {
-        if let Tok::Splice { to, .. } = &mut r.toks[t] {
+    if let Some(t) = last_splice
+        && let Tok::Splice { to, .. } = &mut r.toks[t] {
             *to = None;
         }
-    }
     (cs, segs)
 }
 

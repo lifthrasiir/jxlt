@@ -164,11 +164,10 @@ impl<'p> Printer<'p> {
             }
             Enc::U32 { dists, sel } => {
                 let canonical = first_fit(dists, v) == Some(*sel);
-                if let Some(Tmpl::U32 { dists: pd, sel: psel }) = pre {
-                    if pd == dists && (psel.map_or(canonical, |s| s == *sel)) {
+                if let Some(Tmpl::U32 { dists: pd, sel: psel }) = pre
+                    && pd == dists && (psel.map_or(canonical, |s| s == *sel)) {
                         return None;
                     }
-                }
                 let base = def_for(dists).unwrap_or_else(|| u32_table(dists));
                 if canonical { base } else { format!("{base}.{sel}") }
             }
@@ -235,7 +234,7 @@ impl<'p> Printer<'p> {
             self.line(&format!("{pf}b\"{s}\""));
             return;
         }
-        if p % 8 != 0 {
+        if !p.is_multiple_of(8) {
             let lead_end = end.min((p / 8 + 1) * 8);
             let s: String = (p..lead_end).map(|q| if bit(q) { '1' } else { '0' }).collect();
             let pf = pre(&mut first);

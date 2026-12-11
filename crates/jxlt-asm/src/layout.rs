@@ -189,7 +189,7 @@ fn emit(e: &Emit, w: &mut BitWriter, env: &Env) -> Result<(), String> {
             }
         }
         Emit::Align => {
-            while w.len_bits() % 8 != 0 {
+            while !w.len_bits().is_multiple_of(8) {
                 w.push_bit(false);
             }
         }
@@ -350,7 +350,7 @@ pub fn assemble(p: &Program, opts: &Options, report: &mut Vec<PosReport>) -> Res
                     for (b, what) in [(from, "start"), (to, "end")] {
                         if let Bound::Label(id) = b {
                             let at = t.labels[*id].0;
-                            if at % 8 != 0 {
+                            if !at.is_multiple_of(8) {
                                 return Err(err(
                                     loc,
                                     format!(
@@ -381,7 +381,7 @@ pub fn assemble(p: &Program, opts: &Options, report: &mut Vec<PosReport>) -> Res
             }
         }
         debug_assert_eq!(w.len_bits(), env.len);
-        if w.len_bits() % 8 != 0 {
+        if !w.len_bits().is_multiple_of(8) {
             return Err(Error::bare(format!(
                 "stream `{}` ends at {}, which is not a byte boundary",
                 s.name,
@@ -394,5 +394,5 @@ pub fn assemble(p: &Program, opts: &Options, report: &mut Vec<PosReport>) -> Res
 }
 
 pub fn fmt_pos(bits: u64) -> String {
-    if bits % 8 == 0 { format!("@{}", bits / 8) } else { format!("@{}.{}", bits / 8, bits % 8) }
+    if bits.is_multiple_of(8) { format!("@{}", bits / 8) } else { format!("@{}.{}", bits / 8, bits % 8) }
 }

@@ -30,7 +30,7 @@ impl BitWriter {
     pub fn write(&mut self, n: u32, v: u64) {
         debug_assert!(n <= 64);
         debug_assert!(n == 64 || v >> n == 0);
-        if self.nbits % 8 == 0 && n % 8 == 0 {
+        if self.nbits.is_multiple_of(8) && n.is_multiple_of(8) {
             for i in 0..n / 8 {
                 self.bytes.push((v >> (8 * i)) as u8);
             }
@@ -43,7 +43,7 @@ impl BitWriter {
     }
 
     pub fn write_bytes(&mut self, b: &[u8]) {
-        if self.nbits % 8 == 0 {
+        if self.nbits.is_multiple_of(8) {
             self.bytes.extend_from_slice(b);
             self.nbits += 8 * b.len() as u64;
         } else {
@@ -54,7 +54,7 @@ impl BitWriter {
     }
 
     pub fn append(&mut self, other: &BitWriter) {
-        if self.nbits % 8 == 0 {
+        if self.nbits.is_multiple_of(8) {
             self.bytes.extend_from_slice(&other.bytes);
             self.nbits += other.nbits;
         } else {

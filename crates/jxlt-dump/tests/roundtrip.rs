@@ -243,7 +243,7 @@ fn fmt_is_identity_on_dumps_and_fixes_edits() {
     let edited = text.replacen("<1:1 xsize=1>", "<1:1 xsize=1> u3 0", 1);
     assert!(jxlt_asm::assemble("t", &edited, &Default::default()).is_err());
     let fixed = fmt("t", &edited, Mode::Positions).unwrap().text;
-    let loose = jxlt_asm::Options { check_pos: false, ..Default::default() };
+    let loose = jxlt_asm::Options { check_pos: false };
     assert_eq!(
         jxlt_asm::assemble("t", &fixed, &Default::default()).unwrap(),
         jxlt_asm::assemble("t", &edited, &loose).unwrap()

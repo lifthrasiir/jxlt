@@ -36,7 +36,7 @@ fn word_end(line: &[u8], from: usize) -> usize {
 }
 
 pub fn fmt(name: &str, src: &str, mode: Mode) -> Result<Formatted, String> {
-    let no_check = jxlt_asm::Options { check_pos: false, ..Default::default() };
+    let no_check = jxlt_asm::Options { check_pos: false };
     let (bytes, report) = jxlt_asm::assemble_with_report(name, src, &no_check).map_err(|e| e.to_string())?;
     let mut notes = Vec::new();
     let text = match mode {

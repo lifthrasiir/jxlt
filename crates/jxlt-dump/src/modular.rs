@@ -1045,7 +1045,7 @@ pub fn decode(
         }
     } else {
         let t = decode_tree(r, max_tree.min(1 << 20))?;
-        let c = Code::parse(r, (t.nodes.len() as u32 + 1) / 2)?;
+        let c = Code::parse(r, (t.nodes.len() as u32).div_ceil(2))?;
         local = (t, c);
         (&local.0, &local.1)
     };
@@ -1102,7 +1102,7 @@ pub fn global(r: &mut Reader, st: &mut FrameState) -> R<()> {
     if r.bool("has_global_tree")? {
         let limit = (1u64 << 22).min(1024 + f.xsize * f.ysize * (nb_chans + nb_extra) as u64 / 16);
         let t = decode_tree(r, limit)?;
-        let code = Code::parse(r, (t.nodes.len() as u32 + 1) / 2)?;
+        let code = Code::parse(r, (t.nodes.len() as u32).div_ceil(2))?;
         st.modular.tree = Some(t);
         st.modular.code = Some(code);
     }

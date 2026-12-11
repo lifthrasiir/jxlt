@@ -200,11 +200,10 @@ fn frame(r: &mut Reader, info: &ImageInfo, is_preview: bool, index: usize, opts:
             None => r.annot("!missing"),
         }
         r.end();
-        if offsets[i] + 8 * size <= limit {
-            if let Tok::Field { val, .. } = &mut r.toks[tok] {
+        if offsets[i] + 8 * size <= limit
+            && let Tok::Field { val, .. } = &mut r.toks[tok] {
                 *val = Val::Expr(format!("bytes(${label})"), size);
             }
-        }
     }
     r.end();
     r.seek(frame_end);
@@ -222,7 +221,7 @@ fn section_tail(r: &mut Reader) {
     }
     let pos = r.pos();
     let zero = (pos..pos + rem).all(|q| !r.peek_bit(q));
-    if rem < 8 && zero && (pos + rem) % 8 == 0 {
+    if rem < 8 && zero && (pos + rem).is_multiple_of(8) {
         r.align().unwrap();
     } else {
         // Decoders ignore what follows a section's content; libjxl's encoder

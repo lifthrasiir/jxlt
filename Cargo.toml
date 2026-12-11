@@ -11,3 +11,10 @@ opt-level = 1
 
 [profile.test]
 opt-level = 2
+
+[workspace.lints.clippy]
+# Index loops often mirror the spec's pseudocode; keep them.
+needless_range_loop = "allow"
+type_complexity = "allow"
+# Binary literals are grouped by bit field.
+unusual_byte_groupings = "allow"

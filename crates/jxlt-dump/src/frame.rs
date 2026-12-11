@@ -214,9 +214,8 @@ pub fn frame_header(r: &mut Reader, img: &ImageInfo, is_preview: bool) -> R<Fram
         }
         if f.frame_type != 1 {
             let can_be_referenced = !f.is_last && (duration == 0 || save_as_reference != 0);
-            if can_be_referenced && blend_mode == 0 && !partial && (f.frame_type == 0 || f.frame_type == 3) {
-                f.save_before_ct = r.bool("save_before_color_transform")?;
-            } else if f.frame_type == 2 {
+            let regular = can_be_referenced && blend_mode == 0 && !partial && (f.frame_type == 0 || f.frame_type == 3);
+            if regular || f.frame_type == 2 {
                 f.save_before_ct = r.bool("save_before_color_transform")?;
             }
         } else {

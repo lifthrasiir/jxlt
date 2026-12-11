@@ -296,7 +296,7 @@ impl<'a> Lexer<'a> {
 
 fn parse_hex(body: &[u8]) -> Result<Vec<u8>, String> {
     let digits: Vec<u8> = body.iter().copied().filter(|c| !c.is_ascii_whitespace() && *c != b'_').collect();
-    if digits.len() % 2 != 0 {
+    if !digits.len().is_multiple_of(2) {
         return Err("odd number of hex digits".into());
     }
     digits

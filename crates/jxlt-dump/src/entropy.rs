@@ -497,7 +497,7 @@ impl PrefixHist {
                         if prev_sym == sym {
                             let mul = if sym == 16 { 3 } else { 7 };
                             let sub = if sym == 16 { 8 } else { 16 };
-                            repeat = (repeat + last_repeat * mul).checked_sub(sub).unwrap_or(0);
+                            repeat = (repeat + last_repeat * mul).saturating_sub(sub);
                             last_repeat += repeat;
                         } else {
                             last_repeat = repeat;

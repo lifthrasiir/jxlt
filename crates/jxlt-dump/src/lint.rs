@@ -166,7 +166,7 @@ fn fields(src: &str) -> Vec<Field> {
                 if matches!(kw.as_str(), "code" | "symbols" | "view") {
                     // Skip up to and including the body (two groups for a
                     // frozen %code).
-                    let mut groups = if kw == "code" { 1 } else { 1 };
+                    let mut groups = 1;
                     loop {
                         sc.skip_trivia();
                         match sc.peek() {
@@ -221,7 +221,7 @@ fn fields(src: &str) -> Vec<Field> {
                 sc.bump();
                 // `@pos`, `$label` and values do not name blocks.
                 if c != b'$' && c != b'@' && c != b'.' {
-                    last_ident = last_ident.filter(|_| false);
+                    last_ident = None;
                 }
                 if c == b'$' {
                     // Skip the label name so it is not taken for a block name.
@@ -254,7 +254,7 @@ fn anomalies(text: &str) -> Vec<(usize, String)> {
 /// text does not assemble.
 pub fn lint(name: &str, src: &str) -> Result<Vec<String>, String> {
     // Positions in an edited text are stale; they are not what lint checks.
-    let opts = jxlt_asm::Options { check_pos: false, ..Default::default() };
+    let opts = jxlt_asm::Options { check_pos: false };
     let bytes = jxlt_asm::assemble(name, src, &opts).map_err(|e| e.to_string())?;
     let redump = crate::dump(&bytes, &Default::default());
     let mut diags = Vec::new();

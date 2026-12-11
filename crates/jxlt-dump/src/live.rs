@@ -225,7 +225,7 @@ fn expected(data: &[u8], ranges: &[(u64, u64)]) -> Vec<u8> {
     let mut n = 0u64;
     for &(a, b) in ranges {
         for p in a..b {
-            if n % 8 == 0 {
+            if n.is_multiple_of(8) {
                 out.push(0);
             }
             if (data[(p / 8) as usize] >> (p % 8)) & 1 == 1 {

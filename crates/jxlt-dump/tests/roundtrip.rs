@@ -206,6 +206,17 @@ fn collapse_roundtrip() {
 }
 
 #[test]
+fn lint_accepts_collapsed_dumps() {
+    for (name, data) in fixtures() {
+        for sel in ["all", "PassGroup", "f0s1"] {
+            let opts = jxlt_dump::Options { collapse: vec![sel.into()], ..Default::default() };
+            let text = jxlt_dump::dump(&data, &opts);
+            assert_eq!(jxlt_dump::lint::lint(&name, &text).unwrap(), Vec::<String>::new(), "{name} --collapse={sel}");
+        }
+    }
+}
+
+#[test]
 fn lint_dumps_are_clean() {
     for (name, data) in fixtures() {
         let text = jxlt_dump::dump(&data, &Default::default());

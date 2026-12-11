@@ -312,7 +312,9 @@ pub fn lint(name: &str, src: &str) -> Result<Vec<String>, String> {
             return Err(diags.join("\n"));
         }
     };
-    let redump = crate::dump(&bytes, &Default::default());
+    // Sections the text keeps collapsed are collapsed in the re-dump too.
+    let ropts = crate::Options { collapse: collapsed_sections(src), ..Default::default() };
+    let redump = crate::dump(&bytes, &ropts);
     let src_anoms = anomalies(src).len();
     let found = anomalies(&redump);
     if found.len() > src_anoms {
@@ -507,4 +509,26 @@ mod tests {
         assert!(v.is_empty());
         assert_eq!((z.len(), z[0].keys.trim(), z[0].header.trim()), (1, "k=1", "q: u1 0"));
     }
+}
+
+/// Labels (or, for unlabeled blocks, kinds) of the blocks whose body starts
+/// with `<collapsed>`, as `jxlt dump --collapse=...` writes them.
+fn collapsed_sections(src: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut lines = src.lines().map(str::trim).filter(|l| !l.is_empty()).peekable();
+    while let Some(l) = lines.next() {
+        if !l.ends_with('{') || lines.peek() != Some(&"<collapsed>") {
+            continue;
+        }
+        let mut words = l.split_whitespace().filter(|w| !w.starts_with('@'));
+        let Some(first) = words.next() else { continue };
+        let key = match first.strip_prefix('$') {
+            Some(label) => label.to_string(),
+            None => first.to_string(),
+        };
+        if !out.contains(&key) {
+            out.push(key);
+        }
+    }
+    out
 }

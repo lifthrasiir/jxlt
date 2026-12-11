@@ -76,7 +76,7 @@ fn run() -> Result<(), String> {
                     _ => return Err(format!("unknown flag {f}\n{USAGE}")),
                 }
             }
-            let src = String::from_utf8(data).map_err(|_| format!("{input}: not UTF-8"))?;
+            let src = text_input(&input, data)?;
             let out = jxlt_asm::assemble(&input, &src, &opts).map_err(|e| e.to_string())?;
             write_output(output.as_deref(), &out).map_err(|e| e.to_string())
         }
@@ -89,7 +89,7 @@ fn run() -> Result<(), String> {
                     _ => return Err(format!("unknown flag {f}\n{USAGE}")),
                 };
             }
-            let src = String::from_utf8(data).map_err(|_| format!("{input}: not UTF-8"))?;
+            let src = text_input(&input, data)?;
             let r = jxlt_dump::fmt::fmt(&input, &src, mode)?;
             for n in &r.notes {
                 eprintln!("{n}");
@@ -100,7 +100,7 @@ fn run() -> Result<(), String> {
             if let Some(f) = flags.first() {
                 return Err(format!("unknown flag {f}\n{USAGE}"));
             }
-            let src = String::from_utf8(data).map_err(|_| format!("{input}: not UTF-8"))?;
+            let src = text_input(&input, data)?;
             let diags = jxlt_dump::lint::lint(&input, &src)?;
             if diags.is_empty() {
                 println!("{input}: ok");
@@ -146,4 +146,16 @@ fn main() -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+/// The JXLT text of an input; a JPEG XL file gets a pointed message.
+fn text_input(input: &str, data: Vec<u8>) -> Result<String, String> {
+    let binary = data.starts_with(&[0xff, 0x0a]) || data.starts_with(&jxlt_dump::container::SIGNATURE);
+    String::from_utf8(data).map_err(|_| {
+        if binary {
+            format!("{input}: this is a JPEG XL file, not JXLT text; `jxlt dump` it first (or use `jxlt verify`)")
+        } else {
+            format!("{input}: not UTF-8, so not JXLT text")
+        }
+    })
 }

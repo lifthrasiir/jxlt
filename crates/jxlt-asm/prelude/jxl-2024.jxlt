@@ -47,7 +47,9 @@
 %field ImageMetadata.extension_bits = U64
 
 %field BitDepth.floating_point_sample = u1
-%field BitDepth.bits_per_sample = U32[8 | 10 | 12 | u6+1]
+# One name per encoding: the table depends on floating_point_sample.
+%field BitDepth.bits_per_sample_int = U32[8 | 10 | 12 | u6+1]
+%field BitDepth.bits_per_sample_float = U32[32 | 16 | 24 | u6+1]
 %field BitDepth.exponent_bits_per_sample_minus_1 = u4
 
 %field ExtraChannelInfo.all_default = u1

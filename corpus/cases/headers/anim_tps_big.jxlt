@@ -9,7 +9,7 @@
  all_default: false
  extra_fields: true
 orientation_minus_1: 0 have_intrinsic_size: false have_preview: false have_animation: true AnimationHeader { tps_numerator: 1000000 tps_denominator: 1000 num_loops: 100000 have_timecodes: false }
- BitDepth { floating_point_sample: false bits_per_sample: 8 }
+ BitDepth { floating_point_sample: false bits_per_sample_int: 8 }
  modular_16_bit_buffer_sufficient: true
  num_extra_channels: 0
 

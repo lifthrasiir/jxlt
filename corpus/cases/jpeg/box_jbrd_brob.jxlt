@@ -70,7 +70,7 @@
     extra_fields: false
     @3.3 BitDepth <file=@531.3> {
       floating_point_sample: false
-      bits_per_sample: 8
+      bits_per_sample_int: 8
     }
     modular_16_bit_buffer_sufficient: true
     num_extra_channels: 0

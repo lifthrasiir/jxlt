@@ -44,8 +44,11 @@ pub struct Hybrid {
 impl Hybrid {
     pub fn check(&self, log_alpha: u32) -> Result<(), String> {
         let h = self;
-        if h.split_exponent > log_alpha {
-            return Err(format!("hybrid split_exponent {} exceeds log_alpha {log_alpha}", h.split_exponent));
+        // The field is add_log2_ceil(log_alpha) bits wide; decoders accept
+        // any value that fits, even above log_alpha.
+        let max = (1u32 << add_log2_ceil(log_alpha)) - 1;
+        if h.split_exponent > max {
+            return Err(format!("hybrid split_exponent {} does not fit its field (at most {max} with log_alpha {log_alpha})", h.split_exponent));
         }
         if h.msb + h.lsb > h.split_exponent {
             return Err(format!("hybrid msb {} + lsb {} exceeds split_exponent {}", h.msb, h.lsb, h.split_exponent));

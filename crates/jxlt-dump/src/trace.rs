@@ -369,7 +369,7 @@ impl<'a> Reader<'a> {
 
     /// Records `nbits` of uninterpreted bits.
     pub fn raw(&mut self, nbits: u64) -> R<()> {
-        if self.pos + nbits > self.limit {
+        if self.pos.checked_add(nbits).is_none_or(|e| e > self.limit) {
             return Err(Error::Eof { at: self.pos, want: nbits, limit: self.limit });
         }
         if nbits > 0 {

@@ -1,4 +1,4 @@
-# expect: ok 8x8 frames=1 hash=eb80c81703cdf0e5
+# expect: ok 8x8 frames=1 hash=eb80c81703cdf0e5 pass3=decode
 # purpose: jbrd with an AC coefficient far beyond the JPEG range (dec_group.cc: JPEG DCT coefficients out of range)
 %jxlt 1
 %prelude "jxl-2024"
@@ -58,7 +58,7 @@
     extra_fields: false
     @3.3 BitDepth <file=@47.3> {
       floating_point_sample: false
-      bits_per_sample: 8
+      bits_per_sample_int: 8
     }
     modular_16_bit_buffer_sufficient: true
     num_extra_channels: 0

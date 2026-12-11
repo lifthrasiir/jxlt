@@ -1,4 +1,4 @@
-# expect: ok 8x8 frames=1 hash=7551c3c95cacd689
+# expect: ok 8x8 frames=1 hash=7551c3c95cacd689 pass3=decode
 # purpose: jbrd with a raw quant table whose qtable_den is not 1/(8*255) (dec_group.cc: Quantization table is not a JPEG quantization table)
 %jxlt 1
 %prelude "jxl-2024"
@@ -58,7 +58,7 @@
     extra_fields: false
     @3.3 BitDepth <file=@47.3> {
       floating_point_sample: false
-      bits_per_sample: 8
+      bits_per_sample_int: 8
     }
     modular_16_bit_buffer_sufficient: true
     num_extra_channels: 0

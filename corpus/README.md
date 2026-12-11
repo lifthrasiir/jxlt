@@ -12,7 +12,8 @@ corpus/
   gen/<area>.py              generators, for families of similar cases (optional)
   harness/jxl_decode.c       libjxl decode harness (verdict + coverage)
   harness/build.sh           builds the harness with coverage instrumentation
-  run.py                     check / bless / coverage
+  run.py                     check / bless / coverage / agree
+  known-disagreements.txt    cases where jxlt dump and libjxl disagree, for now
 ```
 
 Areas: `headers`, `frame`, `modular`, `entropy`, `features`, `vardct`,
@@ -28,7 +29,11 @@ Areas: `headers`, `frame`, `modular`, `entropy`, `features`, `vardct`,
 ```
 
 - `# expect:` is the verdict of the reference harness (libjxl): `ok WxH
-  frames=N hash=H` or `error STAGE` (`header`, `decode`, `truncated`, ...).
+  frames=N hash=H` or `error STAGE` (`header`, `decode`, `truncated`, ...),
+  followed by ` passN=VERDICT` for each extra harness pass that disagrees
+  with it (1: non-coalesced, 2: progressive, 3: boxes and JPEG
+  reconstruction), e.g. `ok 4x3 frames=1 hash=... pass3=decode`. A case is
+  *valid* only if the verdict is `ok` with no `pass` suffix.
   Write it with `run.py bless`, then check it by reading: an invalid case must
   fail for the intended reason, not an accidental one.
 - `# purpose:` is mandatory. For an invalid stream, name the rule it breaks
@@ -41,8 +46,12 @@ Areas: `headers`, `frame`, `modular`, `entropy`, `features`, `vardct`,
   `jxlt dump --collapse=...` for sections that do not matter.
 - Every case must assemble (`jxlt asm`). Valid cases should also pass
   `jxlt lint`; for invalid ones the dumper should flag the same problem
-  (`<!...>` in `jxlt dump` of the assembled file) — when it does not, that is
-  a dumper bug worth reporting.
+  (`<!...>` in `jxlt dump` of the assembled file). `run.py agree` lists the
+  cases where it does not; those not yet fixed are listed in
+  `known-disagreements.txt`. `cargo test` checks this offline (from the
+  recorded verdicts, without libjxl) together with a dump round trip of
+  every case: a new disagreement fails it, and so does a listed one that
+  has been fixed.
 - The hash is only meaningful for one build of the harness; `run.py check
   --no-hash` compares the rest.
 
@@ -56,6 +65,7 @@ corpus/run.py check                  # verdicts as expected?
 corpus/run.py bless cases/x/y.jxlt   # record verdicts
 corpus/run.py coverage --table 30    # line/region/branch coverage, worst files
 corpus/run.py coverage --uncovered splines.cc   # annotated source of a file
+corpus/run.py agree                  # dumper markers vs recorded verdicts
 ```
 
 `CORPUS_OUT` sets the scratch directory (default `target/corpus`); use a

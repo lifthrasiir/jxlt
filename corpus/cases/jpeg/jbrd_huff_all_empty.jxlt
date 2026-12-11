@@ -1,4 +1,4 @@
-# expect: ok 32x24 frames=1 hash=1965be1c79ce6e17
+# expect: ok 32x24 frames=1 hash=1965be1c79ce6e17 pass3=decode
 # purpose: jbrd whose Huffman codes are all empty: table is 'defined' for the parser but uninitialized for the scan writer (DC table uninitialized)
 %jxlt 1
 %prelude "jxl-2024"
@@ -45,7 +45,7 @@
     extra_fields: false
     @3.3 BitDepth <file=@47.3> {
       floating_point_sample: false
-      bits_per_sample: 8
+      bits_per_sample_int: 8
     }
     modular_16_bit_buffer_sufficient: true
     num_extra_channels: 0

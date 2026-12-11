@@ -8,14 +8,14 @@
   ImageMetadata {
     all_default: false
     extra_fields: false
-    BitDepth { floating_point_sample: false bits_per_sample: 8 }
+    BitDepth { floating_point_sample: false bits_per_sample_int: 8 }
     modular_16_bit_buffer_sufficient: true
     num_extra_channels: 4
     ExtraChannelInfo { all_default: true }
     ExtraChannelInfo {
       all_default: false
       type: 0
-      BitDepth { floating_point_sample: false bits_per_sample: 8 }
+      BitDepth { floating_point_sample: false bits_per_sample_int: 8 }
       dim_shift: 0
       name_length: 0
       alpha_associated: true
@@ -23,7 +23,7 @@
     ExtraChannelInfo {
       all_default: false
       type: 3
-      BitDepth { floating_point_sample: false bits_per_sample: 8 }
+      BitDepth { floating_point_sample: false bits_per_sample_int: 8 }
       dim_shift: 0
       name_length: 2
       name: "ch"
@@ -31,7 +31,7 @@
     ExtraChannelInfo {
       all_default: false
       type: 2
-      BitDepth { floating_point_sample: false bits_per_sample: 8 }
+      BitDepth { floating_point_sample: false bits_per_sample_int: 8 }
       dim_shift: 0
       name_length: 0
       spot_color: F16 0.5

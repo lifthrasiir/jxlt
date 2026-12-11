@@ -14,7 +14,7 @@ SIZE_DEFAULT = "SizeHeader { small: false ysize: 3 ratio: 3 }"  # 4:3 -> 4x3
 COLOR_DEFAULT = "ColorEncoding { all_default: true }"
 
 
-def meta(body="", *, extra=None, depth="BitDepth { floating_point_sample: false bits_per_sample: 8 }",
+def meta(body="", *, extra=None, depth="BitDepth { floating_point_sample: false bits_per_sample_int: 8 }",
          m16=True, nec=0, ecs="", xyb=False, color=COLOR_DEFAULT, tone="", ext="extensions: 0",
          ):
     """ImageMetadata. extra: text of extra_fields block (None -> extra_fields false)."""
@@ -225,8 +225,8 @@ case("anim_orientation_preview", doc("animation together with orientation 6 and 
 # ---- bit depth ----
 def bd(fl, bits, exp=None):
     if not fl:
-        return "BitDepth { floating_point_sample: false bits_per_sample: %d }" % bits
-    return "BitDepth { floating_point_sample: true bits_per_sample: U32[32 | 16 | 24 | u6+1] %d exponent_bits_per_sample_minus_1: %d }" % (bits, exp - 1)
+        return "BitDepth { floating_point_sample: false bits_per_sample_int: %d }" % bits
+    return "BitDepth { floating_point_sample: true bits_per_sample_float: U32[32 | 16 | 24 | u6+1] %d exponent_bits_per_sample_minus_1: %d }" % (bits, exp - 1)
 
 for b in (10, 12, 16, 1, 24, 31):
     case("bitdepth_int%d" % b, doc("integer samples, bits_per_sample %d" % b, md=meta(depth=bd(False, b), m16=(b <= 16))))
@@ -249,7 +249,7 @@ case("bitdepth_f_bits64_invalid", doc("float with 64 bits: mantissa too large", 
 
 
 # ---- extra channels ----
-D8 = "BitDepth { floating_point_sample: false bits_per_sample: 8 }"
+D8 = "BitDepth { floating_point_sample: false bits_per_sample_int: 8 }"
 
 
 def eci(type_=0, depth=D8, dim_shift=None, name="", tail="", allnd=True):
@@ -267,7 +267,7 @@ case("ec_alpha_default", ec_doc("one extra channel with all_default ExtraChannel
 case("ec_alpha_explicit", ec_doc("alpha ExtraChannelInfo spelled out, alpha_associated false", [eci(0, tail="alpha_associated: false")]))
 case("ec_alpha_premul", ec_doc("alpha with alpha_associated (premultiplied) true", [eci(0, tail="alpha_associated: true")]))
 case("ec_alpha_16bit", ec_doc("16-bit alpha channel with its own BitDepth",
-     [eci(0, depth="BitDepth { floating_point_sample: false bits_per_sample: 16 }", tail="alpha_associated: false")]))
+     [eci(0, depth="BitDepth { floating_point_sample: false bits_per_sample_int: 16 }", tail="alpha_associated: false")]))
 case("ec_alpha_float", ec_doc("float32 alpha channel (BitDepth floating point inside ExtraChannelInfo)",
      [eci(0, depth=bd(True, 32, 8), tail="alpha_associated: false")]))
 case("ec_depth", ec_doc("depth extra channel", [eci(1)]))

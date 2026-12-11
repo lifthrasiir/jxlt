@@ -44,7 +44,7 @@ class Img:
         s.append("  ImageMetadata {")
         s.append("    all_default: false")
         s.append("    extra_fields: false")
-        s.append("    BitDepth { floating_point_sample: false bits_per_sample: 8 }")
+        s.append("    BitDepth { floating_point_sample: false bits_per_sample_int: 8 }")
         s.append("    modular_16_bit_buffer_sufficient: true")
         s.append(f"    num_extra_channels: {self.nec}")
         for t, a in zip(self.ec_types, self.alpha_assoc):
@@ -52,7 +52,7 @@ class Img:
                 s.append("    ExtraChannelInfo { all_default: true }")
             else:
                 extra = f" alpha_associated: {'true' if a else 'false'}" if t == 0 else ""
-                s.append(f"    ExtraChannelInfo {{ all_default: false type: {t} BitDepth {{ floating_point_sample: false bits_per_sample: 8 }} dim_shift: 0 name_length: 0{extra} }}")
+                s.append(f"    ExtraChannelInfo {{ all_default: false type: {t} BitDepth {{ floating_point_sample: false bits_per_sample_int: 8 }} dim_shift: 0 name_length: 0{extra} }}")
         s.append(f"    xyb_encoded: {'true' if self.xyb else 'false'}")
         s.append("    ColorEncoding { all_default: true }")
         s.append("    extensions: 0")

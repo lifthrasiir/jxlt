@@ -1,4 +1,4 @@
-# expect: ok 7x5 frames=1 hash=07ea1133cbebf874
+# expect: ok 7x5 frames=1 hash=e7df86b4c5da0031
 # purpose: floating-point 12-bit samples with 2 exponent bits (int_to_float conversion)
 %jxlt 1
 %prelude "jxl-2024"
@@ -8,7 +8,7 @@
 ImageMetadata {
   all_default: false
   extra_fields: false
-  BitDepth { floating_point_sample: true bits_per_sample: 12 exponent_bits_per_sample_minus_1: 1 }
+  BitDepth { floating_point_sample: true bits_per_sample_float: 12 exponent_bits_per_sample_minus_1: 1 }
   modular_16_bit_buffer_sufficient: false
   num_extra_channels: 0
   xyb_encoded: false

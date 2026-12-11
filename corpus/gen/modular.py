@@ -242,9 +242,9 @@ class Hdr:
 
 def bitdepth_text(bits, flt, expbits):
     if flt:
-        return "BitDepth { floating_point_sample: true bits_per_sample: %d exponent_bits_per_sample_minus_1: %d }" % (
+        return "BitDepth { floating_point_sample: true bits_per_sample_float: %d exponent_bits_per_sample_minus_1: %d }" % (
             bits, expbits - 1)
-    return "BitDepth { floating_point_sample: false bits_per_sample: %d }" % bits
+    return "BitDepth { floating_point_sample: false bits_per_sample_int: %d }" % bits
 
 
 class Extra:

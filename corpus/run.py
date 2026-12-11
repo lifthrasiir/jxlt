@@ -4,9 +4,12 @@
   run.py check     [--no-hash] [CASE...]   compare verdicts with `# expect:`
   run.py bless     [CASE...]               rewrite `# expect:` from the harness
   run.py coverage  [--extra FILE...] [--uncovered PATH_SUBSTR] [CASE...]
+  run.py agree     [--all] [CASE...]       dumper markers vs `# expect:`
 
 A case is a `.jxlt` file under corpus/cases; its first lines may hold
   # expect: ok WxH frames=N hash=H      or      # expect: error STAGE
+followed by ` passN=VERDICT` for each extra harness pass (1: non-coalesced,
+2: progressive, 3: boxes and JPEG reconstruction) that disagrees with it.
   # purpose: free text
 Environment:
   JXLT          the jxlt binary (default: target/release/jxlt)
@@ -61,7 +64,17 @@ def decode(jxl, profile=None):
     env["LLVM_PROFILE_FILE"] = profile or "/dev/null"
     p = subprocess.run([HARNESS, jxl], capture_output=True, text=True, env=env, timeout=120)
     lines = p.stdout.splitlines()
-    return lines[0] if lines else f"crash rc={p.returncode}"
+    if not lines:
+        return f"crash rc={p.returncode}"
+    verdict = lines[0]
+    # Extra passes (non-coalesced, progressive, boxes/JPEG reconstruction)
+    # are recorded only when they disagree with the main pass.
+    main_ok = verdict.startswith("ok ")
+    for l in lines[1:]:
+        m = re.match(r"# pass (\d+): (\S+)", l)
+        if m and (m.group(2) == "ok") != main_ok:
+            verdict += f" pass{m.group(1)}={m.group(2)}"
+    return verdict
 
 
 def strip_hash(v):
@@ -110,6 +123,53 @@ def cmd_bless(a):
             case.write_text(text)
             print(f"{name_of(case)}: {got}")
     return 0
+
+
+MARKER = re.compile(r"<!([\w-]+)([^>]*)>")
+
+
+def dump_markers(case):
+    jxl, err = assemble(case)
+    if err:
+        return case, [("asm-failed", err)]
+    p = subprocess.run([JXLT, "dump", "--pos=none", jxl], capture_output=True, text=True, errors="replace")
+    if p.returncode != 0:
+        return case, None
+    return case, MARKER.findall(p.stdout)
+
+
+def cmd_agree(a):
+    """Lists cases where `jxlt dump` and the recorded libjxl verdict disagree:
+    `missed` = libjxl rejects (in some pass) but the dumper marks nothing,
+    `strict` = libjxl accepts everything but the dumper marks something."""
+    rows = []
+    with cf.ThreadPoolExecutor(os.cpu_count()) as ex:
+        for case, marks in ex.map(dump_markers, cases(a.cases)):
+            m = EXPECT.search(case.read_text())
+            want = m.group(1).strip() if m else ""
+            rejects = not want.startswith("ok ") or " pass" in want
+            if marks is None:
+                rows.append(("crash", name_of(case), "jxlt dump failed"))
+            elif rejects and not marks:
+                rows.append(("missed", name_of(case), want))
+            elif not rejects and marks:
+                rows.append(("strict", name_of(case), " ".join(f"<!{k}{v[:60]}>" for k, v in marks[:2])))
+            elif a.all:
+                rows.append(("agree", name_of(case), want))
+    known = set()
+    kf = ROOT / "corpus" / "known-disagreements.txt"
+    for l in kf.read_text().splitlines():
+        l = l.split("#")[0].split()
+        if len(l) >= 2:
+            known.add((l[0], l[1]))
+    new = 0
+    for kind, name, what in sorted(rows):
+        tag = "" if kind == "agree" or (kind, name) in known else "  NEW"
+        new += bool(tag)
+        print(f"{kind:7} {name:55} {what}{tag}")
+    n = sum(r[0] != "agree" for r in rows)
+    print(f"{n} disagreements, {new} not in known-disagreements.txt")
+    return 1 if new else 0
 
 
 def cmd_coverage(a):
@@ -171,6 +231,9 @@ def main():
     c.add_argument("cases", nargs="*")
     b = sub.add_parser("bless")
     b.add_argument("cases", nargs="*")
+    g = sub.add_parser("agree")
+    g.add_argument("--all", action="store_true", help="also list agreeing cases")
+    g.add_argument("cases", nargs="*")
     v = sub.add_parser("coverage")
     v.add_argument("--extra", nargs="*", help="extra .jxl files to include")
     v.add_argument("--extra-only", action="store_true")
@@ -178,7 +241,7 @@ def main():
     v.add_argument("--uncovered", help="write annotated source of files matching this substring")
     v.add_argument("cases", nargs="*")
     a = ap.parse_args()
-    return {"check": cmd_check, "bless": cmd_bless, "coverage": cmd_coverage}[a.cmd](a)
+    return {"check": cmd_check, "bless": cmd_bless, "coverage": cmd_coverage, "agree": cmd_agree}[a.cmd](a)
 
 
 if __name__ == "__main__":

@@ -8,7 +8,7 @@
   ImageMetadata {
     all_default: false
     extra_fields: false
-    BitDepth { floating_point_sample: false bits_per_sample: 8 }
+    BitDepth { floating_point_sample: false bits_per_sample_int: 8 }
     modular_16_bit_buffer_sufficient: true
     num_extra_channels: 0
     xyb_encoded: false
@@ -40,7 +40,7 @@
             $t %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
             %symbols $t { 1:0 2:5 3:0 4:0 5:0 }
           }
-          $d %code frozen { ctxs=1 hybrid=(5,0,0) log_alpha=5 hist[0]=[2000 1000 600 300 150 46] } {
+          $d %code frozen { ctxs=1 hybrid=(7,0,0) log_alpha=5 hist[0]=[2000 1000 600 300 150 46] } {
     b"0"  # lz77_enabled
     b"0"  # use_prefix_code
     b"00"  # log_alpha_size-5 = 0 (32 symbols)

@@ -51,7 +51,7 @@ def case(name, purpose, dcode, dsyms, w=4, h=3, tree=None, tree_code=None, trans
   ImageMetadata {{
     all_default: false
     extra_fields: false
-    BitDepth {{ floating_point_sample: false bits_per_sample: 8 }}
+    BitDepth {{ floating_point_sample: false bits_per_sample_int: 8 }}
     modular_16_bit_buffer_sufficient: true
     num_extra_channels: 0
     xyb_encoded: false

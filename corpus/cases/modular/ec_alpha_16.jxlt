@@ -8,10 +8,10 @@
 ImageMetadata {
   all_default: false
   extra_fields: false
-  BitDepth { floating_point_sample: false bits_per_sample: 8 }
+  BitDepth { floating_point_sample: false bits_per_sample_int: 8 }
   modular_16_bit_buffer_sufficient: true
   num_extra_channels: 1
-  ExtraChannelInfo { all_default: false type: Enum 0 BitDepth { floating_point_sample: false bits_per_sample: 16 } dim_shift: U32[0 | 3 | 4 | u3+1] 0 name_length: NameLen 0 alpha_associated: u1 0 }
+  ExtraChannelInfo { all_default: false type: Enum 0 BitDepth { floating_point_sample: false bits_per_sample_int: 16 } dim_shift: U32[0 | 3 | 4 | u3+1] 0 name_length: NameLen 0 alpha_associated: u1 0 }
   xyb_encoded: false
   ColorEncoding { all_default: true }
   extensions: 0

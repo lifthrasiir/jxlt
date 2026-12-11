@@ -1,4 +1,4 @@
-# expect: ok 33x17 frames=1 hash=896f75d31691347c
+# expect: ok 33x17 frames=1 hash=896f75d31691347c pass3=decode
 # purpose: jbrd (3 components) with a grayscale XYB VarDCT codestream
 %jxlt 1
 %prelude "jxl-2024"
@@ -52,7 +52,7 @@
     extra_fields: false
     @5.4 BitDepth <file=@525.4> {
       floating_point_sample: false
-      bits_per_sample: 8
+      bits_per_sample_int: 8
     }
     modular_16_bit_buffer_sufficient: true
     num_extra_channels: 0

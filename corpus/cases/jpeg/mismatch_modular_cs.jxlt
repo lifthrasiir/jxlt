@@ -1,4 +1,4 @@
-# expect: ok 64x64 frames=1 hash=af85b0edd8189d25
+# expect: ok 64x64 frames=1 hash=af85b0edd8189d25 pass3=decode
 # purpose: jbrd with a Modular (lossless) codestream (dec_frame.cc: Cannot output JPEG from Modular)
 %jxlt 1
 %prelude "jxl-2024"
@@ -51,7 +51,7 @@
     extra_fields: false
     @3.3 BitDepth <file=@523.3> {
       floating_point_sample: false
-      bits_per_sample: 8
+      bits_per_sample_int: 8
     }
     modular_16_bit_buffer_sufficient: true
     num_extra_channels: 0

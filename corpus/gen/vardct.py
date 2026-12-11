@@ -204,7 +204,7 @@ def header_text(c):
         '%jxlt 1\n%prelude "jxl-2024"\n%stream cs {\n  signature: x"ff0a"',
         "  SizeHeader { small: false ysize: %d ratio: 0 xsize: %d }" % (c.h, c.w),
         "  ImageMetadata {\n    all_default: false\n    extra_fields: false",
-        "    BitDepth { floating_point_sample: false bits_per_sample: %d }" % c.bits,
+        "    BitDepth { floating_point_sample: false bits_per_sample_int: %d }" % c.bits,
         "    modular_16_bit_buffer_sufficient: true\n    num_extra_channels: %d" % len(c.ec),
         "\n".join("    " + c.ec_info for _ in c.ec),
         "    xyb_encoded: %s" % tf(c.xyb),

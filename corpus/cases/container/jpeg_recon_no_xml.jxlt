@@ -1,4 +1,4 @@
-# expect: ok 16x16 frames=1 hash=5ba27504b27b3aa5
+# expect: ok 16x16 frames=1 hash=5ba27504b27b3aa5 pass3=decode
 # purpose: jbrd announces an XMP marker but no xml box exists
 %jxlt 1
 %prelude "jxl-2024"
@@ -51,7 +51,7 @@
     extra_fields: false
     BitDepth <file=@47.3> {
       floating_point_sample: false
-      bits_per_sample: 8
+      bits_per_sample_int: 8
     }
     modular_16_bit_buffer_sufficient: true
     num_extra_channels: 0

@@ -1,4 +1,4 @@
-# expect: ok 8x8 frames=1 hash=d68c756845789d69
+# expect: ok 8x8 frames=1 hash=d68c756845789d69 pass3=decode
 # purpose: jbrd with a codestream whose chroma-from-luma base_correlation_x is non-zero (dec_group.cc: The CfL map is not JPEG-compatible)
 %jxlt 1
 %prelude "jxl-2024"
@@ -58,7 +58,7 @@
     extra_fields: false
     @3.3 BitDepth <file=@47.3> {
       floating_point_sample: false
-      bits_per_sample: 8
+      bits_per_sample_int: 8
     }
     modular_16_bit_buffer_sufficient: true
     num_extra_channels: 0

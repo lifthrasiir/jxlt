@@ -1,4 +1,4 @@
-# expect: ok 4x3 frames=1 hash=77999914b6d53355
+# expect: ok 4x3 frames=1 hash=77999914b6d53355 pass3=decode
 # purpose: xml box declared 40 bytes longer than the file; codestream already complete
 %jxlt 1
 %prelude "jxl-2024"
@@ -15,7 +15,7 @@
   ImageMetadata {
     all_default: false
     extra_fields: false
-    BitDepth { floating_point_sample: false bits_per_sample: 8 }
+    BitDepth { floating_point_sample: false bits_per_sample_int: 8 }
     modular_16_bit_buffer_sufficient: true
     num_extra_channels: 0
     xyb_encoded: false

@@ -14,7 +14,7 @@
     extra_fields: false
     @3.3 BitDepth {
       floating_point_sample: false
-      bits_per_sample: 16
+      bits_per_sample_int: 16
     }
     modular_16_bit_buffer_sufficient: true
     num_extra_channels: 0

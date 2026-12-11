@@ -138,71 +138,65 @@ impl AnsHist {
             if alphabet_size > table_size {
                 return r.invalid("histogram alphabet too large");
             }
-            let mut repeat_ranges = Vec::new();
+            // Follows libjxl's ReadHistogram: `same[i]` marks the start of
+            // an RLE run (its length); runs may follow each other directly
+            // and are cut at the end of the alphabet.
+            let mut same = vec![0usize; alphabet_size];
             let mut omit: Option<(u16, usize)> = None;
             let mut idx = 0;
             while idx < alphabet_size {
                 dist[idx] = r.coded("logcount", read_logcount)?;
                 if dist[idx] == 13 {
                     let rc = r.coded("repeat_minus_4", read_u8_untraced)? as usize + 4;
+                    same[idx] = rc;
                     if idx + rc > alphabet_size {
-                        return r.invalid("histogram repeat runs past the alphabet");
+                        r.note("run cut at the end of the alphabet");
                     }
-                    repeat_ranges.push(idx..idx + rc);
                     idx += rc;
                     continue;
                 }
-                match &mut omit {
-                    Some((log, pos)) => {
-                        if dist[idx] > *log {
-                            *log = dist[idx];
-                            *pos = idx;
-                        }
-                    }
-                    None => omit = Some((dist[idx], idx)),
+                // A zero count (logcount -1) is never the omitted position.
+                if dist[idx] > omit.map_or(0, |(log, _)| log) {
+                    omit = Some((dist[idx], idx));
                 }
                 idx += 1;
             }
             let Some((_, omit_pos)) = omit else {
-                return r.invalid("histogram without any explicit logcount");
+                return r.invalid("histogram without a nonzero explicit logcount");
             };
-            if dist.get(omit_pos + 1) == Some(&13) {
+            if dist.get(omit_pos + 1) == Some(&13) && same.get(omit_pos + 1).is_some_and(|&n| n > 0) {
                 return r.invalid("histogram omitted position followed by a repeat");
             }
-            let mut rr = 0;
             let mut acc: u32 = 0;
+            let mut numsame = 0;
             let mut prev = 0u16;
-            for i in 0..table_size {
-                if rr < repeat_ranges.len() && repeat_ranges[rr].start <= i {
-                    if repeat_ranges[rr].end == i {
-                        rr += 1;
+            for i in 0..alphabet_size {
+                if same[i] > 0 {
+                    numsame = same[i];
+                    prev = if i > 0 { dist[i - 1] } else { 0 };
+                }
+                if numsame > 0 {
+                    dist[i] = prev;
+                    numsame -= 1;
+                } else {
+                    let code = dist[i];
+                    // The omitted position is filled in at the end.
+                    if i == omit_pos || code == 0 {
+                        dist[i] = 0;
+                    } else if code > 1 {
+                        let zeros = code as i32 - 1;
+                        let bitcount = (shift - ((12 - zeros) >> 1)).clamp(0, zeros);
+                        let extra = if bitcount > 0 { r.bits_dec(bitcount as u32, "mantissa")? as u16 } else { 0 };
+                        dist[i] = (1 << zeros) + (extra << (zeros - bitcount));
                     } else {
-                        dist[i] = prev;
-                        acc += prev as u32;
-                        if acc > 4096 {
-                            return r.invalid("histogram sum exceeds 4096");
-                        }
-                        continue;
+                        dist[i] = 1;
                     }
                 }
-                let code = dist[i];
-                if code == 0 || i == omit_pos {
-                    prev = 0;
-                    continue;
-                }
-                if code > 1 {
-                    let zeros = code as i32 - 1;
-                    let bitcount = (shift - ((12 - zeros) >> 1)).clamp(0, zeros);
-                    let extra = if bitcount > 0 { r.bits_dec(bitcount as u32, "mantissa")? as u16 } else { 0 };
-                    dist[i] = (1 << zeros) + (extra << (zeros - bitcount));
-                } else {
-                    dist[i] = 1;
-                }
-                prev = dist[i];
                 acc += dist[i] as u32;
-                if acc > 4096 {
-                    return r.invalid("histogram sum exceeds 4096");
-                }
+            }
+            // The omitted count must be at least 1.
+            if acc >= 4096 {
+                return r.invalid("Invalid histogram count (omitted count would be <= 0)");
             }
             dist[omit_pos] = (4096 - acc) as u16;
         }
@@ -705,6 +699,12 @@ impl<'c> Stream<'c> {
         Ok(v as u32)
     }
 
+    /// A window entry; libjxl's window starts zero-filled, so a copy before
+    /// any symbol (distance 0) yields zeros.
+    fn window_at(&self, pos: u32) -> u32 {
+        self.window.get((pos & 0xfffff) as usize).copied().unwrap_or(0)
+    }
+
     /// Reads one value with context `ctx`, recording a symbol token.
     pub fn read(&mut self, r: &mut Reader, ctx: u32) -> R<u32> {
         if ctx >= self.code.num_ctx {
@@ -717,16 +717,13 @@ impl<'c> Stream<'c> {
         let v;
         if let Some(lz) = &self.code.lz77 {
             if self.num_to_copy > 0 {
-                v = self.window[(self.copy_pos & 0xfffff) as usize];
+                v = self.window_at(self.copy_pos);
                 self.copy_pos += 1;
                 self.num_to_copy -= 1;
                 annot = format!("c={ctx} v={v} copied");
             } else {
                 let token = self.token(r, cluster, &mut parts)?;
                 if token >= lz.min_symbol {
-                    if self.num_decoded == 0 {
-                        return r.invalid("LZ77 copy before any symbol");
-                    }
                     let len = self.uint(r, &lz.len_cfg, token - lz.min_symbol, &mut parts)?;
                     let Some(len) = len.checked_add(lz.min_length) else {
                         return r.invalid("LZ77 length overflow");
@@ -745,7 +742,7 @@ impl<'c> Stream<'c> {
                     let dist = ((1 << 20) - 1).min(dist).saturating_add(1).min(self.num_decoded);
                     self.copy_pos = self.num_decoded - dist;
                     self.num_to_copy = len;
-                    v = self.window[(self.copy_pos & 0xfffff) as usize];
+                    v = self.window_at(self.copy_pos);
                     self.copy_pos += 1;
                     self.num_to_copy -= 1;
                     annot = format!("c={ctx} lz len={len} dist={raw} v={v}");

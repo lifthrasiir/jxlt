@@ -13,7 +13,7 @@
     have_preview: true
     PreviewHeader { div8: false ysize: 4 ratio: 0 xsize: 4 }
     have_animation: false
-    BitDepth { floating_point_sample: false bits_per_sample: 8 }
+    BitDepth { floating_point_sample: false bits_per_sample_int: 8 }
     modular_16_bit_buffer_sufficient: true
     num_extra_channels: 0
     xyb_encoded: false

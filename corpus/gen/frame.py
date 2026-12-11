@@ -61,7 +61,7 @@ class Meta:
             L += ["  AnimationHeader {", "    tps_numerator: %d" % n, "    tps_denominator: %d" % d,
                   "    num_loops: %d" % a.get("loops", 0),
                   "    have_timecodes: %s" % ("true" if a.get("timecodes") else "false"), "  }"]
-        L += ["  BitDepth { floating_point_sample: false bits_per_sample: %d }" % m.depth,
+        L += ["  BitDepth { floating_point_sample: false bits_per_sample_int: %d }" % m.depth,
               "  modular_16_bit_buffer_sufficient: true",
               "  num_extra_channels: %d" % m.nec]
         for e in m.ecs:
@@ -92,7 +92,7 @@ def ec_text(e):
     if e is None:
         return "ExtraChannelInfo { all_default: true }"
     L = ["ExtraChannelInfo {", "  all_default: false", "  type: %d" % e.get("type", 0),
-         "  BitDepth { floating_point_sample: false bits_per_sample: %d }" % e.get("bits", 8),
+         "  BitDepth { floating_point_sample: false bits_per_sample_int: %d }" % e.get("bits", 8),
          "  dim_shift: %d" % e.get("dim_shift", 0)]
     nm = e.get("name", "")
     L += ["  name_length: %d" % len(nm)]

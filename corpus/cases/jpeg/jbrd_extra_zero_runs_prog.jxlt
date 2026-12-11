@@ -1,4 +1,4 @@
-# expect: ok 32x24 frames=1 hash=c675ee92d1da4b54
+# expect: ok 32x24 frames=1 hash=c675ee92d1da4b54 pass3=decode
 # purpose: jbrd edit: extra zero runs in progressive AC scans
 %jxlt 1
 %prelude "jxl-2024"
@@ -50,7 +50,7 @@
     extra_fields: false
     @3.3 BitDepth <file=@47.3> {
       floating_point_sample: false
-      bits_per_sample: 8
+      bits_per_sample_int: 8
     }
     modular_16_bit_buffer_sufficient: true
     num_extra_channels: 0

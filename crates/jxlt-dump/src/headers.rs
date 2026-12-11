@@ -104,13 +104,13 @@ pub fn bit_depth(r: &mut Reader) -> R<(u32, bool)> {
     r.begin("BitDepth");
     let float = r.bool("floating_point_sample")?;
     let bps = if !float {
-        let b = r.u32([c(8), c(10), c(12), d(6, 1)], "bits_per_sample")?;
+        let b = r.u32([c(8), c(10), c(12), d(6, 1)], "bits_per_sample_int")?;
         if b > 31 {
             return r.invalid(format!("invalid bits_per_sample {b}"));
         }
         b
     } else {
-        let b = r.u32([c(32), c(16), c(24), d(6, 1)], "bits_per_sample")?;
+        let b = r.u32([c(32), c(16), c(24), d(6, 1)], "bits_per_sample_float")?;
         let e = r.bits(4, "exponent_bits_per_sample_minus_1")? as i64 + 1;
         let mantissa = b as i64 - e - 1;
         if !(2..=8).contains(&e) || !(2..=23).contains(&mantissa) {
@@ -303,6 +303,9 @@ pub fn extensions(r: &mut Reader) -> R<()> {
                 msg: "extension size overflow".into(),
             })?;
         }
+    }
+    if r.pos().checked_add(total).is_none() {
+        return r.invalid("Invalid extension size, caused overflow");
     }
     r.annot(format!("extension payload: {total} bits"));
     r.raw(total)

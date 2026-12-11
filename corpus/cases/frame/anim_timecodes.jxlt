@@ -18,7 +18,7 @@
       num_loops: 0
       have_timecodes: true
     }
-    BitDepth { floating_point_sample: false bits_per_sample: 8 }
+    BitDepth { floating_point_sample: false bits_per_sample_int: 8 }
     modular_16_bit_buffer_sufficient: true
     num_extra_channels: 0
     xyb_encoded: false

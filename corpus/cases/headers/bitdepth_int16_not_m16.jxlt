@@ -8,7 +8,7 @@
   ImageMetadata {
  all_default: false
  extra_fields: false
- BitDepth { floating_point_sample: false bits_per_sample: 16 }
+ BitDepth { floating_point_sample: false bits_per_sample_int: 16 }
  modular_16_bit_buffer_sufficient: false
  num_extra_channels: 0
 

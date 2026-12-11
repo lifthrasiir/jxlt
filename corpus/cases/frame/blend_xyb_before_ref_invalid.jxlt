@@ -1,4 +1,4 @@
-# expect: error decode
+# expect: error decode pass1=ok
 # purpose: blending onto a reference saved before the color transform: stage_blending.cc: Trying to blend XYB reference frame and non-XYB frame
 %jxlt 1
 %prelude "jxl-2024"
@@ -8,7 +8,7 @@
   ImageMetadata {
     all_default: false
     extra_fields: false
-    BitDepth { floating_point_sample: false bits_per_sample: 8 }
+    BitDepth { floating_point_sample: false bits_per_sample_int: 8 }
     modular_16_bit_buffer_sufficient: true
     num_extra_channels: 0
     xyb_encoded: true

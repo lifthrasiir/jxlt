@@ -9,7 +9,7 @@
  all_default: false
  extra_fields: true
 orientation_minus_1: 0 have_intrinsic_size: true SizeHeader { small: false ysize: 1000 ratio: 0 xsize: 2000 } have_preview: false have_animation: false
- BitDepth { floating_point_sample: false bits_per_sample: 8 }
+ BitDepth { floating_point_sample: false bits_per_sample_int: 8 }
  modular_16_bit_buffer_sufficient: true
  num_extra_channels: 0
 

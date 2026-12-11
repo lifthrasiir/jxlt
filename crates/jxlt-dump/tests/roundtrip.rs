@@ -193,3 +193,14 @@ fn live_form_used() {
         }
     }
 }
+
+#[test]
+fn collapse_roundtrip() {
+    for (name, data) in fixtures() {
+        for sel in ["all", "PassGroup", "HfGlobal", "LfGlobal,f0s1"] {
+            let opts = jxlt_dump::Options { collapse: vec![sel.into()], ..Default::default() };
+            let text = jxlt_dump::dump(&data, &opts);
+            assert_eq!(jxlt_asm::assemble(&name, &text, &Default::default()).unwrap(), data, "{name} --collapse={sel}");
+        }
+    }
+}

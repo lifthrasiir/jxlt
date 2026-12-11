@@ -54,7 +54,10 @@ fn eval(e: &Expr, env: &Env) -> Result<i64, String> {
                 Func::Bits => e - s,
                 Func::Bytes => {
                     if (e - s) % 8 != 0 {
-                        return Err(format!("span of {} bits is not a whole number of bytes", e - s));
+                        return Err(format!(
+                            "span of {} bits is not a whole number of bytes (is an `align` missing, e.g. after a field whose size depends on this label?)",
+                            e - s
+                        ));
                     }
                     (e - s) / 8
                 }

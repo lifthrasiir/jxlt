@@ -7,7 +7,17 @@ use crate::entropy::{Code, Stream, permutation};
 use crate::print::quote;
 use crate::trace::{Error, R, Reader, Tok, Val};
 
-pub struct Options {}
+pub struct Options {
+    /// Sections to print as raw bytes only: kind names (`PassGroup`, …),
+    /// labels (`f0s3`) or `all`.
+    pub collapse: Vec<String>,
+}
+
+impl Options {
+    fn collapses(&self, name: &str, label: &str) -> bool {
+        self.collapse.iter().any(|c| c == "all" || c == name || c == label)
+    }
+}
 
 fn error_annot(e: &Error) -> String {
     match e {
@@ -30,7 +40,7 @@ fn attempt<T>(r: &mut Reader, f: impl FnOnce(&mut Reader) -> R<T>) -> Option<T> 
     }
 }
 
-pub fn dump_codestream(r: &mut Reader, _opts: &Options) {
+pub fn dump_codestream(r: &mut Reader, opts: &Options) {
     let d = r.data();
     if d.len() < 2 || d[0] != 0xff || d[1] != 0x0a {
         r.annot("!error \"missing codestream signature\"");
@@ -63,7 +73,7 @@ pub fn dump_codestream(r: &mut Reader, _opts: &Options) {
         }
         let is_preview = std::mem::take(&mut preview_pending);
         let cp = r.checkpoint();
-        match frame(r, &info, is_preview, index) {
+        match frame(r, &info, is_preview, index, opts) {
             Ok(FrameEnd::Last) if !is_preview => break,
             Ok(FrameEnd::Last | FrameEnd::More) => {}
             Ok(FrameEnd::Truncated) => return,
@@ -88,7 +98,7 @@ enum FrameEnd {
     Truncated,
 }
 
-fn frame(r: &mut Reader, info: &ImageInfo, is_preview: bool, index: usize) -> R<FrameEnd> {
+fn frame(r: &mut Reader, info: &ImageInfo, is_preview: bool, index: usize, opts: &Options) -> R<FrameEnd> {
     r.begin("Frame");
     if is_preview {
         r.note("preview");
@@ -179,8 +189,13 @@ fn frame(r: &mut Reader, info: &ImageInfo, is_preview: bool, index: usize) -> R<
             annots.push(format!("logical={logical}"));
         }
         r.seek(offsets[i].min(limit));
+        let collapse = opts.collapses(&name, &label) && offsets[i] + 8 * size <= limit;
         r.begin_labeled(&name, label.clone(), annots);
         match parsed[i].take() {
+            Some(_) if collapse => {
+                r.annot("collapsed");
+                r.push(Tok::Raw { pos: offsets[i], nbits: 8 * size });
+            }
             Some(t) => r.toks.extend(t),
             None => r.annot("!missing"),
         }

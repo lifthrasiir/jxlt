@@ -24,6 +24,8 @@ pub struct Options {
     pub no_prelude: bool,
     /// Keep entropy-coded data in the frozen (bit-level) form.
     pub frozen: bool,
+    /// See `codestream::Options::collapse`.
+    pub collapse: Vec<String>,
 }
 
 pub fn dump(data: &[u8], opts: &Options) -> String {
@@ -33,7 +35,7 @@ pub fn dump(data: &[u8], opts: &Options) -> String {
     if !opts.no_prelude {
         p.line(&format!("%prelude \"{PRELUDE}\""));
     }
-    let cs_opts = codestream::Options {};
+    let cs_opts = codestream::Options { collapse: opts.collapse.clone() };
     if data.starts_with(&container::SIGNATURE) {
         let mut r = Reader::new(data);
         let (cs, segs) = container::dump_container(&mut r);

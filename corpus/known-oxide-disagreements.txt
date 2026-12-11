@@ -32,16 +32,18 @@ jpeg/synth_flat_prog.jxlt                               # JPEG reconstruction of
 jpeg/synth_sparse_prog.jxlt                             # JPEG reconstruction of subsampled progressive/multi-scan JPEG (jxl-jbr scan.rs subgrid out of range)
 
 # jxl-oxide hangs or is nondeterministic (never reported as agreeing)
+features/vardct_patches_padding.jxlt                    # nondeterministic: pass 1 sometimes fails ("previous parsing errored" after partial renders)
 frame/vardct_lf_frame_two_levels.jxlt                   # nondeterministic: LF frame renders race; under load rayon workers deadlock in FrameRenderHandle::wait_until_render
 vardct/dcframe_basic.jxlt                               # nondeterministic: LF frame renders race with partial renders (passes 1-2 sometimes fail)
-vardct/dcframe_with_blockctx.jxlt                       # nondeterministic: LF frame renders race with partial renders (passes 1-2 sometimes fail)
 vardct/dcframe_frame_larger_than_dc.jxlt                # nondeterministic: pass 1 sometimes panics (jxl-render gabor.rs region assertion; DC frame smaller than the frame)
-features/vardct_patches_padding.jxlt                    # nondeterministic: pass 1 sometimes fails ("previous parsing errored" after partial renders)
+vardct/dcframe_with_blockctx.jxlt                       # nondeterministic: LF frame renders race with partial renders (passes 1-2 sometimes fail)
 
 # libjxl accepts, jxl-oxide rejects
 container/brob_inner_brob.jxlt                          # bitstream validation failed: brob box, jxl boxes and jbrd box cannot be Brotli-compressed
 container/brob_unbounded_truncated.jxlt                 # brob box to EOF whose brotli stream is truncated: libjxl reads the codestream regardless
 container/jxlp_ooo_v1.jxlt                              # box order libjxl tolerates (jxlp index order, jxlc after jxlp, second container): InvalidBox
+container/jxlp_ooo_v1_empty_parts.jxlt                  # box order libjxl tolerates (jxlp index order, jxlc after jxlp, second container): InvalidBox
+container/jxlp_ooo_v1_last_early.jxlt                   # box order libjxl tolerates (jxlp index order, jxlc after jxlp, second container): InvalidBox
 container/jxlp_ooo_v1_three.jxlt                        # box order libjxl tolerates (jxlp index order, jxlc after jxlp, second container): InvalidBox
 container/jxlp_then_jxlc.jxlt                           # box order libjxl tolerates (jxlp index order, jxlc after jxlp, second container): InvalidBox
 container/meta_second_container.jxlt                    # box order libjxl tolerates (jxlp index order, jxlc after jxlp, second container): InvalidBox
@@ -110,11 +112,19 @@ headers/preview_nondiv8_ratio.jxlt                      # image header with a pr
 headers/preview_orientation6.jxlt                       # image header with a preview parsed differently (a later enum or field is misread)
 jpeg/box_jbrd_brob.jxlt                                 # bitstream validation failed: brob box, jxl boxes and jbrd box cannot be Brotli-compressed
 modular/ec_dimshift_groups_empty.jxlt                   # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+modular/loc_many_level10.jxlt                           # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+modular/loc_pal_alpha.jxlt                              # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+modular/loc_pal_alpha_m32.jxlt                          # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+modular/loc_rct_types.jxlt                              # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+modular/loc_rct_types_m32.jxlt                          # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+modular/loc_sq_rct.jxlt                                 # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+modular/loc_sq_rct_m32.jxlt                             # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
 modular/mg_group_trees.jxlt                             # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
 modular/mg_rgb_rct_groups.jxlt                          # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
 modular/pass2_plain.jxlt                                # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
 modular/sq_group_own_tree.jxlt                          # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
 modular/sq_lf_groups.jxlt                               # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
+modular/sq_lf_groups_m32.jxlt                           # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
 modular/sq_too_many_channels.jxlt                       # frame error: modular stream error: bitstream error: not supported by current profile: nb_channels_tr too large
 modular/ycbcr_modular_100.jxlt                          # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
 modular/ycbcr_modular_203.jxlt                          # zero-channel modular stream (global or group): jxl-oxide reads an ANS state libjxl does not
@@ -231,8 +241,8 @@ modular/tree_bad_nested_left.jxlt
 modular/tree_bad_nested_right.jxlt
 modular/tree_bad_property.jxlt
 modular/tree_bad_split_max.jxlt
-modular/tree_depth_2047_level10.jxlt                    # libjxl bug: as tree_depth_2047, with jxll level 10
 modular/tree_depth_2047.jxlt                            # level 5 (no jxll): limit 64, either verdict conforms; see tree_depth_2047_level10
+modular/tree_depth_2047_level10.jxlt                    # libjxl bug: as tree_depth_2047, with jxll level 10
 vardct/acsinv_subsampled_dct8_beside_dct16.jxlt
 vardct/cencinv_primaries_degenerate.jxlt
 vardct/cencinv_white_x_range.jxlt

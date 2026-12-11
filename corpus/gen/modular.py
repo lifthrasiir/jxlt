@@ -10,6 +10,7 @@ this script derives by simulating the channel list (MetaApply) of libjxl.
 Usage: modular.py [name-filter ...]   (writes corpus/cases/modular/<name>.jxlt;
                                        run `run.py bless` afterwards for `# expect:`)
 """
+import copy
 import random
 import sys
 from pathlib import Path
@@ -882,6 +883,113 @@ case("sq_own_tree_global", "global header with use_global_tree=0 and its own tre
 DROP = ['bits_10', 'bits_12', 'bits_12_squeeze', 'bits_2', 'bits_31', 'bits_big_values', 'bits_big_values_pal', 'ec_alpha_8', 'ec_dimshift3', 'ec_dimshift_big_gray', 'ec_float', 'float_10_e3', 'float_24_e7', 'leaf_max_mul', 'leaf_wp_wide', 'leaf_zero_plain', 'mg_gray_6groups', 'mg_gss3', 'mg_pal_groups', 'pal_alpha_extra', 'pal_big_images', 'pal_big_nb_colors', 'pal_delta_gray_pred', 'pal_delta_many', 'pal_delta_only', 'pal_delta_pred0', 'pal_delta_pred1', 'pal_delta_wp_header', 'pal_one_color', 'pal_rgb_negative_wrap', 'pal_two_channels', 'pal_with_alpha_pal', 'pal_with_rct', 'prop_00_split', 'prop_01_split', 'prop_02_split', 'prop_03_split', 'prop_04_split', 'prop_05_split', 'prop_06_split', 'prop_07_split', 'prop_08_split', 'prop_09_split', 'prop_17_prevchan', 'prop_18_prevchan', 'prop_19_prevchan', 'prop_21_prevchan', 'prop_22_prevchan', 'prop_23_prevchan', 'rct_bad_begin_far', 'rct_noshift_vs_ec', 'rct_permonly_perm2', 'rct_permonly_perm4', 'rct_type2_perm2', 'rct_type5_perm5', 'rct_wide_group', 'sq_default_odd', 'sq_default_with_alpha', 'sq_ec_default_subsampled', 'sq_ec_subsampled', 'sq_explicit_numc_big', 'sq_explicit_range', 'sq_explicit_v', 'sq_group_hdr_squeeze', 'sq_then_rct', 'tr_many_noop', 'tree_bad_mul_bits_max', 'tree_bad_predictor_huge', 'tree_bad_same_split_twice', 'tree_ok_property_own_cluster', 'tree_random_1', 'tree_random_2', 'tree_random_4', 'tree_static_both', 'tree_wp_lut_range', 'tree_wp_mixed', 'wp_big_residuals', 'wp_header_defaultvals', 'wp_header_narrow', 'wp_header_p1', 'wp_header_w0only', 'wp_header_w3only', 'ycbcr_modular_110', 'ycbcr_modular_rct_bad']
 for _n in DROP:
     CASES.pop(_n, None)
+
+# ------------------------------------------- transforms in group headers
+def exact_resid(*counts, ncol=8, lo=0, hi=4):
+    """Residuals for streams whose sample count the simulation gets wrong
+    (palettes in group headers): one count per stream, in stream order,
+    cycling so that each rendering of the frame starts over."""
+    calls = [0]
+    pr = pal_resid(ncol, lo, hi)
+
+    def f(n):
+        calls[0] += 1
+        return pr(counts[(calls[0] - 1) % len(counts)])
+    return f
+
+
+class Level10(Frame):
+    """A frame in a container with a jxll box declaring level 10."""
+
+    def text(s):
+        return level10(Frame.text(s))
+
+
+def level10(text):
+    box = ('%output file\n%stream file {\n'
+           '  $b0 Box { size: =bytes($b0) type: "JXL " x"0d0a870a" }\n'
+           '  $b1 Box { size: =bytes($b1) type: "ftyp" x"6a786c20000000006a786c20" }\n'
+           '  $b2 Box { size: =bytes($b2) type: "jxll" x"0a" }\n'
+           '  $b3 Box { size: =bytes($b3) type: "jxlc" %splice cs[0, end] }\n}\n')
+    return text.replace('%prelude "jxl-2024"\n', '%prelude "jxl-2024"\n' + box, 1)
+
+
+def two_groups(a, b):
+    return {0: Hdr(transforms=a), 1: Hdr(transforms=b)}
+
+
+case("loc_sq_rct", "transforms in the group headers of a 140x4 RGB image (2 groups): group 0 applies RCT then default squeeze, group 1 a default squeeze",
+     Frame(140, 4, gss=0, group_hdrs=two_groups([rct(0, 6), sq()], [sq()])))
+case("loc_rct_types", "RCTs of types 1..6 (and a permutation) declared in the group headers of a 2-group RGB image",
+     Frame(140, 3, gss=0, group_hdrs=two_groups([rct(0, t) for t in (1, 2, 3)], [rct(0, t) for t in (4, 5, 6, 30)])))
+case("loc_pal_alpha", "palettes declared in group headers: group 0 over the alpha channel only (begin_c=3, the meta channel goes first so the channel order changes), group 1 over RGBA (num_c=4)",
+     Frame(140, 2, gss=0, extras=[Extra()], tree=L(0), group_hdrs=two_groups([pal(3, 1, 3)], [pal(0, 4, 3)]), resid=exact_resid(1027, 36, ncol=3, hi=2)))
+case("loc_many_level10", "9 transforms in a group header, above the Level 5 limit of 8 (Table M.1 nb_transforms) but within Level 10, declared by a jxll box",
+     Level10(140, 2, gss=0, group_hdrs=two_groups([rct(0, 0)] * 9, [])))
+
+# ------------------------------------------- multi-group palettes/squeeze
+def pal_lz_resid(ncol):
+    """ncol random palette colours, then LZ77 runs of zero-ish indices."""
+    def f(n):
+        out = [zz(rng.randint(0, 255)) for _ in range(min(n, ncol))]
+        return out + (lz_resid(n - len(out), runlen=(50, 400), lits=(1, 3)) if n > len(out) else [])
+    return f
+
+
+LZX = dict(code_extra=" lz77=(224,7,4,0,0)", hybrid="(0,0,0)")
+case("mg_pal_delta_pred1", "global delta palette (3 deltas, predictor 1 = left) over a 140x140 RGB image in 2x2 groups: delta prediction reads the left and top borders of neighbouring groups",
+     Frame(140, 140, gss=0, tree=L(0), ghdr=Hdr(transforms=[pal(0, 3, 4, 3, 1)]), resid=pal_lz_resid(21), **LZX))
+case("mg_pal_delta_wp", "global delta palette with the weighted predictor (6) over a 140x140 RGB image in 2x2 groups: WP state carried across group borders",
+     Frame(140, 140, gss=0, tree=L(0), ghdr=Hdr(transforms=[pal(0, 3, 4, 3, 6)]), resid=pal_lz_resid(21), **LZX))
+case("mg_sq_tall_257", "default squeeze of a 140x257 gray image in 128-px groups: the bottom group row is 1 pixel high",
+     Frame(140, 257, ncolor=1, gss=0, ghdr=Hdr(transforms=[sq()]), **LZ))
+case("mg_sq_130", "default squeeze of a 130x130 gray image in 128-px groups: 2-pixel right and bottom group strips",
+     Frame(130, 130, ncolor=1, gss=0, ghdr=Hdr(transforms=[sq()]), **LZ))
+
+def lz_far_resid(dists):
+    """70 literals, then literals interleaved with lz copies at the given raw distance symbols."""
+    def f(n):
+        out, left, k = [], n, 70
+        while left > 0:
+            k = min(left, k)
+            out += [zz(rng.randint(-3, 3)) for _ in range(k)]
+            left -= k
+            k = rng.randint(1, 3)
+            if left >= 7:
+                r = min(left, rng.randint(7, 60))
+                out.append("lz(%d,%d)" % (r, rng.choice(dists)))
+                left -= r
+        return out
+    return f
+
+
+case("lz77_far_dist_prefix", "prefix-coded LZ77 copies at distances 1..61 (raw distance symbols >= 120) in a 16x8 image: copies that overlap their own output and wrap within a row",
+     Frame(16, 8, tree=L(0), hybrid="(0,0,0)", code_extra=" lz77=(224,7,4,0,0) prefix", resid=lz_far_resid([120, 125, 160, 180])))
+
+# Specialised decoders for particular tree shapes
+case("st_zero_mul", "single Zero-predictor leaf with multiplier 12 and offset 3: per-pixel scaled residuals instead of a plain row read",
+     Frame(12, 6, tree=L(0, 3, 1, 2)))
+case("st_zero_mul_prefix", "single Zero-predictor leaf with multiplier 12 and offset 3, residuals prefix-coded",
+     Frame(12, 6, tree=L(0, 3, 1, 2), code_extra=" prefix"))
+case("st_grad_only_420_prefix", "tree splitting only on property 9 with Gradient leaves, prefix codes with hybrid uint config 4,2,0: gradient-only decoder with the 4,2,0 fast path",
+     Frame(40, 6, tree=S(9, 3, S(9, 10, L(5), L(5)), L(5)), hybrid="(4,2,0)", code_extra=" prefix"))
+case("st_wp_only_420_prefix", "tree splitting only on property 15 with Weighted leaves, prefix codes with hybrid uint config 4,2,0",
+     Frame(40, 6, tree=S(15, -10, S(15, 3, L(6), L(6)), L(6)), hybrid="(4,2,0)", code_extra=" prefix"))
+case("st_tree_single_same", "two-leaf tree whose leaves share one single-symbol distribution (residual 3 everywhere): single-symbol reader",
+     Frame(12, 6, tree=S(9, 0, L(5), L(1)), hybrid="(4,0,0)", resid=lambda n: [3] * n))
+
+# Variants with modular_16_bit_buffer_sufficient=false, picked by greedy
+# coverage of jxl-rs, which keeps modular buffers as i32 instead of i16 then
+# and has separate transform code for them.
+M32 = ['sq_groups_rgb', 'rct_twice', 'sq_after_palette', 'bits_16_pal', 'sq_inconsistent_ok', 'prop_16_prevchan',
+       'rct_type4_perm4', 'rct_on_alpha_offset', 'rct_type1_perm1', 'sq_lf_groups', 'loc_sq_rct', 'loc_rct_types', 'loc_pal_alpha',
+       'mg_pal_delta_wp', 'mg_sq_tall_257', 'mg_sq_130',
+       'st_zero_mul', 'st_grad_only_420_prefix', 'st_wp_only_420_prefix', 'st_tree_single_same']
+for _n in M32:
+    _p, _f = CASES[_n]
+    _f = copy.copy(_f)
+    _f.meta16 = False
+    CASES[_n + "_m32"] = (_p + " (modular_16_bit_buffer_sufficient=false: 32-bit buffers)", _f)
 
 if __name__ == "__main__":
     write_all(sys.argv[1:])

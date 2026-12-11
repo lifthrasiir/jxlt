@@ -41,7 +41,9 @@ modular/tree_depth_2047_level10.jxlt                    # libjxl bug: depth 2047
 
 # libjxl accepts, jxl-rs rejects: non-conforming per 18181-2
 container/brob_inner_brob.jxlt                          # brob payload type brob (18181-2 9.7); only with boxes requested (pass 3)
+container/jxll_after_codestream.jxlt                    # at most one jxll box, and only as the third box (18181-2 9.3)
 container/jxll_level_other.jxlt                         # jxll level 7: Invalid ISOBMMF container
+container/jxll_twice.jxlt                               # at most one jxll box, and only as the third box (18181-2 9.3)
 container/jxll_wrong_size.jxlt                          # jxll content is one u8 (18181-2 Table 5): Invalid ISOBMMF container
 container/jxlp_no_last_flag.jxlt                        # no jxlp has an index >= 2^31 (18181-2 9.10): jxl-rs waits for more parts
 container/jxlp_ooo_v1.jxlt                              # ftyp must be the fixed 20 bytes and jxlp boxes in increasing index order (18181-2 9.2, 9.10)

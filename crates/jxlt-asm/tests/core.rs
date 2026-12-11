@@ -66,6 +66,13 @@ fn f16_values() {
     assert_eq!(asm("F16 1.5"), [0x00, 0x3e]);
     assert_eq!(asm("F16 0x7e01"), [0x01, 0x7e]);
     assert!(asm_err("F16 0.1").contains("not exactly representable"));
+    // Exponent forms without a `.` are not integer tokens: they must reach
+    // the F16 literal scanner, however the encoding is given.
+    assert_eq!(asm("F16 1e3"), [0xd0, 0x63]);
+    assert_eq!(asm("%def H = F16\nH 5e-1"), [0x00, 0x38]);
+    assert_eq!(asm("x: F16 1e3"), [0xd0, 0x63]);
+    assert_eq!(asm("%field A.s = F16\nA { s: 1e3 s: 5E-1 }"), [0xd0, 0x63, 0x00, 0x38]);
+    assert!(asm_err("u8 12ab").contains("malformed integer literal"));
 }
 
 #[test]

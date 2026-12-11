@@ -276,6 +276,15 @@ impl<'a> Lexer<'a> {
         }
     }
 
+    /// The next byte after whitespace and comments, without tokenizing it:
+    /// for deciding whether a raw word follows (an F16 literal such as
+    /// `1e3` is not a valid token).
+    pub fn peek_byte(&mut self) -> Option<u8> {
+        self.unpeek();
+        self.skip_ws();
+        self.cur()
+    }
+
     /// Reads a raw word made of characters in `[-+0-9A-Za-z._]`, used for
     /// f16 literals and positions.
     pub fn raw_word(&mut self) -> Result<(String, Loc), Error> {

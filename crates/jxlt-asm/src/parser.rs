@@ -524,6 +524,14 @@ impl<'a> Parser<'a> {
         field: Option<String>,
         out: &mut Vec<Ir>,
     ) -> R<()> {
+        // An F16 literal is a raw word, not a token: read it before anything
+        // peeks at it.
+        let is_f16 = first == "F16" || self.defs.get(&first) == Some(&Tmpl::F16);
+        if is_f16 && self.lx.peek_byte().is_some_and(|c| c.is_ascii_digit()) {
+            let e = self.emit_from_tmpl(Tmpl::F16, &floc)?;
+            self.push_emit(label, e, floc, out);
+            return Ok(());
+        }
         let mut path = vec![first];
         let mut suffix_sel: Option<(i128, Loc)> = None;
         while self.is_punct('.')? {
@@ -546,6 +554,15 @@ impl<'a> Parser<'a> {
         if suffix_sel.is_none() && field.is_none() && self.is_punct(':')? {
             self.next()?;
             let fname = path.join(".");
+            // A value starting with a digit, read without peeking at it as
+            // a token in case the field is an F16 (`1e3`).
+            if self.lx.peek_byte().is_some_and(|c| c.is_ascii_digit()) {
+                let loc = self.lx.loc();
+                let tmpl = self.field_tmpl(&fname, &loc)?;
+                let e = self.emit_from_tmpl(tmpl, &loc)?;
+                self.push_emit(label, e, loc, out);
+                return Ok(());
+            }
             // The item proper.
             let loc = self.lx.peek_loc()?;
             return match self.peek()?.clone() {

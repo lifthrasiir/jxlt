@@ -1,0 +1,87 @@
+# expect: ok 4x3 frames=1 hash=89f5febd67bb491f
+# purpose: ICC stream whose platform signature is 'SUNW': header prediction special case in ICCPredictHeader
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 3 ratio: 3 }
+  ImageMetadata {
+ all_default: false
+ extra_fields: false
+ BitDepth { floating_point_sample: false bits_per_sample: 8 }
+ modular_16_bit_buffer_sufficient: true
+ num_extra_channels: 0
+
+ xyb_encoded: false
+ ColorEncoding { all_default: false want_icc: true color_space: 0 }
+ extensions: 0
+}
+  CustomTransformData { all_default: true }
+  ICC {
+  enc_size: U64 390
+  $icc %code { ctxs=41 hybrid=(8,0,0) map=[0*41] log_alpha=8 }
+  %symbols $icc {
+   0:152 0:4 0:39 0:11 0:208 0:252 0:1 0:48 0:132 0:80 0:5 0:3 0:203 0:204 0:3 0:32
+   0:143 0:44 0:205 0:204 0:3 0:32 0:76 0:204 0:3 0:0 0:19 0:1 0:40 0:19 0:1 0:72
+   0:10 0:10 0:10 0:10 0:20 0:1 0:24 0:22 0:1 0:36 0:0 0:0 0:0 0:0 0:97 0:112
+   0:112 0:108 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0
+   0:0 0:0 0:7 0:230 0:0 0:1 0:0 0:1 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0
+   0:0 0:0 0:83 0:85 0:0 0:87 0:0 0:0 0:0 0:0 0:65 0:80 0:80 0:76 0:0 0:0
+   0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0
+   0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:97 0:112 0:112 0:108 0:0 0:0
+   0:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0
+   19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0
+   19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:1 20:0 19:0
+   19:0 19:12 21:101 17:110 1:85 1:83 1:0 3:0 19:0 19:20 24:0 35:0 19:0 19:28 24:0 35:68
+   17:0 3:105 17:0 3:115 17:0 3:112 17:0 3:108 17:0 3:97 17:0 3:121 17:0 3:32 24:0 35:80
+   17:0 3:51 18:0 11:0 19:0 19:1 20:0 19:0 19:0 19:12 21:101 17:110 1:85 1:83 1:0 3:0
+   19:0 19:52 18:0 11:0 19:0 19:28 24:0 35:67 17:0 3:111 17:0 3:112 17:0 3:121 17:0 3:114
+   17:0 3:105 17:0 3:103 17:0 3:104 17:0 3:116 17:0 3:32 24:0 35:65 17:0 3:112 17:0 3:112
+   17:0 3:108 17:0 3:101 17:0 3:32 24:0 35:73 17:0 3:110 17:0 3:99 17:0 3:46 18:0 11:44
+   18:0 11:32 24:0 35:50 18:0 11:48 18:0 11:50 18:0 11:50 18:0 11:0 19:246 22:213 32:0 35:1
+   20:0 19:0 19:0 19:0 19:211 24:44 34:0 11:0 19:131 24:223 40:0 35:0 19:61 24:191 40:255 39:255
+   31:255 31:187 32:0 35:0 19:74 17:191 8:0 35:0 19:177 24:55 34:0 11:0 19:10 21:185 24:0 35:0
+   19:40 24:56 34:0 11:0 19:17 24:11 37:0 19:0 19:200 24:185 40:0 35:3 21:0 19:0 19:0 19:2
+   21:102 17:102 1:0 3:0 19:242 22:167 32:0 35:0 19:13 21:89 17:0 3:0 19:19 24:208 40:0 35:0
+   19:10 21:91 24:0 35:1 20:12 21:66 17:0 3:0 19:5 21:222 24:255 39:255 31:243 30:38 32:0 35:0
+   19:7 21:147 24:0 35:0 19:253 22:144 32:255 39:255 31:251 30:162 32:255 39:255 31:253 30:163 32:0 35:0
+   19:3 21:220 24:0 35:0 19:192 24:110
+  }
+ }
+  align
+  Frame {
+ FrameHeader {
+  all_default: false
+  frame_type: 0 is_modular: true flags: 0 do_ycbcr: false upsampling: 1
+  group_size_shift: 1
+  Passes { num_passes: 1 }
+  custom_size_or_origin: false
+  BlendingInfo { mode: 0 }
+  is_last: true
+  name_length: 0
+  LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+  extensions: 0
+ }
+ TOC { permuted: false align entry: =bytes($all) align }
+ $all All {
+  LfGlobal {
+   LfChannelDequantization { all_default: u1 true }
+   GlobalModular {
+    has_global_tree: u1 true
+    MaTree {
+     $tall %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+     %symbols $tall { 1:0 2:0 3:0 4:0 5:0 }
+    }
+    $dall %code { ctxs=1 hybrid=(4,1,0) }
+    GroupHeader {
+     use_global_tree: u1 true
+     WPHeader { all_default: u1 true }
+     num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+    }
+    %symbols $dall ctx=0 { zz(60) zz(77) zz(94) zz(111) zz(128) zz(145) zz(162) zz(70) zz(87) zz(104) zz(121) zz(138) zz(155) zz(172) zz(80) zz(97) zz(114) zz(131) zz(148) zz(165) zz(62) zz(90) zz(107) zz(124) zz(141) zz(158) zz(175) zz(72) zz(100) zz(117) zz(134) zz(151) zz(168) zz(65) zz(82) zz(110) }
+   }
+  }
+  align
+ }
+}
+}

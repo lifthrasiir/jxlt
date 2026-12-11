@@ -1,0 +1,60 @@
+# expect: ok 12x6 frames=1 hash=3377d177212de023
+# purpose: fjxl-style stream: single gradient leaf, LZ77 with a Huffman code whose lz77 context is single-symbol (HuffRleOnly): gradient RLE very fast track
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 6 ratio: 0 xsize: 12 }
+ImageMetadata {
+  all_default: false
+  extra_fields: false
+  BitDepth { floating_point_sample: false bits_per_sample: 8 }
+  modular_16_bit_buffer_sufficient: true
+  num_extra_channels: 0
+  xyb_encoded: false
+  ColorEncoding { all_default: true }
+  extensions: 0
+}
+  CustomTransformData { all_default: true }
+  align
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 0 is_modular: true flags: 0 do_ycbcr: false
+      upsampling: 1
+      group_size_shift: 1
+      Passes { num_passes: 1 }
+      custom_size_or_origin: false
+      BlendingInfo { mode: 0 }
+      is_last: true
+      name_length: 0
+      LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+      extensions: 0
+    }
+    TOC { permuted: false align entry: =bytes($s0) align }
+    $s0 All {
+      LfGlobal {
+        LfChannelDequantization { all_default: u1 true }
+        GlobalModular {
+          has_global_tree: u1 true
+      MaTree {
+        $c2 %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+        %symbols $c2 {
+            1:0 2:5 3:0 4:0 5:0
+        }
+      }
+      $c1 %code { ctxs=1 hybrid=(0,0,0) lz77=(224,7,4,0,0) map=[1 0] prefix alphabet[0]=2 lengths[0]=[0 1] }
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      %symbols $c1 ctx=0 {
+          4 3 lz(36,1) 4 lz(8,1) 4 0 lz(23,1) 3 4 6 lz(12,1) 6 lz(30,1) 6 lz(19,1) 4 lz(35,1) 5 lz(8,1) 4 4 lz(31,1)
+      }
+        }
+      }
+      align
+    }
+  }
+}

@@ -1,0 +1,273 @@
+# expect: ok 48x48 frames=1 hash=5d3b227dc82466b1
+# purpose: valid: 3 passes, each with a different set of custom coefficient orders (classes 0 | 1,4 | 2,3,5)
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 48 ratio: 0 xsize: 48 }
+  ImageMetadata {
+    all_default: false
+    extra_fields: false
+    BitDepth { floating_point_sample: false bits_per_sample: 8 }
+    modular_16_bit_buffer_sufficient: true
+    num_extra_channels: 0
+
+    xyb_encoded: true
+    ColorEncoding { all_default: true }
+    extensions: 0
+  }
+  CustomTransformData { all_default: true }
+  align
+
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 0
+      is_modular: false
+      flags: 0
+      upsampling: 1
+      x_qm_scale: 3
+      b_qm_scale: 2
+      Passes {
+        num_passes: 3
+        num_downsample: 0
+        shift: 1
+        shift: 0
+      }
+      custom_size_or_origin: false
+      BlendingInfo { mode: 0 }
+      is_last: true
+      name_length: 0
+      LoopFilter {
+        all_default: false
+        gab: true
+        gab_custom: false
+        epf_iters: 1
+        epf_sharp_custom: false
+        epf_weight_custom: false
+        epf_sigma_custom: false
+        extensions: 0
+      }
+      extensions: 0
+    }
+    TOC {
+      permuted: false
+      align
+      entry: =bytes($lfg)
+      entry: =bytes($lf0)
+      entry: =bytes($hfg)
+      entry: =bytes($pg0_0)
+      entry: =bytes($pg1_0)
+      entry: =bytes($pg2_0)
+      align
+    }
+    $lfg LfGlobal {
+        LfChannelDequantization { all_default: u1 true }
+        Quantizer {
+          global_scale: U32[u11+1 | u11+2049 | u12+4097 | u16+8193] 3000
+          quant_lf: U32[16 | u5+1 | u8+1 | u16+1] 16
+        }
+        HfBlockContext { use_default: u1 true }
+        LfChannelCorrelation { all_default: u1 true }
+        GlobalModular {
+          has_global_tree: u1 true
+          MaTree {
+            $t %code { ctxs=6 hybrid=(4,2,0) map=[0*6] prefix }
+            %symbols $t { 1:0 2:0 3:0 4:0 5:0 0:0 }
+          }
+          $m %code { ctxs=1 hybrid=(4,2,0) }
+        }
+      align
+    }
+    $lf0 LfGroup <group=0> {
+      LfCoefficients {
+        extra_precision: u2 0
+        GroupHeader {
+          use_global_tree: u1 true
+          WPHeader { all_default: u1 true }
+          num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+        }
+        %symbols $m ctx=0 {
+          <Channel 0 6x6>
+          51 57 49 43 51 43 51 51 43 47 47 47 43 47 39 39 37 41 47 45 45 41 33 39 41 45 35 39 33 33 47 47
+          35 33 39 31
+          <Channel 1 6x6>
+          15 19 9 15 11 7 17 21 15 17 9 11 9 7 11 11 9 9 19 17 7 3 7 3 17 15 5 5 0 0 9 1 5 5 3 6
+          <Channel 2 6x6>
+          11 13 11 9 1 2 7 3 0 2 2 1 9 5 4 0 6 0 7 7 4 0 6 8 1 2 8 0 2 10 3 0 10 8 4 10
+        }
+      }
+      HfMetadata {
+        nb_blocks: u6 3
+        GroupHeader {
+          use_global_tree: u1 true
+          WPHeader { all_default: u1 true }
+          num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+        }
+        %symbols $m ctx=0 {
+          <ytox 1x1>
+          0
+          <ytob 1x1>
+          0
+          <acs 4x2>
+          10 20 22 8
+          80 80 80 80
+          <epf 6x6>
+          0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+        }
+      }
+      align
+    }
+    $hfg HfGlobal {
+      DequantMatrices { all_default: u1 true }
+      HfPass <pass=0> {
+        used_orders: U32[95 | 19 | 0 | u13] 0x1
+        $o0 %code { ctxs=8 hybrid=(0,0,0) map=[0*8] prefix }
+        %symbols $o0 ctx=0 {
+          <CoeffOrder order=0 c=0>
+          1
+          36
+          <CoeffOrder order=0 c=1>
+          6
+          51
+          48
+          4
+          16
+          7
+          31
+          <CoeffOrder order=0 c=2>
+          6
+          28
+          30
+          41
+          24
+          50
+          13
+        }
+        $ac0 %code { ctxs=7425 hybrid=(4,2,0) map=[0*7425] }
+      }
+      HfPass <pass=1> {
+        used_orders: U32[95 | 19 | 0 | u13] 0x12
+        $o1 %code { ctxs=8 hybrid=(0,0,0) map=[0*8] prefix }
+        %symbols $o1 ctx=0 {
+          <CoeffOrder order=1 c=0>
+          6
+          60
+          54
+          3
+          5
+          5
+          23
+          <CoeffOrder order=1 c=1>
+          6
+          10
+          47
+          51
+          42
+          54
+          19
+          <CoeffOrder order=1 c=2>
+          2
+          38
+          13
+          <CoeffOrder order=4 c=0>
+          4
+          4
+          74
+          87
+          20
+          <CoeffOrder order=4 c=1>
+          3
+          81
+          50
+          102
+          <CoeffOrder order=4 c=2>
+          5
+          110
+          65
+          121
+          47
+          69
+        }
+        $ac1 %code { ctxs=7425 hybrid=(4,2,0) map=[0*7425] }
+      }
+      HfPass <pass=2> {
+        used_orders: U32[95 | 19 | 0 | u13] 0x2c
+        $o2 %code { ctxs=8 hybrid=(0,0,0) map=[0*8] prefix }
+        %symbols $o2 ctx=0 {
+          <CoeffOrder order=2 c=0>
+          1
+          151
+          <CoeffOrder order=2 c=1>
+          4
+          33
+          94
+          234
+          154
+          <CoeffOrder order=2 c=2>
+          3
+          160
+          148
+          16
+          <CoeffOrder order=3 c=0>
+          4
+          13
+          930
+          857
+          480
+          <CoeffOrder order=3 c=1>
+          2
+          564
+          239
+          <CoeffOrder order=3 c=2>
+          1
+          734
+          <CoeffOrder order=5 c=0>
+          3
+          138
+          214
+          140
+          <CoeffOrder order=5 c=1>
+          3
+          101
+          163
+          220
+          <CoeffOrder order=5 c=2>
+          1
+          59
+        }
+        $ac2 %code { ctxs=7425 hybrid=(4,2,0) map=[0*7425] }
+      }
+      align
+    }
+    $pg0_0 PassGroup <pass=0 group=0> {
+      HfCoefficients {
+        %symbols $ac0 ctx=0 {
+          2 0 0 0 2 0 0 10 0 2 0 0 0 0 4 4 3 1 0 0 0 0 0 0 0 1 0 2 2 0 0 10 1 1 0 1 4 0 0 5 0 0 0 2 0 0 0
+          0 0 1 10 2 0 0 0 4 0 0 10 1 0 0 5 2 0 0 0 4 0 0 0 1 4 0 0 0 0 0 0 0 0 0 5 0 4 1 10 5 0 0 0 0 2 2
+          0 0 5 0 10 0 0 0 0 0 4
+        }
+      }
+      align
+    }
+    $pg1_0 PassGroup <pass=1 group=0> {
+      HfCoefficients {
+        %symbols $ac1 ctx=0 {
+          0 0 1 10 2 0 0 0 0 0 5 4 2 0 0 0 1 0 2 4 0 4 0 0 0 0 2 0 0 4 0 0 0 0 10 5 0 0 0 0 0 5 0 0 10 0
+          10 0 0 0 0 0 10 0 5 5 0 0 0 0 0 5 0 0 0 10 2 0 0 0 0 0 1 2 1 10 1 0 0 0 10 0 1 10
+        }
+      }
+      align
+    }
+    $pg2_0 PassGroup <pass=2 group=0> {
+      HfCoefficients {
+        %symbols $ac2 ctx=0 {
+          3 0 0 0 2 0 0 0 5 0 0 2 5 0 0 2 0 0 0 4 0 0 0 0 0 0 0 1 0 10 0 2 0 4 2 0 0 0 0 0 1 0 0 0 2 1 2 0
+          4 0 0 0 1 5 0 0 4 0 0 0 0 0 0 0 5 2 0 0 0 2 0 0 0 1 5 0 0 0 0 0 0 5 5 0 0 0 0 0 0 4 1 5 2 5 0 4
+          0 2 0 0 0 1 0 0 0 5 4 0 0 0 0 0 0 1 4 0 0 0 0 1 10 5 0 0 0 0 0 0 5 5 0 10 0 0 0 0 0 5 0 0 2
+        }
+      }
+      align
+    }
+  }
+}

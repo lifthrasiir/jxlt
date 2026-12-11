@@ -1,0 +1,72 @@
+# expect: ok 11x9 frames=1 hash=12b05231eaa2def1
+# purpose: single-leaf tree, predictor 12 (avg3), 11x9 RGB, no transform
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 9 ratio: 0 xsize: 11 }
+ImageMetadata {
+  all_default: false
+  extra_fields: false
+  BitDepth { floating_point_sample: false bits_per_sample: 8 }
+  modular_16_bit_buffer_sufficient: true
+  num_extra_channels: 0
+  xyb_encoded: false
+  ColorEncoding { all_default: true }
+  extensions: 0
+}
+  CustomTransformData { all_default: true }
+  align
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 0 is_modular: true flags: 0 do_ycbcr: false
+      upsampling: 1
+      group_size_shift: 1
+      Passes { num_passes: 1 }
+      custom_size_or_origin: false
+      BlendingInfo { mode: 0 }
+      is_last: true
+      name_length: 0
+      LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+      extensions: 0
+    }
+    TOC { permuted: false align entry: =bytes($s0) align }
+    $s0 All {
+      LfGlobal {
+        LfChannelDequantization { all_default: u1 true }
+        GlobalModular {
+          has_global_tree: u1 true
+      MaTree {
+        $c2 %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+        %symbols $c2 {
+            1:0 2:12 3:0 4:0 5:0
+        }
+      }
+      $c1 %code { ctxs=1 hybrid=(4,1,0) }
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      %symbols $c1 ctx=0 {
+          3 0 4 5 0 0 5 0 2 4 0 5 3 1 1 0 1 0 0 0 1 5 0 0
+          1 5 1 0 0 4 0 0 6 4 0 0 1 3 3 3 0 5 3 4 3 2 2 0
+          0 0 0 3 3 0 6 6 2 2 0 3 1 1 0 3 0 0 3 0 1 0 0 2
+          0 0 5 4 3 0 0 0 2 2 3 5 6 0 0 5 0 3 1 2 6 0 3 0
+          5 6 0 6 5 6 3 4 0 0 0 0 0 0 0 1 0 5 6 4 0 0 1 3
+          0 5 2 0 0 4 0 3 2 5 1 5 5 6 0 0 5 0 4 1 1 0 0 1
+          3 0 6 6 0 0 2 6 3 0 0 0 6 0 1 0 1 3 0 3 5 0 4 2
+          0 0 0 2 0 0 0 3 0 0 0 5 0 0 1 0 5 0 0 5 3 4 0 0
+          5 1 4 0 5 3 6 0 0 0 0 0 2 1 0 3 0 6 6 6 6 6 0 1
+          6 0 6 3 0 0 0 6 6 4 4 5 0 3 1 4 0 4 3 0 4 0 0 0
+          1 4 1 0 0 0 0 0 1 0 0 4 4 6 3 1 0 2 5 0 0 0 0 1
+          6 0 2 0 2 5 0 2 0 6 0 5 0 3 0 0 2 0 0 3 0 0 0 0
+          0 5 1 2 5 2 0 0 5
+      }
+        }
+      }
+      align
+    }
+  }
+}

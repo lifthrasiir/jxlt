@@ -1,0 +1,128 @@
+# expect: error decode
+# purpose: dec_patch_dictionary.cc: Invalid position specified in reference frame (x0 + width > reference width)
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: true ysize_div8_minus_1: 0 ratio: 0 xsize_div8_minus_1: 0 }
+  ImageMetadata {
+    all_default: false
+    extra_fields: false
+    BitDepth { floating_point_sample: false bits_per_sample: 8 }
+    modular_16_bit_buffer_sufficient: true
+    num_extra_channels: 0
+    xyb_encoded: false
+    ColorEncoding { all_default: true }
+    extensions: 0
+  }
+  CustomTransformData { all_default: true }
+  align
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 2
+      is_modular: true
+      flags: 0
+      do_ycbcr: false
+      upsampling: 1
+      group_size_shift: 1
+      custom_size_or_origin: true
+      xsize: 4 ysize: 4
+      save_as_reference: 1
+      save_before_color_transform: true
+      name_length: 0
+      LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+      extensions: 0
+    }
+    TOC { permuted: false align entry: =bytes($allr1) align }
+    $allr1 All {
+      LfGlobal {
+        LfChannelDequantization { all_default: u1 true }
+        GlobalModular {
+          has_global_tree: u1 true
+          MaTree {
+            $tr1 %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+            %symbols $tr1 { 1:0 2:0 3:0 4:0 5:0 }
+          }
+          $dr1 %code { ctxs=1 hybrid=(4,1,0) }
+          GroupHeader {
+            use_global_tree: u1 true
+            WPHeader { all_default: u1 true }
+            num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+          }
+          %symbols $dr1 ctx=0 {
+            <ch0> zz(10) zz(60) zz(110) zz(160) zz(40) zz(90) zz(140) zz(190) zz(70) zz(120) zz(170)
+            zz(220) zz(100) zz(150) zz(200) zz(250) <ch1> zz(100) zz(150) zz(200) zz(250) zz(130) zz(180)
+            zz(230) zz(24) zz(160) zz(210) zz(4) zz(54) zz(190) zz(240) zz(34) zz(84) <ch2> zz(190)
+            zz(240) zz(34) zz(84) zz(220) zz(14) zz(64) zz(114) zz(250) zz(44) zz(94) zz(144) zz(24)
+            zz(74) zz(124) zz(174)
+          }
+        }
+      }
+      align
+    }
+  }
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 0
+      is_modular: true
+      flags: 2
+      do_ycbcr: false
+      upsampling: 1
+      group_size_shift: 1
+      Passes { num_passes: 1 }
+      custom_size_or_origin: false
+      BlendingInfo { mode: 0 }
+      is_last: true
+      name_length: 0
+      LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+      extensions: 0
+    }
+    TOC { permuted: false align entry: =bytes($allm) align }
+    $allm All {
+      LfGlobal {
+        Patches {
+          $pp %code { ctxs=10 hybrid=(4,0,0) map=[0*10] }
+          %symbols $pp {
+            0:1 1:1 3:2 3:0 2:3 2:3 7:0 4:2 4:2 5:1
+          }
+        }
+        LfChannelDequantization { all_default: u1 true }
+        GlobalModular {
+          has_global_tree: u1 true
+          MaTree {
+            $tm %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+            %symbols $tm { 1:0 2:0 3:0 4:0 5:0 }
+          }
+          $dm %code { ctxs=1 hybrid=(4,1,0) }
+          GroupHeader {
+            use_global_tree: u1 true
+            WPHeader { all_default: u1 true }
+            num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+          }
+          %symbols $dm ctx=0 {
+            <ch0> zz(60) zz(69) zz(78) zz(87) zz(96) zz(105) zz(114) zz(123) zz(67) zz(76) zz(85)
+            zz(94) zz(103) zz(112) zz(121) zz(130) zz(74) zz(83) zz(92) zz(101) zz(110) zz(119) zz(128)
+            zz(137) zz(81) zz(90) zz(99) zz(108) zz(117) zz(126) zz(135) zz(144) zz(88) zz(97) zz(106)
+            zz(115) zz(124) zz(133) zz(142) zz(151) zz(95) zz(104) zz(113) zz(122) zz(131) zz(140) zz(149)
+            zz(158) zz(102) zz(111) zz(120) zz(129) zz(138) zz(147) zz(156) zz(165) zz(109) zz(118) zz(127)
+            zz(136) zz(145) zz(154) zz(163) zz(172) <ch1> zz(100) zz(109) zz(118) zz(127) zz(136) zz(145)
+            zz(154) zz(163) zz(107) zz(116) zz(125) zz(134) zz(143) zz(152) zz(161) zz(170) zz(114) zz(123)
+            zz(132) zz(141) zz(150) zz(159) zz(168) zz(177) zz(121) zz(130) zz(139) zz(148) zz(157) zz(166)
+            zz(175) zz(184) zz(128) zz(137) zz(146) zz(155) zz(164) zz(173) zz(182) zz(191) zz(135) zz(144)
+            zz(153) zz(162) zz(171) zz(180) zz(189) zz(198) zz(142) zz(151) zz(160) zz(169) zz(178) zz(187)
+            zz(196) zz(205) zz(149) zz(158) zz(167) zz(176) zz(185) zz(194) zz(203) zz(212) <ch2> zz(140)
+            zz(149) zz(158) zz(167) zz(176) zz(185) zz(194) zz(203) zz(147) zz(156) zz(165) zz(174) zz(183)
+            zz(192) zz(201) zz(210) zz(154) zz(163) zz(172) zz(181) zz(190) zz(199) zz(208) zz(217) zz(161)
+            zz(170) zz(179) zz(188) zz(197) zz(206) zz(215) zz(224) zz(168) zz(177) zz(186) zz(195) zz(204)
+            zz(213) zz(222) zz(231) zz(175) zz(184) zz(193) zz(202) zz(211) zz(220) zz(229) zz(238) zz(182)
+            zz(191) zz(200) zz(209) zz(218) zz(227) zz(236) zz(245) zz(189) zz(198) zz(207) zz(216) zz(225)
+            zz(234) zz(243) zz(252)
+          }
+        }
+      }
+      align
+    }
+  }
+}

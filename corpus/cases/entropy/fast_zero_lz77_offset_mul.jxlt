@@ -1,0 +1,55 @@
+# expect: ok 4x3 frames=1 hash=f48b1be6577a8f15
+# purpose: Zero predictor, one leaf with offset 3 and multiplier 2, LZ77 enabled and used: make_pixel branch of the LZ77 fast track
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 3 ratio: 0 xsize: 4 }
+  ImageMetadata {
+    all_default: false
+    extra_fields: false
+    BitDepth { floating_point_sample: false bits_per_sample: 8 }
+    modular_16_bit_buffer_sufficient: true
+    num_extra_channels: 0
+    xyb_encoded: false
+    ColorEncoding { all_default: true }
+    extensions: 0
+  }
+  CustomTransformData { all_default: true }
+  align
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 0 is_modular: true flags: 0 do_ycbcr: false upsampling: 1
+      group_size_shift: 1
+      Passes { num_passes: 1 }
+      custom_size_or_origin: false
+      BlendingInfo { mode: 0 }
+      is_last: true
+      name_length: 0
+      LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+      extensions: 0
+    }
+    TOC { permuted: false align entry: =bytes($all) align }
+    $all All {
+      LfGlobal {
+        LfChannelDequantization { all_default: u1 true }
+        GlobalModular {
+          has_global_tree: u1 true
+          MaTree {
+            $t %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+            %symbols $t { 1:0 2:0 3:6 4:1 5:0 }
+          }
+          $d %code { ctxs=1 hybrid=(4,1,0) lz77=(224,3,0,0,0) }
+          GroupHeader {
+            use_global_tree: u1 true
+            WPHeader { all_default: u1 true }
+            num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+          }
+          %symbols $d { 0:6 0:8 0:10 0:lz(12, 121) 0:4 0:lz(20, 1) }
+        }
+      }
+      align
+    }
+  }
+}

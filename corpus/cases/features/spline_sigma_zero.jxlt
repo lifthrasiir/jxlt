@@ -1,0 +1,141 @@
+# expect: ok 16x16 frames=1 hash=fedbde04c9e6c725
+# purpose: splines.cc ComputeSegments: all-zero sigma DCT (sigma == 0, segment skipped by the sanity check)
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: true ysize_div8_minus_1: 1 ratio: 0 xsize_div8_minus_1: 1 }
+  ImageMetadata {
+    all_default: false
+    extra_fields: false
+    BitDepth { floating_point_sample: false bits_per_sample: 8 }
+    modular_16_bit_buffer_sufficient: true
+    num_extra_channels: 0
+    xyb_encoded: true
+    ColorEncoding { all_default: true }
+    extensions: 0
+  }
+  CustomTransformData { all_default: true }
+  align
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 0
+      is_modular: true
+      flags: 16
+      upsampling: 1
+      group_size_shift: 1
+      Passes { num_passes: 1 }
+      custom_size_or_origin: false
+      BlendingInfo { mode: 0 }
+      is_last: true
+      name_length: 0
+      LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+      extensions: 0
+    }
+    TOC { permuted: false align entry: =bytes($allm) align }
+    $allm All {
+      LfGlobal {
+        Splines {
+          $ss %code { ctxs=6 hybrid=(4,0,0) map=[0*6] }
+          %symbols $ss {
+            2:0 1:2 1:8 0:zz(0) 3:2 4:zz(4) 4:zz(-4) 4:zz(0) 4:zz(12) 5:zz(2) 5:zz(0) 5:zz(0)
+            5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0)
+            5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0)
+            5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(8) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0)
+            5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0)
+            5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0)
+            5:zz(0) 5:zz(-3) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0)
+            5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0)
+            5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0)
+            5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0)
+            5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0)
+            5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0)
+          }
+        }
+        LfChannelDequantization { all_default: u1 true }
+        GlobalModular {
+          has_global_tree: u1 true
+          MaTree {
+            $tm %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+            %symbols $tm { 1:0 2:0 3:0 4:0 5:0 }
+          }
+          $dm %code { ctxs=1 hybrid=(4,1,0) }
+          GroupHeader {
+            use_global_tree: u1 true
+            WPHeader { all_default: u1 true }
+            num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+          }
+          %symbols $dm ctx=0 {
+            <ch0> zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30)
+            zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30)
+            zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30)
+            zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30)
+            zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30)
+            zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30)
+            zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30)
+            zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30)
+            zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30)
+            zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30)
+            zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30)
+            zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30)
+            zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30)
+            zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30)
+            zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30)
+            zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30)
+            zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30)
+            zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30)
+            zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30)
+            zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30)
+            zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30) zz(30)
+            zz(30) zz(30) zz(30) zz(30) zz(30) <ch1> zz(50) zz(50) zz(50) zz(50) zz(50) zz(50)
+            zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50)
+            zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50)
+            zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50)
+            zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50)
+            zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50)
+            zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50)
+            zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50)
+            zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50)
+            zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50)
+            zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50)
+            zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50)
+            zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50)
+            zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50)
+            zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50)
+            zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50)
+            zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50)
+            zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50)
+            zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50)
+            zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50)
+            zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50)
+            zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) zz(50) <ch2> zz(70)
+            zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70)
+            zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70)
+            zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70)
+            zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70)
+            zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70)
+            zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70)
+            zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70)
+            zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70)
+            zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70)
+            zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70)
+            zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70)
+            zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70)
+            zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70)
+            zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70)
+            zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70)
+            zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70)
+            zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70)
+            zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70)
+            zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70)
+            zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70)
+            zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70) zz(70)
+            zz(70) zz(70) zz(70)
+          }
+        }
+      }
+      align
+    }
+  }
+}

@@ -1,0 +1,131 @@
+# expect: ok 8x8 frames=1 hash=b80acab84d92e31d
+# purpose: image with a 4x4 preview frame before the 8x8 main frame
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 8 ratio: 0 xsize: 8 }
+  ImageMetadata {
+    all_default: false
+    extra_fields: true
+    orientation_minus_1: 0
+    have_intrinsic_size: false
+    have_preview: true
+    PreviewHeader { div8: false ysize: 4 ratio: 0 xsize: 4 }
+    have_animation: false
+    BitDepth { floating_point_sample: false bits_per_sample: 8 }
+    modular_16_bit_buffer_sufficient: true
+    num_extra_channels: 0
+    xyb_encoded: false
+    ColorEncoding { all_default: true }
+    ToneMapping { all_default: true }
+    extensions: 0
+  }
+  CustomTransformData { all_default: true }
+  align
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 0
+      is_modular: true
+      flags: 0
+      do_ycbcr: false
+      upsampling: 1
+      group_size_shift: 1
+      Passes {
+        num_passes: 1
+      }
+      custom_size_or_origin: false
+      BlendingInfo {
+        mode: 0
+      }
+      is_last: true
+      name_length: 0
+      LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+      extensions: 0
+    }
+    TOC {
+      permuted: false
+      align
+      entry: =bytes($f0_all)
+      align
+    }
+    $f0_all All {
+      LfChannelDequantization { all_default: u1 true }
+      GlobalModular {
+        has_global_tree: u1 true
+        MaTree {
+          $f0_t %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+          %symbols $f0_t { 1:0 2:0 3:0 4:0 5:0 }
+        }
+        $f0_d %code { ctxs=1 hybrid=(4,1,0) }
+        GroupHeader {
+          use_global_tree: u1 true
+          WPHeader { all_default: u1 true }
+          num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+        }
+        %symbols $f0_d ctx=0 {
+          <Channel 0 4x4> 165 176 187 198 170 181 192 203 175 186 197 208 180 191 202 213 <Channel 1 4x4> 202
+          213 24 35 207 218 29 40 212 23 34 45 217 28 39 50 <Channel 2 4x4> 39 50 61 72 44 55 66 77 49 60 71
+          82 54 65 76 87
+        }
+      }
+      align
+    }
+  }
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 0
+      is_modular: true
+      flags: 0
+      do_ycbcr: false
+      upsampling: 1
+      group_size_shift: 1
+      Passes {
+        num_passes: 1
+      }
+      custom_size_or_origin: false
+      BlendingInfo {
+        mode: 0
+      }
+      is_last: true
+      name_length: 0
+      LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+      extensions: 0
+    }
+    TOC {
+      permuted: false
+      align
+      entry: =bytes($f1_all)
+      align
+    }
+    $f1_all All {
+      LfChannelDequantization { all_default: u1 true }
+      GlobalModular {
+        has_global_tree: u1 true
+        MaTree {
+          $f1_t %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+          %symbols $f1_t { 1:0 2:0 3:0 4:0 5:0 }
+        }
+        $f1_d %code { ctxs=1 hybrid=(4,1,0) }
+        GroupHeader {
+          use_global_tree: u1 true
+          WPHeader { all_default: u1 true }
+          num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+        }
+        %symbols $f1_d ctx=0 {
+          <Channel 0 8x8> 194 205 216 27 38 49 60 71 199 210 21 32 43 54 65 76 204 215 26 37 48 59 70 81 209
+          20 31 42 53 64 75 86 214 25 36 47 58 69 80 91 219 30 41 52 63 74 85 96 24 35 46 57 68 79 90 101 29
+          40 51 62 73 84 95 106 <Channel 1 8x8> 31 42 53 64 75 86 97 108 36 47 58 69 80 91 102 113 41 52 63 74
+          85 96 107 118 46 57 68 79 90 101 112 123 51 62 73 84 95 106 117 128 56 67 78 89 100 111 122 133 61
+          72 83 94 105 116 127 138 66 77 88 99 110 121 132 143 <Channel 2 8x8> 68 79 90 101 112 123 134 145 73
+          84 95 106 117 128 139 150 78 89 100 111 122 133 144 155 83 94 105 116 127 138 149 160 88 99 110 121
+          132 143 154 165 93 104 115 126 137 148 159 170 98 109 120 131 142 153 164 175 103 114 125 136 147
+          158 169 180
+        }
+      }
+      align
+    }
+  }
+}

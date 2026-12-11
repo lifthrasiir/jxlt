@@ -1,0 +1,705 @@
+# expect: ok 64x64 frames=1 hash=659f94646e0e4ba3
+# purpose: cjxl -p output (64x64, 2 passes, VarDCT) with the frame blended (add) onto an empty reference: progressive flush is refused while blending (FrameDecoder::Flush); HfGlobal collapsed
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  @2 SizeHeader {
+    small: true
+    ysize_div8_minus_1: 7
+    ratio: 1 <1:1 xsize=64>
+  }
+  @3.1 ImageMetadata {
+    all_default: false
+    extra_fields: false
+    @3.3 BitDepth {
+      floating_point_sample: false
+      bits_per_sample: 16
+    }
+    modular_16_bit_buffer_sufficient: true
+    num_extra_channels: 0
+    xyb_encoded: true
+    @5 ColorEncoding {
+      all_default: true
+    }
+    extensions: 0
+  }
+  @5.3 CustomTransformData {
+    all_default: true
+  }
+  align
+  @6 Frame {
+    @6 FrameHeader {
+      all_default: false
+      frame_type: 0 <Regular>
+      is_modular: false
+      flags: 0
+      upsampling: 1
+      x_qm_scale: 5
+      b_qm_scale: 2
+      @7.6 Passes {
+        num_passes: 2
+        num_downsample: 1
+        shift: 1
+        downsample: 2
+        last_pass: 0
+      }
+      custom_size_or_origin: false
+      @9.1 BlendingInfo {
+        mode: 1
+        source: 0
+      }
+      is_last: true
+      name_length: 0
+      @10 LoopFilter {
+        all_default: false
+        gab: false
+        epf_iters: 3
+        epf_sharp_custom: false
+        epf_weight_custom: false
+        epf_sigma_custom: false
+        extensions: 0
+      }
+      extensions: 0
+    }
+    @11.3 TOC {
+      permuted: false
+      align
+      entry: =bytes($f0s0)
+      entry: =bytes($f0s1)
+      entry: =bytes($f0s2)
+      entry: =bytes($f0s3)
+      entry: =bytes($f0s4)
+      align
+    }
+    @20 $f0s0 LfGlobal {
+      @20 LfChannelDequantization {
+        all_default: u1 true
+      }
+      @20.1 Quantizer {
+        global_scale: U32[u11+1 | u11+2049 | u12+4097 | u16+8193] 1294
+        quant_lf: U32[16 | u5+1 | u8+1 | u16+1] 12
+      }
+      @22.5 HfBlockContext {
+        use_default: u1 false
+        nb_lf_thr: u4 0
+        nb_lf_thr: u4 0
+        nb_lf_thr: u4 0
+        nb_qf_thr: u4 0
+        @24.6 ContextMap {
+          is_simple: false
+          use_mtf: true
+          $e0 %code { ctxs=1 hybrid=(2,0,1) prefix }
+          %symbols $e0 ctx=0 {
+            0 1 2 0 3 0 4 5 6 0 0 0 0 7 8 9 0 10 11 12 13 14 0 0 0 0 7 7 7 0 7 7 7 7 7 0 0 0 0
+          }
+        }
+      }
+      @45.4 LfChannelCorrelation {
+        all_default: u1 true
+      }
+      @45.5 GlobalModular {
+        has_global_tree: u1 true
+        @45.6 MaTree {
+          $e1 %code { ctxs=6 hybrid=(4,2,0) map=[0*6] prefix }
+          %symbols $e1 {
+            <property=1> 1:2 <splitval> 0:4 <leaf> 1:0 <predictor> 2:1 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0
+            <leaf> 1:0 <predictor> 2:6 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0
+          }
+        }
+        $e2 %code frozen { ctxs=2 hybrid=(4,2,0) map=[0 0] log_alpha=7 hist[0]=[3632 128 128 32 8 32*4 0 8 0 0 16 0*7 8 0*5 8] } {
+          @54.1 EntropyCode <ctxs=2> {
+            lz77_enabled: false
+            @54.2 ContextMap {
+              is_simple: true
+              nbits: 0 <map=[0 0]>
+            }
+            use_prefix_code: false
+            log_alpha_size_minus_5: 2
+            @55 HybridUintConfig {
+              split_exponent: u3 4
+              msb_in_token: u3 2
+              lsb_in_token: u2 0
+            }
+            @56 AnsHistogram {
+              is_simple: false
+              is_flat: false
+              shift: b"0" <0>
+              alphabet_size_minus_3: b"10011001" <25>
+              logcount: b"101" <8>
+              logcount: b"101" <8>
+              logcount: b"101" <8>
+              logcount: b"001" <6>
+              logcount: b"1001" <4>
+              logcount: b"001" <6>
+              logcount: b"001" <6>
+              logcount: b"001" <6>
+              logcount: b"001" <6>
+              logcount: b"10001" <0>
+              logcount: b"1001" <4>
+              logcount: b"10001" <0>
+              logcount: b"10001" <0>
+              logcount: b"1110" <5>
+              logcount: b"10001" <0>
+              logcount: b"1000001" <13>
+              repeat_minus_4: b"11000" <2>
+              logcount: b"1001" <4>
+              logcount: b"10001" <0>
+              logcount: b"1000001" <13>
+              repeat_minus_4: b"0" <0>
+              logcount: b"1001" <4> <dist=[3632 128 128 32 8 32*4 0 8 0 0 16 0*7 8 0*5 8]>
+            }
+          }
+        }
+      }
+      align
+    }
+    @69 $f0s1 LfGroup <group=0> {
+      @69 LfCoefficients {
+        extra_precision: u2 0
+        @69.2 GroupHeader {
+          use_global_tree: u1 true
+          @69.3 WPHeader {
+            all_default: u1 true
+          }
+          num_transforms: U32[0 | 1 | u4+2 | u8+18] 0 <channels=[8x8 8x8 8x8] meta=0>
+        }
+        %symbols $e2 ctx=1 {
+          <Channel 0 8x8>
+          120 0 0 0 0 0 0 0 13 13 0 1 0 0 0 0 7 0 1 0 0 0 0 0 5 1 1 0 0 0 0 0 1 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0
+          2 0 0 0 0 0 0 0 6 2 2 0 0 0 0 0
+          <Channel 1 8x8>
+          44 0 0 0 0 0 0 0 7 7 0 0 0 0 0 0 5 0 1 0 0 0 0 0 5 1 1 0 0 0 0 0 7 0 1 0 0 0 0 0 3 0 1 0 0 0 0 0 3 0
+          0 0 0 0 0 0 0 0 0 0 0 0 0 0
+          <Channel 2 8x8>
+          3 0 0 0 0 0 0 0 4 0 0 0 0 0 0 0 2 0 0 0 0 0 0 0 6 2 2 0 0 0 0 0 8 0 2 0 0 0 0 0 8 0 2 0 0 0 0 0 10 0
+          2 0 0 0 0 0 6 0 2 0 0 0 0 0
+        }
+      }
+      @110.5 HfMetadata {
+        nb_blocks: u6 63 <count=64>
+        @111.3 GroupHeader {
+          use_global_tree: u1 true
+          @111.4 WPHeader {
+            all_default: u1 true
+          }
+          num_transforms: U32[0 | 1 | u4+2 | u8+18] 0 <channels=[1x1/3,3 1x1/3,3 64x2 8x8] meta=0>
+        }
+        %symbols $e2 ctx=0 {
+          <Channel 0 1x1>
+          0
+          <Channel 1 1x1>
+          0
+          <Channel 2 64x2>
+          0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+          0 0 0 0 0 0 0 0 0 0 0 0 0 0 8 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+          0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+          <Channel 3 8x8>
+          8 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+          0 0 0 0 0 0 0 0 0 0 0 0 0 0
+        }
+      }
+      align
+    }
+    @122 $f0s2 HfGlobal {
+      <collapsed>
+      x"95240814 c1cf0780 1e1af4f3 e6af31ea 24418244 08435956 02"
+    }
+    @147 $f0s3 PassGroup <pass=0 group=0> {
+      @147 HfCoefficients {
+        <c=300 v=0 nz c1 b0,0>
+        <c=307 v=0 nz c0 b0,0>
+        <c=307 v=0 nz c2 b0,0>
+        <c=0 v=0 nz c1 b1,0>
+        <c=7 v=0 nz c0 b1,0>
+        <c=7 v=0 nz c2 b1,0>
+        <c=0 v=0 nz c1 b2,0>
+        <c=7 v=0 nz c0 b2,0>
+        <c=7 v=0 nz c2 b2,0>
+        <c=0 v=0 nz c1 b3,0>
+        <c=7 v=0 nz c0 b3,0>
+        <c=7 v=0 nz c2 b3,0>
+        <c=0 v=0 nz c1 b4,0>
+        <c=7 v=0 nz c0 b4,0>
+        <c=7 v=0 nz c2 b4,0>
+        <c=0 v=0 nz c1 b5,0>
+        <c=7 v=0 nz c0 b5,0>
+        <c=7 v=0 nz c2 b5,0>
+        <c=0 v=0 nz c1 b6,0>
+        <c=7 v=0 nz c0 b6,0>
+        <c=7 v=0 nz c2 b6,0>
+        <c=0 v=0 nz c1 b7,0>
+        <c=7 v=0 nz c0 b7,0>
+        <c=7 v=0 nz c2 b7,0>
+        <c=0 v=0 nz c1 b0,1>
+        <c=7 v=0 nz c0 b0,1>
+        <c=7 v=0 nz c2 b0,1>
+        <c=0 v=0 nz c1 b1,1>
+        <c=7 v=0 nz c0 b1,1>
+        <c=7 v=0 nz c2 b1,1>
+        <c=0 v=0 nz c1 b2,1>
+        <c=7 v=0 nz c0 b2,1>
+        <c=7 v=0 nz c2 b2,1>
+        <c=0 v=0 nz c1 b3,1>
+        <c=7 v=0 nz c0 b3,1>
+        <c=7 v=0 nz c2 b3,1>
+        <c=0 v=0 nz c1 b4,1>
+        <c=7 v=0 nz c0 b4,1>
+        <c=7 v=0 nz c2 b4,1>
+        <c=0 v=0 nz c1 b5,1>
+        <c=7 v=0 nz c0 b5,1>
+        <c=7 v=0 nz c2 b5,1>
+        <c=0 v=0 nz c1 b6,1>
+        <c=7 v=0 nz c0 b6,1>
+        <c=7 v=0 nz c2 b6,1>
+        <c=0 v=0 nz c1 b7,1>
+        <c=7 v=0 nz c0 b7,1>
+        <c=7 v=0 nz c2 b7,1>
+        <c=0 v=0 nz c1 b0,2>
+        <c=7 v=0 nz c0 b0,2>
+        <c=7 v=0 nz c2 b0,2>
+        <c=0 v=0 nz c1 b1,2>
+        <c=7 v=0 nz c0 b1,2>
+        <c=7 v=0 nz c2 b1,2>
+        <c=0 v=0 nz c1 b2,2>
+        <c=7 v=0 nz c0 b2,2>
+        <c=7 v=0 nz c2 b2,2>
+        <c=0 v=0 nz c1 b3,2>
+        <c=7 v=0 nz c0 b3,2>
+        <c=7 v=0 nz c2 b3,2>
+        <c=0 v=0 nz c1 b4,2>
+        <c=7 v=0 nz c0 b4,2>
+        <c=7 v=0 nz c2 b4,2>
+        <c=0 v=0 nz c1 b5,2>
+        <c=7 v=0 nz c0 b5,2>
+        <c=7 v=0 nz c2 b5,2>
+        <c=0 v=0 nz c1 b6,2>
+        <c=7 v=0 nz c0 b6,2>
+        <c=7 v=0 nz c2 b6,2>
+        <c=0 v=0 nz c1 b7,2>
+        <c=7 v=0 nz c0 b7,2>
+        <c=7 v=0 nz c2 b7,2>
+        <c=0 v=0 nz c1 b0,3>
+        <c=7 v=0 nz c0 b0,3>
+        <c=7 v=0 nz c2 b0,3>
+        <c=0 v=0 nz c1 b1,3>
+        <c=7 v=0 nz c0 b1,3>
+        <c=7 v=0 nz c2 b1,3>
+        <c=0 v=0 nz c1 b2,3>
+        <c=7 v=0 nz c0 b2,3>
+        <c=7 v=0 nz c2 b2,3>
+        <c=0 v=0 nz c1 b3,3>
+        <c=7 v=0 nz c0 b3,3>
+        <c=7 v=0 nz c2 b3,3>
+        <c=0 v=0 nz c1 b4,3>
+        <c=7 v=0 nz c0 b4,3>
+        <c=7 v=0 nz c2 b4,3>
+        <c=0 v=0 nz c1 b5,3>
+        <c=7 v=0 nz c0 b5,3>
+        <c=7 v=0 nz c2 b5,3>
+        <c=0 v=0 nz c1 b6,3>
+        <c=7 v=0 nz c0 b6,3>
+        <c=7 v=0 nz c2 b6,3>
+        <c=0 v=0 nz c1 b7,3>
+        <c=7 v=0 nz c0 b7,3>
+        <c=7 v=0 nz c2 b7,3>
+        <c=0 v=0 nz c1 b0,4>
+        <c=7 v=0 nz c0 b0,4>
+        <c=7 v=0 nz c2 b0,4>
+        <c=0 v=0 nz c1 b1,4>
+        <c=7 v=0 nz c0 b1,4>
+        <c=7 v=0 nz c2 b1,4>
+        <c=0 v=0 nz c1 b2,4>
+        <c=7 v=0 nz c0 b2,4>
+        <c=7 v=0 nz c2 b2,4>
+        <c=0 v=0 nz c1 b3,4>
+        <c=7 v=0 nz c0 b3,4>
+        <c=7 v=0 nz c2 b3,4>
+        <c=0 v=0 nz c1 b4,4>
+        <c=7 v=0 nz c0 b4,4>
+        <c=7 v=0 nz c2 b4,4>
+        <c=0 v=0 nz c1 b5,4>
+        <c=7 v=0 nz c0 b5,4>
+        <c=7 v=0 nz c2 b5,4>
+        <c=0 v=0 nz c1 b6,4>
+        <c=7 v=0 nz c0 b6,4>
+        <c=7 v=0 nz c2 b6,4>
+        <c=0 v=0 nz c1 b7,4>
+        <c=7 v=0 nz c0 b7,4>
+        <c=7 v=0 nz c2 b7,4>
+        <c=0 v=0 nz c1 b0,5>
+        <c=7 v=0 nz c0 b0,5>
+        <c=7 v=0 nz c2 b0,5>
+        <c=0 v=0 nz c1 b1,5>
+        <c=7 v=0 nz c0 b1,5>
+        <c=7 v=0 nz c2 b1,5>
+        <c=0 v=0 nz c1 b2,5>
+        <c=7 v=0 nz c0 b2,5>
+        <c=7 v=0 nz c2 b2,5>
+        <c=0 v=0 nz c1 b3,5>
+        <c=7 v=0 nz c0 b3,5>
+        <c=7 v=0 nz c2 b3,5>
+        <c=0 v=0 nz c1 b4,5>
+        <c=7 v=0 nz c0 b4,5>
+        <c=7 v=0 nz c2 b4,5>
+        <c=0 v=0 nz c1 b5,5>
+        <c=7 v=0 nz c0 b5,5>
+        <c=7 v=0 nz c2 b5,5>
+        <c=0 v=0 nz c1 b6,5>
+        <c=7 v=0 nz c0 b6,5>
+        <c=7 v=0 nz c2 b6,5>
+        <c=0 v=0 nz c1 b7,5>
+        <c=7 v=0 nz c0 b7,5>
+        <c=7 v=0 nz c2 b7,5>
+        <c=0 v=0 nz c1 b0,6>
+        <c=7 v=0 nz c0 b0,6>
+        <c=7 v=0 nz c2 b0,6>
+        <c=0 v=0 nz c1 b1,6>
+        <c=7 v=0 nz c0 b1,6>
+        <c=7 v=0 nz c2 b1,6>
+        <c=0 v=0 nz c1 b2,6>
+        <c=7 v=0 nz c0 b2,6>
+        <c=7 v=0 nz c2 b2,6>
+        <c=0 v=0 nz c1 b3,6>
+        <c=7 v=0 nz c0 b3,6>
+        <c=7 v=0 nz c2 b3,6>
+        <c=0 v=0 nz c1 b4,6>
+        <c=7 v=0 nz c0 b4,6>
+        <c=7 v=0 nz c2 b4,6>
+        <c=0 v=0 nz c1 b5,6>
+        <c=7 v=0 nz c0 b5,6>
+        <c=7 v=0 nz c2 b5,6>
+        <c=0 v=0 nz c1 b6,6>
+        <c=7 v=0 nz c0 b6,6>
+        <c=7 v=0 nz c2 b6,6>
+        <c=0 v=0 nz c1 b7,6>
+        <c=7 v=0 nz c0 b7,6>
+        <c=7 v=0 nz c2 b7,6>
+        <c=0 v=0 nz c1 b0,7>
+        <c=7 v=0 nz c0 b0,7>
+        <c=7 v=0 nz c2 b0,7>
+        <c=0 v=0 nz c1 b1,7>
+        <c=7 v=0 nz c0 b1,7>
+        <c=7 v=0 nz c2 b1,7>
+        <c=0 v=0 nz c1 b2,7>
+        <c=7 v=0 nz c0 b2,7>
+        <c=7 v=0 nz c2 b2,7>
+        <c=0 v=0 nz c1 b3,7>
+        <c=7 v=0 nz c0 b3,7>
+        <c=7 v=0 nz c2 b3,7>
+        <c=0 v=0 nz c1 b4,7>
+        <c=7 v=0 nz c0 b4,7>
+        <c=7 v=0 nz c2 b4,7>
+        <c=0 v=0 nz c1 b5,7>
+        <c=7 v=0 nz c0 b5,7>
+        <c=7 v=0 nz c2 b5,7>
+        <c=0 v=0 nz c1 b6,7>
+        <c=7 v=0 nz c0 b6,7>
+        <c=7 v=0 nz c2 b6,7>
+        <c=0 v=0 nz c1 b7,7>
+        <c=7 v=0 nz c0 b7,7>
+        <c=7 v=0 nz c2 b7,7>
+      }
+    }
+    @147 $f0s4 PassGroup <pass=1 group=0> {
+      @147 HfCoefficients {
+        <c=300 v=1 nz c1 b0,0> b"1"
+        <c=556 v=2> b"1"
+        <c=307 v=1 nz c0 b0,0> b"1"
+        <c=3762 v=2> b"1"
+        <c=307 v=0 nz c2 b0,0> b"0"
+        <c=15 v=1 nz c1 b1,0> b"1"
+        <c=556 v=2> b"1"
+        <c=22 v=1 nz c0 b1,0> b"1"
+        <c=3762 v=2> b"1"
+        <c=7 v=0 nz c2 b1,0> b"0"
+        <c=15 v=1 nz c1 b2,0> b"1"
+        <c=556 v=2> b"1"
+        <c=22 v=1 nz c0 b2,0> b"1"
+        <c=3762 v=2> b"1"
+        <c=7 v=0 nz c2 b2,0> b"0"
+        <c=15 v=1 nz c1 b3,0> b"1"
+        <c=556 v=2> b"1"
+        <c=22 v=1 nz c0 b3,0> b"1"
+        <c=3762 v=2> b"1"
+        <c=7 v=0 nz c2 b3,0> b"0"
+        <c=15 v=1 nz c1 b4,0> b"1"
+        <c=556 v=2> b"1"
+        <c=22 v=1 nz c0 b4,0> b"1"
+        <c=3762 v=2> b"1"
+        <c=7 v=0 nz c2 b4,0> b"0"
+        <c=15 v=1 nz c1 b5,0> b"1"
+        <c=556 v=2> b"1"
+        <c=22 v=1 nz c0 b5,0> b"1"
+        <c=3762 v=2> b"1"
+        <c=7 v=0 nz c2 b5,0> b"0"
+        <c=15 v=1 nz c1 b6,0> b"1"
+        <c=556 v=2> b"1"
+        <c=22 v=1 nz c0 b6,0> b"1"
+        <c=3762 v=2> b"1"
+        <c=7 v=0 nz c2 b6,0> b"0"
+        <c=15 v=1 nz c1 b7,0> b"1"
+        <c=556 v=2> b"1"
+        <c=22 v=1 nz c0 b7,0> b"1"
+        <c=3762 v=2> b"1"
+        <c=7 v=0 nz c2 b7,0> b"0"
+        <c=15 v=1 nz c1 b0,1> b"1"
+        <c=556 v=2> b"1"
+        <c=22 v=1 nz c0 b0,1> b"1"
+        <c=3762 v=2> b"1"
+        <c=7 v=0 nz c2 b0,1> b"0"
+        <c=15 v=1 nz c1 b1,1> b"1"
+        <c=556 v=2> b"1"
+        <c=22 v=1 nz c0 b1,1> b"1"
+        <c=3762 v=2> b"1"
+        <c=7 v=0 nz c2 b1,1> b"0"
+        <c=15 v=1 nz c1 b2,1> b"1"
+        <c=556 v=2> b"1"
+        <c=22 v=1 nz c0 b2,1> b"1"
+        <c=3762 v=2> b"1"
+        <c=7 v=0 nz c2 b2,1> b"0"
+        <c=15 v=1 nz c1 b3,1> b"1"
+        <c=556 v=2> b"1"
+        <c=22 v=1 nz c0 b3,1> b"1"
+        <c=3762 v=2> b"1"
+        <c=7 v=0 nz c2 b3,1> b"0"
+        <c=15 v=1 nz c1 b4,1> b"1"
+        <c=556 v=2> b"1"
+        <c=22 v=1 nz c0 b4,1> b"1"
+        <c=3762 v=2> b"1"
+        <c=7 v=0 nz c2 b4,1> b"0"
+        <c=15 v=1 nz c1 b5,1> b"1"
+        <c=556 v=2> b"1"
+        <c=22 v=1 nz c0 b5,1> b"1"
+        <c=3762 v=2> b"1"
+        <c=7 v=0 nz c2 b5,1> b"0"
+        <c=15 v=1 nz c1 b6,1> b"1"
+        <c=556 v=2> b"1"
+        <c=22 v=1 nz c0 b6,1> b"1"
+        <c=3762 v=2> b"1"
+        <c=7 v=0 nz c2 b6,1> b"0"
+        <c=15 v=1 nz c1 b7,1> b"1"
+        <c=556 v=2> b"1"
+        <c=22 v=1 nz c0 b7,1> b"1"
+        <c=3762 v=2> b"1"
+        <c=7 v=0 nz c2 b7,1> b"0"
+        <c=15 v=1 nz c1 b0,2> b"1"
+        <c=556 v=2> b"1"
+        <c=22 v=1 nz c0 b0,2> b"1"
+        <c=3762 v=2> b"1"
+        <c=7 v=0 nz c2 b0,2> b"0"
+        <c=15 v=1 nz c1 b1,2> b"1"
+        <c=556 v=2> b"1"
+        <c=22 v=1 nz c0 b1,2> b"1"
+        <c=3762 v=2> b"1"
+        <c=7 v=0 nz c2 b1,2> b"0"
+        <c=15 v=1 nz c1 b2,2> b"1"
+        <c=556 v=2> b"1"
+        <c=22 v=1 nz c0 b2,2> b"1"
+        <c=3762 v=2> b"1"
+        <c=7 v=0 nz c2 b2,2> b"0"
+        <c=15 v=1 nz c1 b3,2> b"1"
+        <c=556 v=2> b"1"
+        <c=22 v=1 nz c0 b3,2> b"1"
+        <c=3762 v=2> b"1"
+        <c=7 v=0 nz c2 b3,2> b"0"
+        <c=15 v=1 nz c1 b4,2> b"1"
+        <c=556 v=2> b"1"
+        <c=22 v=1 nz c0 b4,2> b"1"
+        <c=3762 v=2> b"1"
+        <c=7 v=0 nz c2 b4,2> b"0"
+        <c=15 v=1 nz c1 b5,2> b"1"
+        <c=556 v=2> b"1"
+        <c=22 v=1 nz c0 b5,2> b"1"
+        <c=3762 v=2> b"1"
+        <c=7 v=0 nz c2 b5,2> b"0"
+        <c=15 v=1 nz c1 b6,2> b"1"
+        <c=556 v=2> b"1"
+        <c=22 v=1 nz c0 b6,2> b"1"
+        <c=3762 v=2> b"1"
+        <c=7 v=0 nz c2 b6,2> b"0"
+        <c=15 v=1 nz c1 b7,2> b"1"
+        <c=556 v=2> b"1"
+        <c=22 v=1 nz c0 b7,2> b"1"
+        <c=3762 v=2> b"1"
+        <c=7 v=0 nz c2 b7,2> b"0"
+        <c=15 v=1 nz c1 b0,3> b"1"
+        <c=556 v=2> b"1"
+        <c=22 v=1 nz c0 b0,3> b"1"
+        <c=3762 v=2> b"1"
+        <c=7 v=1 nz c2 b0,3> b"1"
+        <c=3762 v=1> b"0"
+        <c=15 v=1 nz c1 b1,3> b"1"
+        <c=556 v=2> b"1"
+        <c=22 v=1 nz c0 b1,3> b"1"
+        <c=3762 v=2> b"1"
+        <c=22 v=1 nz c2 b1,3> b"1"
+        <c=3762 v=1> b"0"
+        <c=15 v=1 nz c1 b2,3> b"1"
+        <c=556 v=2> b"1"
+        <c=22 v=1 nz c0 b2,3> b"1"
+        <c=3762 v=2> b"1"
+        <c=22 v=1 nz c2 b2,3> b"1"
+        <c=3762 v=1> b"0"
+        <c=15 v=1 nz c1 b3,3> b"1"
+        <c=556 v=2> b"1"
+        <c=22 v=1 nz c0 b3,3> b"1"
+        <c=3762 v=2> b"1"
+        <c=22 v=1 nz c2 b3,3> b"1"
+        <c=3762 v=1> b"0"
+        <c=15 v=1 nz c1 b4,3> b"1"
+        <c=556 v=2> b"1"
+        <c=22 v=1 nz c0 b4,3> b"1"
+        <c=3762 v=2> b"1"
+        <c=22 v=1 nz c2 b4,3> b"1"
+        <c=3762 v=1> b"0"
+        <c=15 v=1 nz c1 b5,3> b"1"
+        <c=556 v=2> b"1"
+        <c=22 v=1 nz c0 b5,3> b"1"
+        <c=3762 v=2> b"1"
+        <c=22 v=1 nz c2 b5,3> b"1"
+        <c=3762 v=1> b"0"
+        <c=15 v=1 nz c1 b6,3> b"1"
+        <c=556 v=2> b"1"
+        <c=22 v=1 nz c0 b6,3> b"1"
+        <c=3762 v=2> b"1"
+        <c=22 v=1 nz c2 b6,3> b"1"
+        <c=3762 v=1> b"0"
+        <c=15 v=1 nz c1 b7,3> b"1"
+        <c=556 v=2> b"1"
+        <c=22 v=1 nz c0 b7,3> b"1"
+        <c=3762 v=2> b"1"
+        <c=22 v=1 nz c2 b7,3> b"1"
+        <c=3762 v=1> b"0"
+        <c=15 v=0 nz c1 b0,4> b"0"
+        <c=22 v=1 nz c0 b0,4> b"1"
+        <c=3762 v=2> b"1"
+        <c=22 v=0 nz c2 b0,4> b"0"
+        <c=15 v=0 nz c1 b1,4> b"0"
+        <c=22 v=1 nz c0 b1,4> b"1"
+        <c=3762 v=2> b"1"
+        <c=22 v=0 nz c2 b1,4> b"0"
+        <c=15 v=0 nz c1 b2,4> b"0"
+        <c=22 v=1 nz c0 b2,4> b"1"
+        <c=3762 v=2> b"1"
+        <c=22 v=0 nz c2 b2,4> b"0"
+        <c=15 v=0 nz c1 b3,4> b"0"
+        <c=22 v=1 nz c0 b3,4> b"1"
+        <c=3762 v=2> b"1"
+        <c=22 v=0 nz c2 b3,4> b"0"
+        <c=15 v=0 nz c1 b4,4> b"0"
+        <c=22 v=1 nz c0 b4,4> b"1"
+        <c=3762 v=2> b"1"
+        <c=22 v=0 nz c2 b4,4> b"0"
+        <c=15 v=0 nz c1 b5,4> b"0"
+        <c=22 v=1 nz c0 b5,4> b"1"
+        <c=3762 v=2> b"1"
+        <c=22 v=0 nz c2 b5,4> b"0"
+        <c=15 v=0 nz c1 b6,4> b"0"
+        <c=22 v=1 nz c0 b6,4> b"1"
+        <c=3762 v=2> b"1"
+        <c=22 v=0 nz c2 b6,4> b"0"
+        <c=15 v=0 nz c1 b7,4> b"0"
+        <c=22 v=1 nz c0 b7,4> b"1"
+        <c=3762 v=2> b"1"
+        <c=22 v=0 nz c2 b7,4> b"0"
+        <c=0 v=0 nz c1 b0,5> b"0"
+        <c=22 v=1 nz c0 b0,5> b"1"
+        <c=3762 v=2> b"1"
+        <c=7 v=0 nz c2 b0,5> b"0"
+        <c=0 v=0 nz c1 b1,5> b"0"
+        <c=22 v=1 nz c0 b1,5> b"1"
+        <c=3762 v=2> b"1"
+        <c=7 v=0 nz c2 b1,5> b"0"
+        <c=0 v=0 nz c1 b2,5> b"0"
+        <c=22 v=1 nz c0 b2,5> b"1"
+        <c=3762 v=2> b"1"
+        <c=7 v=0 nz c2 b2,5> b"0"
+        <c=0 v=0 nz c1 b3,5> b"0"
+        <c=22 v=1 nz c0 b3,5> b"1"
+        <c=3762 v=2> b"1"
+        <c=7 v=0 nz c2 b3,5> b"0"
+        <c=0 v=0 nz c1 b4,5> b"0"
+        <c=22 v=1 nz c0 b4,5> b"1"
+        <c=3762 v=2> b"1"
+        <c=7 v=0 nz c2 b4,5> b"0"
+        <c=0 v=0 nz c1 b5,5> b"0"
+        <c=22 v=1 nz c0 b5,5> b"1"
+        <c=3762 v=2> b"1"
+        <c=7 v=0 nz c2 b5,5> b"0"
+        <c=0 v=0 nz c1 b6,5> b"0"
+        <c=22 v=1 nz c0 b6,5> b"1"
+        <c=3762 v=2> b"1"
+        <c=7 v=0 nz c2 b6,5> b"0"
+        <c=0 v=0 nz c1 b7,5> b"0"
+        <c=22 v=1 nz c0 b7,5> b"1"
+        <c=3762 v=2> b"1"
+        <c=7 v=0 nz c2 b7,5> b"0"
+        <c=0 v=0 nz c1 b0,6> b"0"
+        <c=22 v=0 nz c0 b0,6> b"0"
+        <c=7 v=1 nz c2 b0,6> b"1"
+        <c=3762 v=1> b"0"
+        <c=0 v=0 nz c1 b1,6> b"0"
+        <c=22 v=0 nz c0 b1,6> b"0"
+        <c=22 v=1 nz c2 b1,6> b"1"
+        <c=3762 v=1> b"0"
+        <c=0 v=0 nz c1 b2,6> b"0"
+        <c=22 v=0 nz c0 b2,6> b"0"
+        <c=22 v=1 nz c2 b2,6> b"1"
+        <c=3762 v=1> b"0"
+        <c=0 v=0 nz c1 b3,6> b"0"
+        <c=22 v=0 nz c0 b3,6> b"0"
+        <c=22 v=1 nz c2 b3,6> b"1"
+        <c=3762 v=1> b"0"
+        <c=0 v=0 nz c1 b4,6> b"0"
+        <c=22 v=0 nz c0 b4,6> b"0"
+        <c=22 v=1 nz c2 b4,6> b"1"
+        <c=3762 v=1> b"0"
+        <c=0 v=0 nz c1 b5,6> b"0"
+        <c=22 v=0 nz c0 b5,6> b"0"
+        <c=22 v=1 nz c2 b5,6> b"1"
+        <c=3762 v=1> b"0"
+        <c=0 v=0 nz c1 b6,6> b"0"
+        <c=22 v=0 nz c0 b6,6> b"0"
+        <c=22 v=1 nz c2 b6,6> b"1"
+        <c=3762 v=1> b"0"
+        <c=0 v=0 nz c1 b7,6> b"0"
+        <c=22 v=0 nz c0 b7,6> b"0"
+        <c=22 v=1 nz c2 b7,6> b"1"
+        <c=3762 v=1> b"0"
+        <c=0 v=0 nz c1 b0,7> b"0"
+        <c=7 v=0 nz c0 b0,7> b"0"
+        <c=22 v=1 nz c2 b0,7> b"1"
+        <c=3762 v=1> b"0"
+        <c=0 v=0 nz c1 b1,7> b"0"
+        <c=7 v=0 nz c0 b1,7> b"0"
+        <c=22 v=1 nz c2 b1,7> b"1"
+        <c=3762 v=1> b"0"
+        <c=0 v=0 nz c1 b2,7> b"0"
+        <c=7 v=0 nz c0 b2,7> b"0"
+        <c=22 v=1 nz c2 b2,7> b"1"
+        <c=3762 v=1> b"0"
+        <c=0 v=0 nz c1 b3,7> b"0"
+        <c=7 v=0 nz c0 b3,7> b"0"
+        <c=22 v=1 nz c2 b3,7> b"1"
+        <c=3762 v=1> b"0"
+        <c=0 v=0 nz c1 b4,7> b"0"
+        <c=7 v=0 nz c0 b4,7> b"0"
+        <c=22 v=1 nz c2 b4,7> b"1"
+        <c=3762 v=1> b"0"
+        <c=0 v=0 nz c1 b5,7> b"0"
+        <c=7 v=0 nz c0 b5,7> b"0"
+        <c=22 v=1 nz c2 b5,7> b"1"
+        <c=3762 v=1> b"0"
+        <c=0 v=0 nz c1 b6,7> b"0"
+        <c=7 v=0 nz c0 b6,7> b"0"
+        <c=22 v=1 nz c2 b6,7> b"1"
+        <c=3762 v=1> b"0"
+        <c=0 v=0 nz c1 b7,7> b"0"
+        <c=7 v=0 nz c0 b7,7> b"0"
+        <c=22 v=1 nz c2 b7,7> b"1"
+        <c=3762 v=1> b"0"
+      }
+    }
+  }
+}

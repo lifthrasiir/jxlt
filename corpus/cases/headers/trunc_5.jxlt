@@ -1,0 +1,6 @@
+# expect: error header
+# purpose: base_rgb cut after 5 bytes, inside ImageMetadata (before the colour encoding): fields.cc reads past the end (not enough bytes)
+%jxlt 1
+%stream cs {
+  x"ff0a103010"
+}

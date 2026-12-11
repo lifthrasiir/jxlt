@@ -1,0 +1,6 @@
+# expect: error header
+# purpose: empty file
+%jxlt 1
+%stream cs {
+  
+}

@@ -1,0 +1,253 @@
+# expect: ok 260x16 frames=1 hash=a99bb9b128acf3a3
+# purpose: stage_patches.cc / dec_patch_dictionary.cc: patches straddling the x=256 group boundary
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 16 ratio: 0 xsize: 260 }
+  ImageMetadata {
+    all_default: false
+    extra_fields: false
+    BitDepth { floating_point_sample: false bits_per_sample: 8 }
+    modular_16_bit_buffer_sufficient: true
+    num_extra_channels: 0
+    xyb_encoded: true
+    ColorEncoding { all_default: true }
+    extensions: 0
+  }
+  CustomTransformData { all_default: true }
+  align
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 2
+      is_modular: true
+      flags: 0
+      upsampling: 1
+      group_size_shift: 1
+      custom_size_or_origin: true
+      xsize: 8 ysize: 8
+      save_as_reference: 1
+      save_before_color_transform: true
+      name_length: 0
+      LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+      extensions: 0
+    }
+    TOC { permuted: false align entry: =bytes($allr1) align }
+    $allr1 All {
+      LfGlobal {
+        LfChannelDequantization { all_default: u1 true }
+        GlobalModular {
+          has_global_tree: u1 true
+          MaTree {
+            $tr1 %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+            %symbols $tr1 { 1:0 2:0 3:0 4:0 5:0 }
+          }
+          $dr1 %code { ctxs=1 hybrid=(4,1,0) }
+          GroupHeader {
+            use_global_tree: u1 true
+            WPHeader { all_default: u1 true }
+            num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+          }
+          %symbols $dr1 ctx=0 {
+            <ch0> zz(10) zz(60) zz(110) zz(160) zz(210) zz(4) zz(54) zz(104) zz(40) zz(90) zz(140)
+            zz(190) zz(240) zz(34) zz(84) zz(134) zz(70) zz(120) zz(170) zz(220) zz(14) zz(64) zz(114)
+            zz(164) zz(100) zz(150) zz(200) zz(250) zz(44) zz(94) zz(144) zz(194) zz(130) zz(180) zz(230)
+            zz(24) zz(74) zz(124) zz(174) zz(224) zz(160) zz(210) zz(4) zz(54) zz(104) zz(154) zz(204)
+            zz(254) zz(190) zz(240) zz(34) zz(84) zz(134) zz(184) zz(234) zz(28) zz(220) zz(14) zz(64)
+            zz(114) zz(164) zz(214) zz(8) zz(58) <ch1> zz(100) zz(150) zz(200) zz(250) zz(44) zz(94)
+            zz(144) zz(194) zz(130) zz(180) zz(230) zz(24) zz(74) zz(124) zz(174) zz(224) zz(160) zz(210)
+            zz(4) zz(54) zz(104) zz(154) zz(204) zz(254) zz(190) zz(240) zz(34) zz(84) zz(134) zz(184)
+            zz(234) zz(28) zz(220) zz(14) zz(64) zz(114) zz(164) zz(214) zz(8) zz(58) zz(250) zz(44)
+            zz(94) zz(144) zz(194) zz(244) zz(38) zz(88) zz(24) zz(74) zz(124) zz(174) zz(224) zz(18)
+            zz(68) zz(118) zz(54) zz(104) zz(154) zz(204) zz(254) zz(48) zz(98) zz(148) <ch2> zz(190)
+            zz(240) zz(34) zz(84) zz(134) zz(184) zz(234) zz(28) zz(220) zz(14) zz(64) zz(114) zz(164)
+            zz(214) zz(8) zz(58) zz(250) zz(44) zz(94) zz(144) zz(194) zz(244) zz(38) zz(88) zz(24)
+            zz(74) zz(124) zz(174) zz(224) zz(18) zz(68) zz(118) zz(54) zz(104) zz(154) zz(204) zz(254)
+            zz(48) zz(98) zz(148) zz(84) zz(134) zz(184) zz(234) zz(28) zz(78) zz(128) zz(178) zz(114)
+            zz(164) zz(214) zz(8) zz(58) zz(108) zz(158) zz(208) zz(144) zz(194) zz(244) zz(38) zz(88)
+            zz(138) zz(188) zz(238)
+          }
+        }
+      }
+      align
+    }
+  }
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 0
+      is_modular: false
+      flags: 2
+      upsampling: 1
+      x_qm_scale: 3
+      b_qm_scale: 2
+      Passes {
+        num_passes: 1
+      }
+      custom_size_or_origin: false
+      BlendingInfo {
+        mode: 0
+      }
+      is_last: true
+      name_length: 0
+      LoopFilter {
+        all_default: false
+        gab: false
+        epf_iters: 0
+        extensions: 0
+      }
+      extensions: 0
+    }
+    TOC {
+      permuted: false
+      align
+      entry: =bytes($f0s0)
+      entry: =bytes($f0s1)
+      entry: =bytes($f0s2)
+      entry: =bytes($f0s3)
+      entry: =bytes($f0s4)
+      align
+    }
+    $f0s0 LfGlobal {
+        Patches {
+          $pp %code { ctxs=10 hybrid=(4,0,0) map=[0*10] }
+          %symbols $pp {
+            0:1 1:1 3:0 3:0 2:7 2:7 7:3 4:252 4:4 5:2
+            6:zz(4) 6:zz(-4) 5:2 6:zz(-6) 6:zz(8) 5:2 6:zz(-150) 6:zz(0) 5:2
+          }
+        }
+      LfChannelDequantization {
+        all_default: u1 true
+      }
+      Quantizer {
+        global_scale: U32[u11+1 | u11+2049 | u12+4097 | u16+8193] 4957
+        quant_lf: U32[16 | u5+1 | u8+1 | u16+1] 10
+      }
+      HfBlockContext {
+        use_default: u1 false
+        nb_lf_thr: u4 0
+        nb_lf_thr: u4 0
+        nb_lf_thr: u4 0
+        nb_qf_thr: u4 0
+        ContextMap {
+          is_simple: false
+          use_mtf: true
+          $e0 %code { ctxs=1 hybrid=(2,0,1) prefix }
+          %symbols $e0 ctx=0 {
+            0 1 2 0 3 0 4 5 6 0 0 0 0 7 8 9 0 10 11 12 13 14 0 0 0 0 7 7 7 0 7 7 7 7 7 0 0 0 0
+          }
+        }
+      }
+      LfChannelCorrelation {
+        all_default: u1 true
+      }
+      GlobalModular {
+        has_global_tree: u1 true
+        MaTree {
+          $e1 %code { ctxs=6 hybrid=(4,2,0) map=[0*6] prefix }
+          %symbols $e1 {
+            <property=1> 1:2 <splitval> 0:4 <leaf> 1:0 <predictor> 2:1 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0
+            <leaf> 1:0 <predictor> 2:6 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0
+          }
+        }
+        EntropyCode <ctxs=2> {
+          lz77_enabled: false
+          ContextMap {
+            is_simple: true
+            nbits: 1
+            cluster: u1 0
+            cluster: u1 1 <map=[0 1]>
+          }
+          use_prefix_code: false
+          log_alpha_size_minus_5: 2
+          HybridUintConfig {
+            split_exponent: u3 4
+            msb_in_token: u3 2
+            lsb_in_token: u2 0
+          }
+          HybridUintConfig {
+            split_exponent: u3 4
+            msb_in_token: u3 2
+            lsb_in_token: u2 0
+          }
+          AnsHistogram {
+            is_simple: true
+            is_binary: true
+            symbol: b"0" <0>
+            symbol: b"1110000" <8>
+            prob: 4056 <dist=[4056 0*7 40]>
+          }
+          AnsHistogram {
+            is_simple: false
+            is_flat: false
+            shift: b"101" <2>
+            alphabet_size_minus_3: b"10011101" <27>
+            logcount: b"011" <9>
+            logcount: b"000" <10>
+            logcount: b"1110" <5>
+            logcount: b"101" <8>
+            logcount: b"010" <7>
+            logcount: b"10001" <0>
+            logcount: b"10001" <0>
+            logcount: b"010" <7>
+            logcount: b"1110" <5>
+            logcount: b"010" <7>
+            logcount: b"010" <7>
+            logcount: b"101" <8>
+            logcount: b"101" <8>
+            logcount: b"010" <7>
+            logcount: b"011" <9>
+            logcount: b"101" <8>
+            logcount: b"000" <10>
+            logcount: b"101" <8>
+            logcount: b"101" <8>
+            logcount: b"011" <9>
+            logcount: b"011" <9>
+            logcount: b"010" <7>
+            logcount: b"001" <6>
+            logcount: b"1110" <5>
+            logcount: b"001" <6>
+            logcount: b"010" <7>
+            logcount: b"001" <6>
+            logcount: b"1110" <5>
+            logcount: b"001" <6>
+            logcount: b"001" <6>
+            mantissa: u1 1 <dist=[256 864 16 128 64 0 0 64 16 64 64 128 128 64 256 128 768 128 128 256 256 64 32 16 32 64 32 16 32 32]>
+          }
+        }
+      }
+      align
+    }
+    $f0s1 LfGroup <group=0> {
+      <collapsed>
+      x"4cfa6b05 80e7ae89 63ff9074 f42edd24 7bc98c3b e8a43c80 c6923c78 37095dee"
+      x"a089f3c5 f893a9e7 c49c0938 01f2824e 99462f6e 9b60f918 4334a2d2 a6ea9f3e"
+      x"02668315 ff385544 61853ddc 8c2006ec 42b4dc5d 670f8013 76fce4d1 833e8492"
+      x"facd829a 1a134111 4b2b82db 72aa100e ce2d3589 5702f372 2a400a1e de23453e"
+      x"4c2b5fa1 5584790f 430774f3 c171f0b6 00c08202"
+    }
+    $f0s2 HfGlobal {
+      <collapsed>
+      x"1d002494 e0ceddc0 f2feeca0 0a12e78e 00459899 99397b06 430034fa 5fba9db1"
+      x"29677ba5 e6c45293 1eb08000 82408880 140202eb 2c0f43e9 44c05dd0 d72014a0"
+      x"1078659f f1cb70c6 0258b8e2 a995d7a2 f8511080 42186a60 201596bf e32ecb20"
+      x"5f627c0a 102e5087 045462d8 79525050 505050d0 32c6c630 86311c75 9422638c"
+      x"77b84484 648c6464 712c1ada 2423638c 44122262 8c513146 c5602856 424a0c72"
+      x"74b45c44 849004"
+    }
+    $f0s3 PassGroup <pass=0 group=0> {
+      <collapsed>
+      x"20c2203d 57d0c785 365f8b68 13a45c9d 7d0a04c7 35394e3e a2928094 c39f037b"
+      x"dbf70fe7 b9fdbbe7 77e8265d 38c608d4 ed07a3bb 0f978155 69817815 57b31868"
+      x"5c536d46 dc6bca39 5684683c 5ca97c93 ecc59d9f 39730248 bdffee02 274c6e51"
+      x"39c10d63 444dedd5 dc54b3de 56159a14 ffc90458 f64c34c4 6badc5bd ced6420a"
+      x"fe1f83fa e4054603"
+    }
+    $f0s4 PassGroup <pass=0 group=1> {
+      <collapsed>
+      x"22900100 fa7a8344 04"
+    }
+  }
+
+}

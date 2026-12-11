@@ -1,0 +1,1794 @@
+# expect: ok 48x32 frames=1 hash=6542ab87fe3f3576
+# purpose: baseline JPEG of white noise at quality 100: large coefficients, large symbols, many 0xFF bytes needing stuffing
+%jxlt 1
+%prelude "jxl-2024"
+%output file
+%stream file {
+  @0 $box0 Box <type="JXL "> {
+    size: =bytes($box0)
+    type: "JXL "
+    x"0d0a870a"
+  }
+  @12 $box1 Box <type="ftyp"> {
+    size: =bytes($box1)
+    type: "ftyp"
+    x"6a786c20 00000000 6a786c20"
+  }
+  @32 $box2 Box <type="jxlp"> {
+    size: =bytes($box2)
+    type: "jxlp"
+    index: 0x0
+    %splice cs[0, 5]
+  }
+  @49 $box3 Box <type="jbrd"> {
+    size: =bytes($box3)
+    type: "jbrd"
+    x"c06d0308 8220b40c 088050a3 40c85525 000020e4 a86cc150 9cff1344 c608659c"
+    x"530ada8f 9021cc52 071966a0 74871aac 0f194e3e 66c02107 15163968 d881eda3"
+    x"86fefd91 650e3bee 4043d1fd 2fc63863 924b36f9 6494539e 99e69a6d be19e79c"
+    x"851e9ae8 a28d3e1a e9a4a59e 9aeaaaad be1aebac c51e9bec b2cd3e1b edb4e59e"
+    x"9beebaed be1befbc 051f9cf0 c20d3f1c f1c42397 7c72ca2b b7fc72cc 330f5df4"
+    x"d1492fdd f4d3514f 3d76d967 a7bd76db 6fc73df7 e0851f9e f8e28d3f 1ef9e4a3"
+    x"977e7aea abb7fe7a ecb3073f 7cf1c727 bf7cf3cf 473f7df8 e3977f7e faebb7ff"
+    x"7efcf3ff 57305555 020020e4 a86cc150 9cff1744 4229a3ac 538ac478 40c866d4"
+    x"20c3a43a d0503dd8 70ee21c7 0c28c807 0d39e8b0 031b8b2c 73d4eff6 61c70dad"
+    x"e88f3c33 f824c3fb 5f8c71c6 259b7c32 ca29d35c b3cd37e3 9cb3d043 135db4d1"
+    x"47239db4 d453535d b5d55763 9db5d863 935db6d9 67a39db6 dc73d35d b7dd77e3"
+    x"9d77e082 0f4e78e1 861f8e78 e2914b3e 39e5955b 7e39e699 872efae8 a4976efa"
+    x"e9a8a71e bbecb3d3 5ebbedb7 e39e7bf0 c20f4f7c f1c61f8f 7cf2d14b 3f3df5d5"
+    x"5b7f3df6 d9872ffe f8e4976f fef9e8a7 1fbffcf3 d35fbffd f7e39fff bfc00f00"
+    x"5416000b 0880e000 104a4649 46000101 00000100 01000003"
+  }
+  @529 $box4 Box <type="jxlp"> {
+    size: =bytes($box4)
+    type: "jxlp"
+    index: 0x80000001 <last>
+    %splice cs[5, end]
+  }
+}
+%stream cs {
+  signature: x"ff0a"
+  @2 SizeHeader <file=@46> {
+    small: true
+    ysize_div8_minus_1: 3
+    ratio: 4 <3:2 xsize=48>
+  }
+  @3.1 ImageMetadata <file=@47.1> {
+    all_default: false
+    extra_fields: false
+    @3.3 BitDepth <file=@47.3> {
+      floating_point_sample: false
+      bits_per_sample: 8
+    }
+    modular_16_bit_buffer_sufficient: true
+    num_extra_channels: 0
+    xyb_encoded: false
+    @4.2 ColorEncoding <file=@48.2> {
+      all_default: true
+    }
+    extensions: 0
+  }
+  @4.5 CustomTransformData <file=@48.5> {
+    all_default: true
+  }
+  align
+  @5 Frame <file=@541> {
+    @5 FrameHeader <file=@541> {
+      all_default: false
+      frame_type: 0 <Regular>
+      is_modular: false
+      flags: 128
+      do_ycbcr: true
+      @6.7 YCbCrChromaSubsampling {
+        channel_mode: 0
+        channel_mode: 0
+        channel_mode: 0
+      }
+      upsampling: 1
+      @7.7 Passes {
+        num_passes: 1
+      }
+      custom_size_or_origin: false
+      @8.2 BlendingInfo {
+        mode: 0 <Replace>
+      }
+      is_last: true
+      name_length: 0
+      @8.7 LoopFilter {
+        all_default: false
+        gab: false
+        epf_iters: 0
+        extensions: 0
+      }
+      extensions: 0
+    }
+    @9.7 TOC <file=@545.7> {
+      permuted: false
+      align
+      entry: =bytes($f0s0)
+      align
+    }
+    @12 $f0s0 All <file=@548> {
+      @12 LfGlobal {
+        @12 LfChannelDequantization {
+          all_default: u1 false
+          m_lf_unscaled: F16 0.062744140625
+          m_lf_unscaled: F16 0.062744140625
+          m_lf_unscaled: F16 0.062744140625
+        }
+        @18.1 Quantizer {
+          global_scale: U32[u11+1 | u11+2049 | u12+4097 | u16+8193] 65536
+          quant_lf: U32[16 | u5+1 | u8+1 | u16+1] 1
+        }
+        @21.2 HfBlockContext {
+          use_default: u1 false
+          nb_lf_thr: u4 0
+          nb_lf_thr: u4 0
+          nb_lf_thr: u4 0
+          nb_qf_thr: u4 0
+          @23.3 ContextMap {
+            is_simple: true
+            nbits: 1
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 1
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 1
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0 <map=[0*13 1 0*12 1 0*12]>
+          }
+        }
+        @28.5 LfChannelCorrelation {
+          all_default: u1 false
+          colour_factor: U32[84 | 256 | u8+2 | u16+258] 84
+          base_correlation_x: F16 0.0
+          base_correlation_b: F16 0.0
+          x_factor_lf: u8 128
+          b_factor_lf: u8 128
+        }
+        @35 GlobalModular {
+          has_global_tree: u1 true
+          @35.1 MaTree {
+            $e0 %code { ctxs=6 hybrid=(4,2,0) map=[0*6] prefix }
+            %symbols $e0 {
+              <property=1> 1:2 <splitval> 0:4 <property=1> 1:2 <splitval> 0:6 <leaf> 1:0 <predictor> 2:6
+              <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0 <leaf> 1:0 <predictor> 2:5 <offset> 3:0 <mul_log> 4:0
+              <mul_bits> 5:0 <leaf> 1:0 <predictor> 2:0 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0
+            }
+          }
+          $e1 %code frozen { ctxs=3 hybrid=(4,2,0) map=[0 1 1] log_alpha=7 hist[0]=[128*32] hist[1]=[4032 0 32 0*22 16 16] } {
+            @44.7 EntropyCode <ctxs=3> {
+              lz77_enabled: false
+              @45 ContextMap {
+                is_simple: true
+                nbits: 1
+                cluster: u1 0
+                cluster: u1 1
+                cluster: u1 1 <map=[0 1 1]>
+              }
+              use_prefix_code: false
+              log_alpha_size_minus_5: 2
+              @46.1 HybridUintConfig {
+                split_exponent: u3 4
+                msb_in_token: u3 2
+                lsb_in_token: u2 0
+              }
+              @47.1 HybridUintConfig {
+                split_exponent: u3 4
+                msb_in_token: u3 2
+                lsb_in_token: u2 0
+              }
+              @48.1 AnsHistogram {
+                is_simple: false
+                is_flat: true
+                alphabet_size_minus_1: b"10011111" <31> <dist=[128*32]>
+              }
+              @49.3 AnsHistogram {
+                is_simple: false
+                is_flat: false
+                shift: b"0" <0>
+                alphabet_size_minus_3: b"10010001" <24>
+                logcount: b"001" <6>
+                logcount: b"10001" <0>
+                logcount: b"001" <6>
+                logcount: b"10001" <0>
+                logcount: b"10001" <0>
+                logcount: b"1000001" <13>
+                repeat_minus_4: b"10010000" <16>
+                logcount: b"1110" <5>
+                logcount: b"1110" <5> <dist=[4032 0 32 0*22 16 16]>
+              }
+            }
+          }
+        }
+      }
+      @56.2 LfGroup <group=0> {
+        @56.2 LfCoefficients {
+          extra_precision: u2 0
+          @56.4 GroupHeader {
+            use_global_tree: u1 true
+            @56.5 WPHeader {
+              all_default: u1 true
+            }
+            num_transforms: U32[0 | 1 | u4+2 | u8+18] 0 <channels=[6x4 6x4 6x4] meta=0>
+          }
+          %symbols $e1 ctx=0 {
+            <Channel 0 6x4>
+            176 27 38 127 107 104 219 44 129 140 46 117 55 56 177 51 32 89 232 12 128 85 100 142
+            <Channel 1 6x4>
+            163 36 1 158 61 78 240 15 60 61 20 43 20 51 222 131 86 138 147 92 163 124 135 225
+            <Channel 2 6x4>
+            38 37 8 78 30 23 24 157 112 81 163 45 75 160 25 180 51 19 103 63 125 42 68 37
+          }
+        }
+        @137.2 HfMetadata {
+          nb_blocks: u5 23 <count=24>
+          @137.7 GroupHeader {
+            use_global_tree: u1 true
+            @138 WPHeader {
+              all_default: u1 true
+            }
+            num_transforms: U32[0 | 1 | u4+2 | u8+18] 0 <channels=[1x1/3,3 1x1/3,3 24x2 6x4] meta=0>
+          }
+          %symbols $e1 ctx=2 {
+            <Channel 0 1x1>
+            99
+            <Channel 1 1x1>
+            81
+            <Channel 2 24x2>
+            0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+            <Channel 3 6x4>
+            0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+          }
+        }
+      }
+      @145.3 HfGlobal {
+        @145.3 DequantMatrices {
+          all_default: u1 false
+          @145.4 QuantEncoding <table=0> {
+            mode: u3 7 <RAW>
+            qtable_den: F16 0.0004901885986328125
+            @147.7 GroupHeader {
+              use_global_tree: u1 true
+              @148 WPHeader {
+                all_default: u1 true
+              }
+              num_transforms: U32[0 | 1 | u4+2 | u8+18] 0 <channels=[8x8 8x8 8x8] meta=0>
+            }
+            %symbols $e1 ctx=1 {
+              <Channel 0 8x8>
+              2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+              0 0 0 0 0 0 0 0 0 0 0 0 0 0
+              <Channel 1 8x8>
+              2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+              0 0 0 0 0 0 0 0 0 0 0 0 0 0
+              <Channel 2 8x8>
+              2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+              0 0 0 0 0 0 0 0 0 0 0 0 0 0
+            }
+          }
+          @154.3 QuantEncoding <table=1> {
+            mode: u3 0 <Library>
+          }
+          @154.6 QuantEncoding <table=2> {
+            mode: u3 0 <Library>
+          }
+          @155.1 QuantEncoding <table=3> {
+            mode: u3 0 <Library>
+          }
+          @155.4 QuantEncoding <table=4> {
+            mode: u3 0 <Library>
+          }
+          @155.7 QuantEncoding <table=5> {
+            mode: u3 0 <Library>
+          }
+          @156.2 QuantEncoding <table=6> {
+            mode: u3 0 <Library>
+          }
+          @156.5 QuantEncoding <table=7> {
+            mode: u3 0 <Library>
+          }
+          @157 QuantEncoding <table=8> {
+            mode: u3 0 <Library>
+          }
+          @157.3 QuantEncoding <table=9> {
+            mode: u3 0 <Library>
+          }
+          @157.6 QuantEncoding <table=10> {
+            mode: u3 0 <Library>
+          }
+          @158.1 QuantEncoding <table=11> {
+            mode: u3 0 <Library>
+          }
+          @158.4 QuantEncoding <table=12> {
+            mode: u3 0 <Library>
+          }
+          @158.7 QuantEncoding <table=13> {
+            mode: u3 0 <Library>
+          }
+          @159.2 QuantEncoding <table=14> {
+            mode: u3 0 <Library>
+          }
+          @159.5 QuantEncoding <table=15> {
+            mode: u3 0 <Library>
+          }
+          @160 QuantEncoding <table=16> {
+            mode: u3 0 <Library>
+          }
+        }
+        @160.3 HfPass <pass=0> {
+          used_orders: U32[95 | 19 | 0 | u13] 0x0
+          $e2 %code frozen { ctxs=990 hybrid=(4,2,0) map=[0*40 1 1 0*27 1*3 0*245 1 0*636 1 0*35] prefix alphabet[0]=34 lengths[0]=[6 7*9 6 7*5 5*4 4*4 3 4*5 5 7 8 8] alphabet[1]=24 lengths[1]=[0*18 1 0*4 1] } {
+            @160.5 EntropyCode <ctxs=990> {
+              lz77_enabled: false
+              @160.6 ContextMap {
+                is_simple: false
+                use_mtf: false
+                @161 EntropyCode <ctxs=1> {
+                  lz77_enabled: false
+                  use_prefix_code: false
+                  log_alpha_size_minus_5: 2
+                  @161.4 HybridUintConfig {
+                    split_exponent: u3 2
+                    msb_in_token: u2 0
+                    lsb_in_token: u2 1
+                  }
+                  @162.3 AnsHistogram {
+                    is_simple: true
+                    is_binary: true
+                    symbol: b"0" <0>
+                    symbol: b"1000" <1>
+                    prob: 4067 <dist=[4067 29]>
+                  }
+                }
+                ans_state: u32 0x14479 <map=[0*40 1 1 0*27 1*3 0*245 1 0*636 1 0*35]>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0> u16 0xbae0
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=1>
+                <c=0 v=1>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=1> u16 0x7026
+                <c=0 v=1>
+                <c=0 v=1> u16 0x5091
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=1>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0> u16 0xc6ac
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=1>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+                <c=0 v=0>
+              }
+              use_prefix_code: true
+              @176.7 HybridUintConfig {
+                split_exponent: u4 4
+                msb_in_token: u3 2
+                lsb_in_token: u2 0
+              }
+              @178 HybridUintConfig {
+                split_exponent: u4 4
+                msb_in_token: u3 2
+                lsb_in_token: u2 0
+              }
+              alphabet_size: b"1101010000" <34>
+              alphabet_size: b"100101110" <24>
+              @181.4 PrefixCode <alphabet=34> {
+                hskip: 2
+                code_length_code_length: b"1111" <5>
+                code_length_code_length: b"110" <2>
+                code_length_code_length: b"00" <0>
+                code_length_code_length: b"01" <3>
+                code_length_code_length: b"00" <0>
+                code_length_code_length: b"10" <4>
+                code_length_code_length: b"00" <0>
+                code_length_code_length: b"1110" <1>
+                code_length_code_length: b"1111" <5>
+                code_length: b"1110" <6>
+                code_length: b"0" <7>
+                code_length: b"0" <7>
+                code_length: b"0" <7>
+                code_length: b"0" <7>
+                code_length: b"0" <7>
+                code_length: b"0" <7>
+                code_length: b"0" <7>
+                code_length: b"0" <7>
+                code_length: b"0" <7>
+                code_length: b"1110" <6>
+                code_length: b"0" <7>
+                code_length: b"0" <7>
+                code_length: b"0" <7>
+                code_length: b"0" <7>
+                code_length: b"0" <7>
+                code_length: b"110" <5>
+                code_length: b"110" <5>
+                code_length: b"110" <5>
+                code_length: b"110" <5>
+                code_length: b"10" <4>
+                code_length: b"10" <4>
+                code_length: b"10" <4>
+                code_length: b"10" <4>
+                code_length: b"11110" <3>
+                code_length: b"10" <4>
+                code_length: b"10" <4>
+                code_length: b"10" <4>
+                code_length: b"10" <4>
+                code_length: b"10" <4>
+                code_length: b"110" <5>
+                code_length: b"0" <7>
+                code_length: b"11111" <8>
+                code_length: b"11111" <8>
+              }
+              @193.6 PrefixCode <alphabet=24> {
+                hskip: 1
+                nsym_minus_1: 1
+                symbol: u5 18
+                symbol: u5 23
+              }
+            }
+          }
+        }
+      }
+      @195.4 PassGroup <pass=0 group=0> {
+        @195.4 HfCoefficients {
+          %symbols $e2 {
+            <nz c1 b0,0> 40:63 486:17 489:2 491:72 493:96 495:85 497:140 499:96 501:75 503:14 505:45 507:60
+            509:90 511:45 513:76 515:71 517:47 517:28 519:76 519:15 521:2 521:147 523:11 523:74 525:122 525:28
+            527:33 527:53 529:165 529:206 531:77 531:62 481:106 481:9 481:128 481:9 483:91 483:98 483:43 483:94
+            485:87 485:227 485:31 485:28 431:22 431:90 431:33 431:25 433:240 433:64 433:181 433:167 377:102
+            377:127 377:136 377:12 319:123 319:32 319:49 319:7 259:163 259:101 197:19 135:30 <nz c0 b0,0> 41:61
+            944:15 947:95 949:0 950:151 953:0 954:62 957:86 959:23 961:4 963:41 965:21 967:54 969:11 971:55
+            973:37 975:7 975:59 977:36 977:121 979:166 979:19 981:147 981:32 983:80 983:64 985:69 985:118 987:2
+            987:46 989:14 989:35 939:26 939:80 939:19 939:33 941:17 941:78 941:63 941:16 943:131 943:131 943:11
+            943:22 889:41 889:32 889:207 889:119 891:149 891:34 891:34 891:71 835:109 835:31 835:62 835:77
+            777:26 777:64 777:37 777:33 717:30 717:127 655:22 593:158 <nz c2 b0,0> 41:62 944:45 947:22 949:138
+            951:190 953:82 955:15 957:56 959:111 961:151 963:23 965:46 967:109 969:58 971:10 973:126 975:15
+            975:11 977:142 977:85 979:51 979:187 981:24 981:52 983:96 983:91 985:1 985:8 987:29 987:122 989:59
+            937:58 939:65 939:133 939:0 938:55 941:147 941:52 941:132 941:130 943:23 943:13 943:80 943:8 889:21
+            889:35 889:12 889:93 891:79 891:84 891:137 891:32 835:84 835:194 835:38 835:66 777:9 777:90 777:117
+            777:6 717:111 717:69 655:37 593:101 <nz c1 b1,0> 70:63 486:270 489:40 491:5 493:124 495:41 497:20
+            499:120 501:88 503:98 505:35 507:236 509:139 511:24 513:125 515:11 517:115 517:73 519:67 519:85
+            521:1 521:140 523:59 523:204 525:150 525:132 527:104 527:21 529:35 529:110 531:79 531:51 481:63
+            481:246 481:6 481:7 483:164 483:98 483:10 483:171 485:48 485:92 485:67 485:183 431:70 431:155
+            431:179 431:129 433:13 433:75 433:85 433:29 377:26 377:192 377:21 377:120 319:138 319:54 319:54
+            319:5 259:91 259:27 197:83 135:276 <nz c0 b1,0> 69:61 944:104 947:66 949:192 951:96 953:74 955:113
+            957:36 959:56 961:32 963:95 965:34 967:44 969:22 971:29 973:41 975:109 975:87 977:0 976:31 979:37
+            979:50 981:92 981:96 983:25 983:89 985:122 985:2 987:1 987:74 989:37 937:30 939:86 939:220 939:22
+            939:100 941:51 941:62 941:20 941:126 943:115 943:43 943:156 887:63 889:62 889:0 888:45 889:47
+            891:196 891:82 891:39 891:101 835:107 835:150 835:121 835:210 777:63 777:1 777:6 777:10 717:137
+            717:136 655:118 593:13 <nz c2 b1,0> 71:63 944:112 947:10 949:78 951:44 953:62 955:62 957:136 959:24
+            961:71 963:33 965:38 967:85 969:109 971:49 973:33 975:42 975:28 977:60 977:23 979:32 979:59 981:25
+            981:93 983:99 983:110 985:97 985:156 987:10 987:220 989:54 989:117 939:5 939:264 939:58 939:74
+            941:163 941:98 941:200 941:69 943:63 943:24 943:127 943:50 889:35 889:59 889:35 889:173 891:35
+            891:26 891:86 891:7 835:14 835:12 835:3 835:146 777:16 777:13 777:34 777:21 717:53 717:255 655:74
+            593:130 <nz c1 b2,0> 70:63 486:17 489:46 491:48 493:53 495:2 497:30 499:143 501:104 503:3 505:162
+            507:1 509:93 511:123 513:37 515:130 517:72 517:168 519:82 519:222 521:107 521:45 523:41 523:99
+            525:98 525:104 527:106 527:27 529:83 529:46 531:48 531:27 481:96 481:73 481:92 481:69 483:126 483:14
+            483:29 483:1 485:14 485:114 485:142 485:103 431:11 431:69 431:67 431:73 433:14 433:152 433:69 433:26
+            377:28 377:160 377:46 377:26 319:216 319:3 319:73 319:58 259:147 259:78 197:18 135:42
+            <nz c0 b2,0> 69:63 944:45 947:2 949:98 951:19 953:20 955:30 957:181 959:13 961:122 963:73 965:106
+            967:29 969:93 971:39 973:94 975:70 975:86 977:61 977:44 979:137 979:37 981:15 981:72 983:62 983:167
+            985:49 985:85 987:16 987:14 989:50 989:55 939:82 939:35 939:14 939:91 941:30 941:17 941:171 941:32
+            943:170 943:16 943:108 943:90 889:128 889:26 889:69 889:64 891:16 891:72 891:144 891:29 835:41
+            835:32 835:116 835:87 777:18 777:50 777:125 777:70 717:169 717:19 655:47 593:152 <nz c2 b2,0> 71:62
+            944:85 947:52 949:11 951:44 953:144 955:52 957:186 959:15 961:18 963:13 965:44 967:45 969:127
+            971:108 973:57 975:135 975:104 977:196 977:84 979:25 979:12 981:63 981:161 983:41 983:93 985:58
+            985:19 987:155 987:76 989:0 988:69 939:80 939:77 939:90 939:121 941:82 941:310 941:96 941:78 943:165
+            943:28 943:60 943:83 889:4 889:59 889:150 889:216 891:117 891:125 891:47 891:174 835:136 835:47
+            835:70 835:232 777:104 777:130 777:11 777:36 717:17 717:81 655:77 593:71 <nz c1 b3,0> 70:63 486:47
+            489:147 491:144 493:177 495:27 497:28 499:7 501:15 503:55 505:23 507:96 509:88 511:17 513:7 515:49
+            517:84 517:61 519:195 519:117 521:88 521:42 523:130 523:65 525:40 525:93 527:121 527:66 529:26
+            529:30 531:66 531:173 481:173 481:30 481:27 481:52 483:133 483:14 483:224 483:2 485:74 485:52 485:87
+            485:91 431:130 431:92 431:95 431:62 433:14 433:24 433:79 433:51 377:142 377:66 377:162 377:32
+            319:157 319:359 319:74 319:3 259:116 259:123 197:2 135:17 <nz c0 b3,0> 71:63 944:125 947:12 949:136
+            951:153 953:119 955:23 957:107 959:39 961:4 963:53 965:11 967:44 969:50 971:76 973:19 975:27 975:97
+            977:21 977:85 979:80 979:90 981:82 981:73 983:2 983:14 985:3 985:20 987:23 987:16 989:32 989:137
+            939:22 939:145 939:41 939:57 941:112 941:42 941:6 941:146 943:151 943:84 943:109 943:57 889:11
+            889:19 889:164 889:169 891:103 891:186 891:31 891:73 835:80 835:14 835:94 835:139 777:9 777:78
+            777:81 777:35 717:93 717:11 655:146 593:107 <nz c2 b3,0> 71:61 944:96 947:12 949:56 951:0 952:103
+            955:11 957:89 959:77 961:144 963:29 965:59 967:52 969:56 971:11 973:31 975:183 975:174 977:11 977:73
+            979:135 979:29 981:144 981:67 983:113 983:38 985:50 985:79 987:70 987:93 989:128 937:189 939:119
+            939:41 939:32 939:122 941:3 941:146 941:72 941:84 943:0 942:23 943:3 943:87 889:156 889:46 889:199
+            889:74 891:114 891:55 891:15 891:106 835:114 835:124 835:56 835:32 777:19 777:19 777:178 777:74
+            717:152 717:24 655:51 593:171 <nz c1 b4,0> 70:63 486:80 489:91 491:25 493:143 495:11 497:70 499:76
+            501:80 503:243 505:73 507:85 509:39 511:95 513:228 515:54 517:100 517:169 519:47 519:91 521:313
+            521:87 523:93 523:9 525:27 525:40 527:16 527:77 529:38 529:9 531:32 531:64 481:44 481:54 481:155
+            481:120 483:13 483:87 483:76 483:153 485:153 485:27 485:175 485:238 431:31 431:78 431:23 431:89
+            433:51 433:35 433:161 433:96 377:33 377:55 377:136 377:198 319:12 319:123 319:216 319:4 259:60
+            259:22 197:45 135:71 <nz c0 b4,0> 71:62 944:180 947:101 949:122 951:43 953:4 955:20 957:57 959:94
+            961:21 963:88 965:29 967:39 969:28 971:26 973:30 975:3 975:125 977:0 976:95 979:7 979:35 981:8
+            981:24 983:17 983:226 985:57 985:29 987:248 987:68 989:30 989:72 939:91 939:7 939:163 939:120 941:81
+            941:71 941:197 941:117 943:87 943:28 943:30 943:56 889:50 889:59 889:145 889:84 891:28 891:110
+            891:126 891:12 835:74 835:67 835:48 835:23 777:183 777:35 777:70 777:67 717:10 717:176 655:32 593:14
+            <nz c2 b4,0> 69:63 944:176 947:53 949:72 951:73 953:63 955:171 957:163 959:75 961:51 963:79 965:39
+            967:67 969:176 971:168 973:1 975:20 975:50 977:9 977:169 979:119 979:73 981:44 981:53 983:137 983:22
+            985:68 985:29 987:41 987:141 989:178 989:3 939:176 939:23 939:61 939:77 941:24 941:4 941:174 941:7
+            943:95 943:16 943:70 943:104 889:179 889:3 889:50 889:20 891:59 891:127 891:111 891:124 835:47 835:9
+            835:70 835:89 777:170 777:80 777:31 777:61 717:47 717:67 655:131 593:36 <nz c1 b5,0> 70:63 486:130
+            489:139 491:108 493:101 495:26 497:143 499:8 501:74 503:131 505:2 507:26 509:117 511:25 513:108
+            515:161 517:19 517:4 519:10 519:32 521:179 521:42 523:75 523:4 525:209 525:71 527:88 527:4 529:37
+            529:42 531:109 531:115 481:117 481:54 481:84 481:120 483:322 483:124 483:165 483:112 485:13 485:31
+            485:31 485:36 431:53 431:40 431:19 431:137 433:80 433:121 433:125 433:19 377:47 377:128 377:109
+            377:19 319:115 319:48 319:66 319:78 259:23 259:107 197:111 135:4 <nz c0 b5,0> 71:63 944:120 947:9
+            949:26 951:106 953:43 955:135 957:24 959:73 961:71 963:38 965:13 967:80 969:15 971:21 973:29 975:82
+            975:92 977:13 977:40 979:73 979:63 981:54 981:50 983:59 983:144 985:6 985:143 987:10 987:2 989:139
+            989:75 939:104 939:27 939:162 939:40 941:132 941:64 941:138 941:40 943:6 943:74 943:79 943:62 889:68
+            889:134 889:2 889:38 891:42 891:26 891:156 891:43 835:91 835:27 835:20 835:10 777:46 777:47 777:11
+            777:2 717:57 717:75 655:29 593:25 <nz c2 b5,0> 71:62 944:62 947:0 948:119 951:111 953:91 955:43
+            957:85 959:162 961:157 963:164 965:42 967:24 969:39 971:160 973:36 975:60 975:10 977:13 977:23 979:6
+            979:122 981:121 981:27 983:17 983:2 985:97 985:44 987:91 987:225 989:81 989:44 939:29 939:143
+            939:129 939:128 941:276 941:118 941:79 941:45 943:10 943:118 943:78 943:65 889:78 889:59 889:40
+            889:111 891:83 891:153 891:23 891:144 835:65 835:13 835:61 835:119 777:37 777:67 777:38 777:79
+            717:119 717:22 655:93 593:90 <nz c1 b0,1> 70:63 486:17 489:81 491:170 493:59 495:85 497:120 499:41
+            501:9 503:84 505:29 507:100 509:56 511:33 513:7 515:116 517:156 517:155 519:31 519:17 521:133
+            521:157 523:73 523:278 525:23 525:4 527:60 527:131 529:60 529:65 531:46 531:88 481:32 481:64 481:7
+            481:118 483:101 483:145 483:81 483:147 485:43 485:58 485:12 485:275 431:80 431:86 431:80 431:9 433:8
+            433:196 433:113 433:26 377:9 377:124 377:71 377:212 319:2 319:36 319:63 319:35 259:5 259:64 197:60
+            135:207 <nz c0 b0,1> 69:62 944:138 947:183 949:152 951:5 953:12 955:11 957:220 959:4 961:44 963:37
+            965:74 967:130 969:117 971:37 973:90 975:50 975:55 977:3 977:31 979:7 979:126 981:60 981:13 983:23
+            983:48 985:0 984:135 987:34 987:136 989:5 989:112 939:28 939:114 939:67 939:8 941:52 941:28 941:31
+            941:8 943:85 943:47 943:37 943:49 889:46 889:18 889:17 889:49 891:80 891:96 891:13 891:3 835:206
+            835:59 835:15 835:111 777:52 777:26 777:124 777:15 717:144 717:15 655:116 593:9 <nz c2 b0,1> 71:62
+            944:131 947:21 949:52 951:125 953:84 955:123 957:165 959:56 961:104 963:97 965:32 967:65 969:10
+            971:87 973:135 975:206 975:166 977:3 977:64 979:117 979:124 981:170 981:182 983:30 983:36 985:31
+            985:9 987:24 987:67 989:2 937:103 939:33 939:42 939:312 939:51 941:55 941:79 941:93 941:59 943:27
+            943:15 943:69 887:35 889:149 889:36 889:117 889:84 891:78 891:83 891:82 833:245 835:64 835:78 835:60
+            775:13 777:214 777:23 777:27 715:231 717:111 655:110 593:0 592:15 <nz c1 b1,1> 70:63 486:112 489:82
+            491:19 493:373 495:25 497:61 499:86 501:29 503:159 505:30 507:35 509:147 511:12 513:69 515:33 517:81
+            517:15 519:269 519:61 521:60 521:147 523:5 523:61 525:125 525:93 527:72 527:12 529:72 529:52 531:16
+            531:25 481:106 481:165 481:19 481:14 483:19 483:72 483:10 483:73 485:22 485:61 485:33 485:38 431:98
+            431:164 431:96 431:96 433:127 433:60 433:12 433:155 377:198 377:40 377:98 377:81 319:74 319:88
+            319:28 319:191 259:87 259:115 197:91 135:102 <nz c0 b1,1> 71:63 944:23 947:3 949:37 951:199 953:10
+            955:89 957:22 959:121 961:224 963:163 965:73 967:52 969:76 971:58 973:12 975:67 975:55 977:18 977:23
+            979:58 979:141 981:81 981:131 983:41 983:20 985:64 985:122 987:179 987:3 989:10 989:122 939:95
+            939:137 939:126 939:51 941:47 941:106 941:62 941:28 943:97 943:77 943:55 943:23 889:67 889:68 889:19
+            889:56 891:106 891:26 891:7 891:75 835:64 835:137 835:68 835:101 777:44 777:72 777:1 777:86 717:79
+            717:10 655:127 593:92 <nz c2 b1,1> 71:61 944:15 947:43 949:0 950:95 953:7 955:77 957:3 959:97 961:67
+            963:142 965:73 967:68 969:103 971:130 973:207 975:103 975:46 977:187 977:7 979:10 979:63 981:9
+            981:16 983:59 983:51 985:16 985:50 987:41 987:320 989:71 937:9 939:12 939:66 939:61 939:33 941:6
+            941:106 941:135 941:54 943:26 943:59 943:195 887:58 889:194 889:13 889:78 889:70 891:98 891:63
+            891:52 833:19 835:142 835:52 835:92 775:0 776:178 777:53 777:121 777:101 717:3 717:36 655:17 593:138
+            <nz c1 b2,1> 70:63 486:116 489:92 491:30 493:43 495:278 497:17 499:165 501:156 503:65 505:202
+            507:125 509:66 511:95 513:1 515:14 517:16 517:16 519:158 519:223 521:57 521:85 523:64 523:37 525:21
+            525:188 527:190 527:51 529:155 529:114 531:44 531:2 481:84 481:22 481:51 481:78 483:120 483:57 483:5
+            483:109 485:47 485:115 485:132 485:87 431:57 431:79 431:99 431:36 433:79 433:47 433:23 433:6 377:43
+            377:10 377:31 377:135 319:7 319:12 319:29 319:143 259:58 259:122 197:99 135:120 <nz c0 b2,1> 71:60
+            944:76 947:40 949:64 951:4 953:178 955:0 956:43 959:52 961:9 963:59 965:117 967:10 969:65 971:78
+            973:34 975:35 975:4 977:67 977:76 979:37 979:53 981:38 981:0 982:115 983:29 985:50 985:28 987:36
+            987:0 988:64 989:99 939:24 939:41 939:47 939:47 941:206 941:149 941:27 941:61 943:47 943:67 943:62
+            943:101 889:6 889:133 889:66 889:144 891:48 891:17 891:41 891:25 835:12 835:88 835:25 835:8 777:71
+            777:33 777:43 777:1 717:14 717:158 655:47 593:50 <nz c2 b2,1> 71:62 944:3 947:25 949:48 951:111
+            953:17 955:56 957:77 959:93 961:249 963:216 965:113 967:45 969:51 971:226 973:87 975:46 975:20
+            977:99 977:157 979:29 979:147 981:120 981:139 983:59 983:106 985:46 985:37 987:14 987:61 989:119
+            937:106 939:68 939:25 939:46 939:4 941:100 941:69 941:77 941:134 943:98 943:45 943:46 887:121 889:62
+            889:50 889:227 889:29 891:43 891:59 891:12 833:38 835:18 835:16 835:86 775:4 777:37 777:164 777:25
+            715:0 716:146 717:26 655:115 593:20 <nz c1 b3,1> 70:62 486:17 489:96 491:65 493:26 495:27 497:4
+            499:10 501:21 503:159 505:21 507:51 509:14 511:64 513:57 515:47 517:19 517:26 519:12 519:36 521:150
+            521:105 523:62 523:173 525:252 525:70 527:44 527:219 529:15 529:122 531:40 479:84 481:9 481:169
+            481:90 481:53 483:19 483:29 483:110 483:73 485:97 485:35 485:102 429:123 431:68 431:61 431:145
+            431:63 433:117 433:69 433:112 375:118 377:37 377:29 377:98 317:24 319:6 319:31 319:52 257:14 259:0
+            258:27 197:3 135:44 <nz c0 b3,1> 71:62 944:41 947:90 949:88 951:6 953:46 955:22 957:53 959:45 961:55
+            963:60 965:39 967:191 969:109 971:145 973:0 974:113 975:110 977:8 977:21 979:25 979:39 981:157 981:5
+            983:62 983:64 985:19 985:149 987:86 987:58 989:15 989:61 939:46 939:27 939:28 939:47 941:50 941:43
+            941:61 941:82 943:27 943:96 943:110 943:25 889:67 889:8 889:18 889:98 891:4 891:65 891:23 891:34
+            835:208 835:84 835:98 835:152 777:135 777:93 777:19 777:1 717:123 717:178 655:34 593:40
+            <nz c2 b3,1> 71:61 944:8 947:42 949:6 951:1 953:30 955:30 957:92 959:78 961:155 963:35 965:20
+            967:190 969:64 971:71 973:51 975:129 975:16 977:210 977:41 979:85 979:29 981:81 981:75 983:152
+            983:14 985:50 985:12 987:192 987:50 937:196 937:9 939:67 939:106 939:158 939:113 941:225 941:203
+            941:121 941:107 943:114 943:91 887:62 887:5 889:8 889:88 889:0 888:66 891:67 891:52 891:60 833:116
+            835:1 835:80 835:18 775:100 777:0 776:125 777:80 777:125 717:129 717:37 655:208 593:125
+            <nz c1 b4,1> 70:63 486:65 489:182 491:52 493:95 495:94 497:49 499:1 501:86 503:59 505:132 507:96
+            509:37 511:21 513:12 515:42 517:80 517:87 519:64 519:41 521:141 521:44 523:210 523:244 525:23
+            525:151 527:88 527:263 529:59 529:107 531:80 531:70 481:188 481:56 481:24 481:65 483:40 483:47
+            483:75 483:140 485:36 485:141 485:155 485:10 431:42 431:77 431:142 431:25 433:42 433:54 433:34
+            433:48 377:67 377:135 377:8 377:26 319:54 319:31 319:35 319:109 259:40 259:181 197:113 135:116
+            <nz c0 b4,1> 71:61 944:63 947:140 949:111 951:11 953:99 955:45 957:35 959:68 961:34 963:40 965:44
+            967:224 969:158 971:30 973:52 975:22 975:125 977:35 977:117 979:109 979:68 981:33 981:35 983:6
+            983:90 985:27 985:4 987:103 987:117 937:20 937:90 939:0 938:23 939:11 939:201 941:61 941:138 941:37
+            941:80 943:145 943:9 943:143 887:13 889:2 889:41 889:67 889:0 890:28 891:68 891:60 891:32 835:17
+            835:75 835:12 835:34 777:30 777:51 777:12 777:54 717:17 717:10 655:5 593:1 <nz c2 b4,1> 71:62
+            944:158 947:89 949:84 951:86 953:34 955:92 957:41 959:20 961:23 963:152 965:4 967:54 969:158 971:4
+            973:86 975:66 975:56 977:91 977:9 979:192 979:51 981:14 981:38 983:78 983:53 985:0 984:189 987:89
+            987:95 989:164 989:147 939:22 939:7 939:112 939:213 941:22 941:35 941:93 941:30 943:81 943:175
+            943:14 943:46 889:241 889:49 889:154 889:26 891:4 891:145 891:1 891:45 835:32 835:61 835:134 835:56
+            777:178 777:20 777:20 777:23 717:76 717:175 655:22 593:92 <nz c1 b5,1> 70:62 486:4 489:44 491:13
+            493:135 495:52 497:4 499:136 501:15 503:164 505:59 507:107 509:101 511:41 513:76 515:48 517:121
+            517:64 519:186 519:21 521:85 521:34 523:123 523:30 525:104 525:63 527:235 527:4 529:0 528:28 531:8
+            531:10 481:139 481:11 481:90 481:146 483:139 483:29 483:64 483:127 485:24 485:56 485:145 485:60
+            431:8 431:102 431:77 431:71 433:80 433:8 433:58 433:40 377:146 377:20 377:127 377:127 319:42 319:24
+            319:54 319:145 259:33 259:51 197:193 135:19 <nz c0 b5,1> 71:63 944:47 947:3 949:29 951:49 953:33
+            955:28 957:90 959:5 961:52 963:71 965:102 967:55 969:74 971:165 973:46 975:30 975:42 977:5 977:22
+            979:47 979:25 981:58 981:21 983:141 983:77 985:34 985:71 987:81 987:166 989:47 989:32 939:67 939:4
+            939:35 939:3 941:29 941:26 941:195 941:98 943:188 943:61 943:51 943:85 889:125 889:179 889:143
+            889:80 891:61 891:3 891:20 891:93 835:32 835:91 835:9 835:28 777:95 777:92 777:170 777:28 717:135
+            717:62 655:41 593:126 <nz c2 b5,1> 71:62 944:14 947:130 949:6 951:81 953:124 955:141 957:13 959:110
+            961:46 963:8 965:142 967:207 969:17 971:100 973:30 975:13 975:31 977:0 976:24 979:64 979:316 981:12
+            981:24 983:102 983:107 985:167 985:23 987:21 987:99 989:88 989:102 939:77 939:39 939:4 939:206
+            941:92 941:66 941:11 941:129 943:61 943:72 943:13 943:122 889:194 889:8 889:57 889:43 891:3 891:46
+            891:6 891:13 835:60 835:127 835:166 835:9 777:6 777:67 777:37 777:12 717:72 717:63 655:1 593:196
+            <nz c1 b0,2> 70:63 486:48 489:61 491:14 493:79 495:92 497:50 499:35 501:2 503:60 505:27 507:67
+            509:147 511:103 513:189 515:107 517:96 517:14 519:26 519:105 521:354 521:214 523:81 523:54 525:60
+            525:7 527:150 527:70 529:32 529:59 531:25 531:119 481:138 481:70 481:72 481:18 483:102 483:111
+            483:66 483:131 485:6 485:80 485:154 485:51 431:94 431:40 431:81 431:88 433:25 433:91 433:141 433:127
+            377:48 377:178 377:65 377:39 319:120 319:144 319:108 319:102 259:32 259:202 197:22 135:174
+            <nz c0 b0,2> 71:62 944:11 947:3 949:40 951:46 953:6 955:57 957:63 959:4 961:6 963:118 965:1 967:29
+            969:104 971:166 973:68 975:44 975:24 977:75 977:223 979:160 979:56 981:85 981:18 983:49 983:82
+            985:136 985:32 987:122 987:0 988:36 989:62 939:25 939:18 939:21 939:25 941:164 941:53 941:75 941:179
+            943:9 943:68 943:139 943:6 889:7 889:5 889:11 889:143 891:23 891:114 891:14 891:54 835:40 835:8
+            835:108 835:52 777:13 777:110 777:33 777:44 717:32 717:31 655:257 593:30 <nz c2 b0,2> 71:63 944:32
+            947:88 949:43 951:12 953:212 955:105 957:100 959:40 961:92 963:196 965:6 967:74 969:153 971:35
+            973:55 975:37 975:189 977:128 977:71 979:152 979:82 981:180 981:26 983:66 983:4 985:74 985:45 987:31
+            987:21 989:63 989:44 939:186 939:188 939:26 939:195 941:96 941:87 941:18 941:76 943:74 943:40
+            943:138 943:171 889:80 889:116 889:42 889:54 891:75 891:65 891:85 891:81 835:131 835:36 835:117
+            835:133 777:43 777:193 777:172 777:65 717:82 717:1 655:12 593:103 <nz c1 b1,2> 70:63 486:22 489:126
+            491:95 493:122 495:61 497:32 499:94 501:135 503:137 505:69 507:126 509:68 511:67 513:179 515:44
+            517:87 517:104 519:88 519:149 521:41 521:85 523:93 523:41 525:44 525:43 527:61 527:63 529:1 529:48
+            531:9 531:191 481:25 481:67 481:156 481:9 483:96 483:80 483:7 483:153 485:79 485:82 485:122 485:4
+            431:142 431:17 431:30 431:2 433:25 433:142 433:150 433:49 377:168 377:95 377:14 377:57 319:24 319:59
+            319:73 319:63 259:7 259:107 197:105 135:113 <nz c0 b1,2> 71:62 944:131 947:79 949:1 951:11 953:77
+            955:122 957:40 959:26 961:42 963:87 965:90 967:150 969:4 971:46 973:50 975:96 975:20 977:82 977:41
+            979:153 979:85 981:36 981:39 983:12 983:57 985:61 985:6 987:141 987:61 989:197 937:60 939:35 939:126
+            939:39 939:64 941:21 941:69 941:23 941:30 943:4 943:19 943:172 887:45 889:122 889:1 889:29 889:85
+            891:7 891:19 891:174 833:0 834:144 835:56 835:6 835:148 777:94 777:4 777:92 777:32 717:33 717:40
+            655:139 593:150 <nz c2 b1,2> 71:61 944:25 947:127 949:0 950:31 953:34 955:133 957:256 959:80 961:193
+            963:61 965:35 967:58 969:180 971:248 973:37 975:49 975:32 977:57 977:124 979:47 979:98 981:38 981:71
+            983:86 983:190 985:86 985:6 987:100 987:42 989:21 937:151 939:102 939:71 939:6 939:5 941:33 941:4
+            941:90 941:90 943:19 943:158 943:13 887:11 889:23 889:0 888:206 889:104 891:24 891:38 891:46 891:50
+            835:290 835:115 835:87 835:85 777:8 777:50 777:85 777:149 717:106 717:63 655:47 593:135
+            <nz c1 b2,2> 70:63 486:5 489:64 491:120 493:86 495:79 497:40 499:50 501:208 503:112 505:107 507:11
+            509:84 511:4 513:160 515:91 517:54 517:30 519:127 519:7 521:29 521:102 523:111 523:173 525:41 525:44
+            527:67 527:54 529:74 529:123 531:26 531:57 481:49 481:47 481:7 481:77 483:21 483:27 483:191 483:196
+            485:6 485:41 485:7 485:28 431:2 431:23 431:21 431:106 433:17 433:82 433:104 433:93 377:65 377:81
+            377:14 377:108 319:135 319:109 319:71 319:11 259:30 259:153 197:16 135:54 <nz c0 b2,2> 69:61 944:16
+            947:9 949:36 951:8 953:14 955:150 957:33 959:102 961:31 963:62 965:19 967:4 969:105 971:118 973:8
+            975:56 975:23 977:84 977:28 979:81 979:57 981:147 981:44 983:51 983:91 985:213 985:110 987:43 987:94
+            937:106 937:40 939:105 939:35 939:71 939:95 941:54 941:4 941:37 941:18 943:13 943:59 887:43 887:122
+            889:104 889:133 889:47 889:0 890:200 891:14 891:100 833:68 835:58 835:99 835:44 775:0 776:91 777:153
+            777:139 777:167 717:54 717:54 655:61 593:50 <nz c2 b2,2> 71:62 944:68 947:45 949:170 951:116 953:79
+            955:0 956:27 959:156 961:17 963:12 965:42 967:66 969:69 971:20 973:55 975:234 975:196 977:127 977:54
+            979:82 979:203 981:19 981:115 983:88 983:80 985:16 985:59 987:60 987:155 989:89 989:24 939:102
+            939:68 939:2 939:3 941:105 941:86 941:65 941:17 943:87 943:55 943:26 943:59 889:165 889:57 889:61
+            889:20 891:218 891:63 891:26 891:294 835:4 835:229 835:76 835:66 777:87 777:26 777:24 777:18 717:40
+            717:13 655:178 593:7 <nz c1 b3,2> 70:62 486:176 489:2 491:137 493:19 495:8 497:143 499:149 501:51
+            503:61 505:185 507:14 509:20 511:107 513:18 515:108 517:15 517:53 519:29 519:17 521:11 521:105 523:3
+            523:129 525:39 525:19 527:3 527:37 529:58 529:158 531:41 479:117 481:98 481:160 481:164 481:135
+            483:62 483:76 483:60 483:41 485:78 485:15 485:104 429:33 431:16 431:189 431:66 431:1 433:113 433:0
+            432:89 433:19 377:15 377:237 377:23 377:130 319:29 319:17 319:94 319:132 259:66 259:14 197:35 135:1
+            <nz c0 b3,2> 71:62 944:15 947:32 949:84 951:128 953:25 955:52 957:42 959:109 961:10 963:80 965:83
+            967:49 969:103 971:40 973:190 975:18 975:45 977:47 977:107 979:10 979:11 981:21 981:6 983:173 983:79
+            985:89 985:51 987:171 987:127 989:5 937:56 939:70 939:86 939:129 939:56 941:74 941:65 941:20 941:35
+            943:71 943:137 943:27 887:99 889:27 889:93 889:3 889:141 891:75 891:96 891:108 833:51 835:10 835:55
+            835:26 775:116 777:181 777:127 777:32 715:1 717:117 655:0 654:12 593:204 <nz c2 b3,2> 71:61 944:144
+            947:73 949:60 951:60 953:171 955:77 957:12 959:37 961:173 963:133 965:188 967:56 969:40 971:122
+            973:60 975:18 975:44 977:127 977:209 979:133 979:35 981:94 981:0 982:20 983:242 985:0 984:5 987:22
+            987:38 989:29 989:18 939:58 939:52 939:165 939:32 941:10 941:6 941:58 941:3 943:63 943:75 943:66
+            943:61 889:194 889:171 889:121 889:49 891:3 891:35 891:85 891:78 835:185 835:81 835:118 835:14
+            777:182 777:22 777:120 777:40 717:32 717:103 655:29 593:43 <nz c1 b4,2> 70:62 486:69 489:203 491:137
+            493:88 495:96 497:105 499:116 501:51 503:129 505:74 507:33 509:57 511:76 513:36 515:55 517:81 517:55
+            519:99 519:72 521:2 521:0 522:36 523:45 525:28 525:29 527:83 527:96 529:167 529:277 531:203 531:52
+            481:16 481:98 481:70 481:227 483:20 483:46 483:48 483:19 485:73 485:39 485:94 485:136 431:42 431:6
+            431:69 431:30 433:109 433:105 433:52 433:71 377:112 377:186 377:83 377:16 319:21 319:9 319:138
+            319:151 259:64 259:6 197:6 135:44 <nz c0 b4,2> 71:63 944:59 947:77 949:41 951:143 953:80 955:70
+            957:3 959:37 961:150 963:42 965:58 967:38 969:35 971:101 973:51 975:103 975:89 977:31 977:18 979:70
+            979:79 981:3 981:47 983:22 983:35 985:33 985:128 987:69 987:80 989:28 989:10 939:67 939:34 939:39
+            939:12 941:49 941:22 941:118 941:74 943:83 943:46 943:14 943:102 889:82 889:10 889:63 889:46 891:47
+            891:251 891:97 891:167 835:117 835:120 835:5 835:61 777:84 777:130 777:159 777:65 717:36 717:6
+            655:78 593:57 <nz c2 b4,2> 71:62 944:43 947:37 949:8 951:152 953:76 955:102 957:106 959:152 961:23
+            963:102 965:47 967:71 969:87 971:132 973:31 975:37 975:91 977:26 977:0 978:14 979:50 981:43 981:3
+            983:89 983:95 985:219 985:12 987:24 987:94 989:87 989:137 939:139 939:13 939:132 939:193 941:112
+            941:60 941:140 941:69 943:113 943:172 943:67 943:44 889:213 889:54 889:40 889:107 891:163 891:58
+            891:132 891:112 835:186 835:58 835:91 835:127 777:10 777:6 777:41 777:21 717:102 717:62 655:50
+            593:46 <nz c1 b5,2> 70:63 486:108 489:376 491:168 493:10 495:31 497:88 499:117 501:60 503:155 505:24
+            507:22 509:14 511:46 513:28 515:43 517:119 517:72 519:114 519:185 521:2 521:6 523:173 523:68 525:45
+            525:124 527:58 527:40 529:35 529:129 531:15 531:66 481:86 481:122 481:13 481:82 483:8 483:185 483:85
+            483:11 485:8 485:23 485:2 485:50 431:19 431:4 431:202 431:37 433:79 433:138 433:59 433:5 377:46
+            377:91 377:113 377:93 319:32 319:16 319:40 319:24 259:155 259:85 197:27 135:99 <nz c0 b5,2> 71:60
+            944:14 947:136 949:68 951:133 953:29 955:133 957:39 959:11 961:22 963:67 965:150 967:209 969:21
+            971:215 973:0 974:55 975:25 977:80 977:75 979:139 979:84 981:161 981:8 983:18 983:21 985:91 985:25
+            987:65 987:61 937:117 937:8 939:9 939:92 939:112 939:11 941:0 940:26 941:13 941:0 942:90 943:40
+            943:66 943:169 889:56 889:73 889:108 889:139 891:71 891:140 891:146 891:52 835:24 835:73 835:115
+            835:11 777:127 777:91 777:19 777:48 717:21 717:27 655:154 593:180 <nz c2 b5,2> 71:61 944:43 947:28
+            949:163 951:63 953:101 955:29 957:115 959:25 961:111 963:63 965:46 967:38 969:30 971:340 973:101
+            975:28 975:85 977:78 977:147 979:24 979:87 981:70 981:0 982:151 983:34 985:68 985:96 987:164 987:120
+            989:135 937:19 939:187 939:256 939:62 939:91 941:45 941:55 941:98 941:14 943:53 943:74 943:245
+            887:48 889:59 889:14 889:16 889:43 891:109 891:0 890:51 891:50 835:6 835:30 835:166 835:17 777:131
+            777:102 777:107 777:97 717:46 717:55 655:129 593:109 <nz c1 b0,3> 70:62 486:154 489:83 491:122
+            493:146 495:32 497:28 499:20 501:138 503:88 505:106 507:34 509:66 511:22 513:21 515:19 517:3 517:107
+            519:39 519:39 521:99 521:174 523:9 523:96 525:39 525:46 527:26 527:95 529:19 529:3 531:73 479:190
+            481:200 481:77 481:95 481:99 483:110 483:16 483:136 483:180 485:14 485:40 485:45 429:211 431:151
+            431:75 431:2 431:18 433:27 433:4 433:109 375:51 377:106 377:197 377:65 317:57 319:76 319:104 319:104
+            257:23 259:78 197:29 135:63 <nz c0 b0,3> 71:62 944:44 947:41 949:136 951:55 953:79 955:107 957:74
+            959:24 961:62 963:17 965:150 967:89 969:32 971:55 973:128 975:69 975:45 977:0 976:241 979:75 979:67
+            981:147 981:106 983:29 983:107 985:30 985:57 987:48 987:22 989:109 989:24 939:10 939:77 939:10
+            939:42 941:65 941:44 941:59 941:22 943:12 943:73 943:161 943:70 889:2 889:32 889:37 889:34 891:159
+            891:51 891:103 891:83 835:7 835:25 835:77 835:10 777:26 777:11 777:160 777:11 717:87 717:16 655:75
+            593:14 <nz c2 b0,3> 71:60 944:9 947:65 949:158 951:152 953:28 955:21 957:75 959:216 961:92 963:0
+            964:104 967:48 969:72 971:1 973:20 975:2 975:0 976:91 977:37 979:55 979:22 981:84 981:71 983:98
+            983:98 985:131 985:44 987:9 987:115 989:67 937:62 939:92 939:38 939:16 939:93 941:38 941:269 941:20
+            941:79 943:72 943:106 943:48 887:151 889:19 889:8 889:34 889:23 891:106 891:146 891:71 833:104 835:0
+            834:43 835:115 835:113 777:160 777:103 777:184 777:21 717:146 717:2 655:104 593:161
+            <nz c1 b1,3> 70:63 486:115 489:68 491:57 493:153 495:39 497:68 499:33 501:149 503:64 505:71 507:38
+            509:114 511:53 513:175 515:24 517:37 517:52 519:157 519:79 521:20 521:85 523:31 523:85 525:80 525:13
+            527:64 527:11 529:14 529:80 531:123 531:95 481:94 481:72 481:55 481:18 483:105 483:139 483:82
+            483:136 485:48 485:99 485:161 485:17 431:2 431:83 431:185 431:17 433:18 433:114 433:24 433:21
+            377:137 377:90 377:172 377:23 319:67 319:109 319:59 319:215 259:9 259:85 197:12 135:74
+            <nz c0 b1,3> 71:62 944:134 947:132 949:28 951:52 953:17 955:2 957:143 959:129 961:62 963:35 965:18
+            967:100 969:42 971:115 973:111 975:215 975:150 977:56 977:10 979:133 979:74 981:17 981:53 983:42
+            983:68 985:43 985:127 987:85 987:8 989:35 937:21 939:45 939:117 939:78 939:35 941:119 941:89 941:163
+            941:8 943:127 943:76 943:106 887:8 889:32 889:65 889:97 889:28 891:170 891:101 891:0 890:111 835:30
+            835:88 835:124 835:7 777:94 777:197 777:7 777:76 717:27 717:17 655:25 593:102 <nz c2 b1,3> 69:62
+            944:9 947:62 949:156 951:6 953:8 955:77 957:33 959:209 961:46 963:23 965:93 967:0 968:127 971:161
+            973:175 975:188 975:85 977:169 977:47 979:126 979:113 981:25 981:55 983:116 983:22 985:128 985:53
+            987:37 987:6 989:108 989:66 939:10 939:122 939:2 939:1 941:36 941:120 941:40 941:110 943:29 943:69
+            943:95 943:99 889:13 889:77 889:55 889:192 891:63 891:8 891:174 891:64 835:208 835:6 835:68 835:168
+            777:9 777:43 777:4 777:75 717:10 717:89 655:115 593:33 <nz c1 b2,3> 70:61 486:133 489:84 491:19
+            493:19 495:34 497:30 499:45 501:215 503:152 505:106 507:84 509:62 511:5 513:56 515:138 517:12 517:48
+            519:111 519:57 521:11 521:2 523:0 522:0 524:169 525:101 527:7 527:50 529:99 529:52 531:234 531:104
+            481:237 481:150 481:90 481:84 483:16 483:96 483:46 483:166 485:73 485:134 485:23 485:52 431:70
+            431:101 431:180 431:94 433:125 433:22 433:60 433:24 377:18 377:92 377:48 377:26 319:18 319:75 319:36
+            319:50 259:149 259:34 197:48 135:170 <nz c0 b2,3> 71:62 944:101 947:208 949:38 951:85 953:3 955:104
+            957:22 959:37 961:6 963:1 965:36 967:17 969:81 971:120 973:37 975:186 975:6 977:26 977:29 979:59
+            979:48 981:46 981:211 983:83 983:60 985:140 985:191 987:44 987:55 989:66 937:29 939:81 939:68
+            939:131 939:42 941:120 941:56 941:173 941:71 943:32 943:158 943:18 887:58 889:118 889:26 889:72
+            889:169 891:0 890:90 891:8 891:68 835:25 835:29 835:46 835:12 777:45 777:32 777:29 777:95 717:62
+            717:48 655:24 593:30 <nz c2 b2,3> 71:60 944:5 947:54 949:114 951:35 953:68 955:43 957:181 959:95
+            961:151 963:196 965:91 967:172 969:68 971:118 973:5 975:64 975:52 977:0 976:39 979:1 979:35 981:159
+            981:111 983:47 983:21 985:49 985:130 987:24 987:71 937:46 937:10 939:64 939:68 939:1 939:23 941:8
+            941:5 941:52 941:84 943:3 943:49 887:171 887:14 889:22 889:0 888:13 889:74 891:205 891:82 891:88
+            833:83 835:95 835:63 835:47 775:53 777:121 777:10 777:17 715:64 717:145 655:0 654:116 593:156
+            <nz c1 b3,3> 70:63 486:74 489:138 491:35 493:126 495:304 497:73 499:6 501:70 503:1 505:75 507:28
+            509:95 511:1 513:90 515:202 517:44 517:71 519:86 519:30 521:97 521:52 523:122 523:161 525:16 525:62
+            527:85 527:59 529:137 529:24 531:88 531:103 481:33 481:129 481:102 481:31 483:85 483:36 483:34
+            483:31 485:70 485:3 485:70 485:63 431:24 431:146 431:2 431:128 433:88 433:72 433:98 433:10 377:226
+            377:72 377:109 377:88 319:65 319:9 319:87 319:195 259:117 259:10 197:158 135:36 <nz c0 b3,3> 71:63
+            944:46 947:25 949:1 951:25 953:1 955:65 957:18 959:66 961:84 963:123 965:100 967:165 969:27 971:57
+            973:6 975:25 975:13 977:68 977:86 979:48 979:83 981:62 981:99 983:112 983:32 985:65 985:8 987:3
+            987:122 989:80 989:53 939:19 939:127 939:17 939:100 941:34 941:33 941:97 941:15 943:52 943:123
+            943:80 943:146 889:75 889:34 889:1 889:106 891:70 891:172 891:44 891:37 835:51 835:177 835:95 835:43
+            777:25 777:117 777:1 777:10 717:47 717:71 655:32 593:28 <nz c2 b3,3> 69:63 944:150 947:144 949:116
+            951:53 953:57 955:61 957:26 959:158 961:22 963:53 965:113 967:163 969:114 971:24 973:206 975:42
+            975:5 977:21 977:93 979:114 979:50 981:11 981:70 983:43 983:79 985:28 985:121 987:43 987:136 989:54
+            989:133 939:41 939:128 939:152 939:123 941:4 941:245 941:84 941:81 943:64 943:124 943:22 943:37
+            889:33 889:139 889:68 889:54 891:9 891:10 891:10 891:102 835:125 835:180 835:39 835:55 777:61 777:3
+            777:73 777:99 717:91 717:171 655:22 593:77 <nz c1 b4,3> 70:62 486:35 489:31 491:45 493:72 495:78
+            497:95 499:131 501:28 503:102 505:65 507:137 509:185 511:58 513:126 515:119 517:72 517:102 519:2
+            519:111 521:82 521:75 523:73 523:215 525:108 525:104 527:0 526:48 529:10 529:5 531:122 531:99 481:42
+            481:34 481:43 481:91 483:16 483:74 483:17 483:83 485:190 485:203 485:60 485:35 431:15 431:87 431:12
+            431:97 433:14 433:15 433:142 433:84 377:28 377:45 377:110 377:40 319:98 319:135 319:6 319:219 259:81
+            259:143 197:61 135:7 <nz c0 b4,3> 71:61 944:104 947:51 949:17 951:50 953:41 955:19 957:133 959:130
+            961:83 963:33 965:66 967:61 969:68 971:74 973:117 975:86 975:100 977:109 977:41 979:38 979:1 981:73
+            981:0 982:179 983:16 985:46 985:14 987:158 987:28 989:37 937:21 939:30 939:41 939:54 939:72 941:38
+            941:97 941:115 941:36 943:32 943:0 942:30 943:103 889:94 889:166 889:154 889:71 891:42 891:41 891:52
+            891:64 835:4 835:158 835:77 835:87 777:64 777:37 777:8 777:12 717:176 717:113 655:78 593:38
+            <nz c2 b4,3> 71:62 944:54 947:208 949:142 951:149 953:180 955:8 957:29 959:56 961:59 963:50 965:255
+            967:205 969:108 971:79 973:141 975:29 975:43 977:84 977:51 979:114 979:91 981:103 981:21 983:22
+            983:29 985:111 985:92 987:10 987:24 989:65 937:10 939:160 939:1 939:71 939:119 941:9 941:126 941:219
+            941:113 943:228 943:13 943:23 887:63 889:57 889:118 889:31 889:0 890:25 891:85 891:26 891:153 835:26
+            835:41 835:84 835:146 777:1 777:21 777:80 777:83 717:10 717:200 655:99 593:94 <nz c1 b5,3> 70:63
+            486:12 489:91 491:25 493:4 495:115 497:186 499:40 501:46 503:141 505:21 507:59 509:94 511:89 513:9
+            515:14 517:150 517:56 519:113 519:124 521:67 521:102 523:79 523:58 525:111 525:16 527:53 527:16
+            529:126 529:42 531:161 531:111 481:130 481:25 481:2 481:92 483:73 483:122 483:66 483:48 485:67
+            485:113 485:50 485:22 431:21 431:142 431:94 431:79 433:25 433:74 433:10 433:10 377:32 377:25 377:81
+            377:22 319:109 319:107 319:91 319:118 259:58 259:17 197:32 135:150 <nz c0 b5,3> 69:62 944:109 947:12
+            949:121 951:18 953:83 955:34 957:26 959:199 961:8 963:71 965:29 967:18 969:11 971:116 973:107 975:50
+            975:74 977:49 977:88 979:119 979:44 981:12 981:188 983:57 983:90 985:155 985:45 987:126 987:0 988:38
+            989:4 939:18 939:11 939:38 939:92 941:114 941:49 941:22 941:6 943:53 943:16 943:30 943:26 889:44
+            889:134 889:44 889:85 891:149 891:72 891:24 891:121 835:15 835:198 835:14 835:182 777:56 777:30
+            777:59 777:31 717:69 717:32 655:163 593:47 <nz c2 b5,3> 71:62 944:84 947:58 949:43 951:129 953:105
+            955:35 957:122 959:92 961:55 963:60 965:63 967:43 969:87 971:58 973:63 975:133 975:4 977:61 977:9
+            979:49 979:32 981:195 981:107 983:89 983:168 985:0 984:181 987:133 987:188 989:40 989:111 939:4
+            939:125 939:123 939:98 941:39 941:68 941:79 941:188 943:12 943:6 943:25 943:205 889:37 889:127
+            889:220 889:199 891:19 891:69 891:25 891:16 835:110 835:47 835:54 835:122 777:95 777:149 777:31
+            777:35 717:64 717:2 655:50 593:58
+          }
+        }
+      }
+      align
+    }
+  }
+}

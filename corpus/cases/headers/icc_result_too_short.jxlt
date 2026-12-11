@@ -1,0 +1,71 @@
+# expect: error decode
+# purpose: ICC stream whose commands produce fewer bytes than osize: Invalid result size
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 3 ratio: 3 }
+  ImageMetadata {
+ all_default: false
+ extra_fields: false
+ BitDepth { floating_point_sample: false bits_per_sample: 8 }
+ modular_16_bit_buffer_sufficient: true
+ num_extra_channels: 0
+
+ xyb_encoded: false
+ ColorEncoding { all_default: false want_icc: true color_space: 0 }
+ extensions: 0
+}
+  CustomTransformData { all_default: true }
+  ICC {
+  enc_size: U64 138
+  $icc %code { ctxs=41 hybrid=(8,0,0) map=[0*41] log_alpha=8 }
+  %symbols $icc {
+   0:144 0:3 0:3 0:0 0:1 0:4 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0
+   0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0
+   0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0
+   0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0
+   0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0
+   0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0
+   0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0
+   0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0
+   0:0 19:0 19:0 19:0 19:0 19:0 19:97 17:98 1:99 1:100
+  }
+ }
+  align
+  Frame {
+ FrameHeader {
+  all_default: false
+  frame_type: 0 is_modular: true flags: 0 do_ycbcr: false upsampling: 1
+  group_size_shift: 1
+  Passes { num_passes: 1 }
+  custom_size_or_origin: false
+  BlendingInfo { mode: 0 }
+  is_last: true
+  name_length: 0
+  LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+  extensions: 0
+ }
+ TOC { permuted: false align entry: =bytes($all) align }
+ $all All {
+  LfGlobal {
+   LfChannelDequantization { all_default: u1 true }
+   GlobalModular {
+    has_global_tree: u1 true
+    MaTree {
+     $tall %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+     %symbols $tall { 1:0 2:0 3:0 4:0 5:0 }
+    }
+    $dall %code { ctxs=1 hybrid=(4,1,0) }
+    GroupHeader {
+     use_global_tree: u1 true
+     WPHeader { all_default: u1 true }
+     num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+    }
+    %symbols $dall ctx=0 { zz(60) zz(77) zz(94) zz(111) zz(128) zz(145) zz(162) zz(70) zz(87) zz(104) zz(121) zz(138) zz(155) zz(172) zz(80) zz(97) zz(114) zz(131) zz(148) zz(165) zz(62) zz(90) zz(107) zz(124) zz(141) zz(158) zz(175) zz(72) zz(100) zz(117) zz(134) zz(151) zz(168) zz(65) zz(82) zz(110) }
+   }
+  }
+  align
+ }
+}
+}

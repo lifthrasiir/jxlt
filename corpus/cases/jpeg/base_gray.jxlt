@@ -1,0 +1,481 @@
+# expect: ok 32x24 frames=1 hash=2ddb0ce880d29b3b
+# purpose: grayscale baseline JPEG (single component, is_gray in jbrd)
+%jxlt 1
+%prelude "jxl-2024"
+%output file
+%stream file {
+  @0 $box0 Box <type="JXL "> {
+    size: =bytes($box0)
+    type: "JXL "
+    x"0d0a870a"
+  }
+  @12 $box1 Box <type="ftyp"> {
+    size: =bytes($box1)
+    type: "ftyp"
+    x"6a786c20 00000000 6a786c20"
+  }
+  @32 $box2 Box <type="jxlp"> {
+    size: =bytes($box2)
+    type: "jxlp"
+    index: 0x0
+    %splice cs[0, 7]
+  }
+  @51 $box3 Box <type="jbrd"> {
+    size: =bytes($box3)
+    type: "jbrd"
+    x"c10d2008 2d030200 848090ab 4a000040 c851d982 a138ff27 888c11ca 38a714b4"
+    x"1f214398 a50e32cc 40e90e35 581f329c 7ccc8043 0e2a2c72 d0b003db 470dfdfb"
+    x"23cb1c76 dc8186a2 fb5f8c71 c624976c f2c928a7 3c33cd35 db7c33ce 390b3d34"
+    x"d1451b7d 34d2494b 3d35d555 5b7d35d6 598b3d36 d9659b7d 36da69cb 3d37dd75"
+    x"db7d37de 790b3e38 e1851b7e 38e28947 2ef9e494 576ef9e5 98671eba e8a3935e"
+    x"bae9a7a3 9e7aecb2 cf4e7bed b6df8e7b eec10b3f 3cf1c51b 7f3cf2c9 472ffdf4"
+    x"d4576ffd f5d8670f 7ef8e28f 4f7ef9e6 9f8f7efa f0c72fff fcf4d76f fffdf8e7"
+    x"ff0ff003 0000000b 0880e000 104a4649 46000101 00000100 01000003"
+  }
+  @311 $box4 Box <type="jxlp"> {
+    size: =bytes($box4)
+    type: "jxlp"
+    index: 0x80000001 <last>
+    %splice cs[7, end]
+  }
+}
+%stream cs {
+  signature: x"ff0a"
+  @2 SizeHeader <file=@46> {
+    small: true
+    ysize_div8_minus_1: 2
+    ratio: 3 <4:3 xsize=32>
+  }
+  @3.1 ImageMetadata <file=@47.1> {
+    all_default: false
+    extra_fields: false
+    @3.3 BitDepth <file=@47.3> {
+      floating_point_sample: false
+      bits_per_sample: 8
+    }
+    modular_16_bit_buffer_sufficient: true
+    num_extra_channels: 0
+    xyb_encoded: false
+    @4.2 ColorEncoding <file=@48.2> {
+      all_default: false
+      want_icc: false
+      color_space: 1 <Gray>
+      white_point: 1 <D65>
+      @5 CustomTransferFunction {
+        have_gamma: false
+        transfer_function: 13 <sRGB>
+      }
+      rendering_intent: 1 <Relative>
+    }
+    extensions: 0
+  }
+  @6.3 CustomTransformData <file=@50.3> {
+    all_default: true
+  }
+  align
+  @7 Frame <file=@323> {
+    @7 FrameHeader <file=@323> {
+      all_default: false
+      frame_type: 0 <Regular>
+      is_modular: false
+      flags: 128
+      do_ycbcr: true
+      @8.7 YCbCrChromaSubsampling {
+        channel_mode: 0
+        channel_mode: 0
+        channel_mode: 0
+      }
+      upsampling: 1
+      @9.7 Passes {
+        num_passes: 1
+      }
+      custom_size_or_origin: false
+      @10.2 BlendingInfo {
+        mode: 0 <Replace>
+      }
+      is_last: true
+      name_length: 0
+      @10.7 LoopFilter {
+        all_default: false
+        gab: false
+        epf_iters: 0
+        extensions: 0
+      }
+      extensions: 0
+    }
+    @11.7 TOC <file=@327.7> {
+      permuted: false
+      align
+      entry: =bytes($f0s0)
+      align
+    }
+    @14 $f0s0 All <file=@330> {
+      @14 LfGlobal {
+        @14 LfChannelDequantization {
+          all_default: u1 false
+          m_lf_unscaled: F16 0.501953125
+          m_lf_unscaled: F16 0.501953125
+          m_lf_unscaled: F16 0.501953125
+        }
+        @20.1 Quantizer {
+          global_scale: U32[u11+1 | u11+2049 | u12+4097 | u16+8193] 65536
+          quant_lf: U32[16 | u5+1 | u8+1 | u16+1] 1
+        }
+        @23.2 HfBlockContext {
+          use_default: u1 false
+          nb_lf_thr: u4 0
+          nb_lf_thr: u4 0
+          nb_lf_thr: u4 0
+          nb_qf_thr: u4 0
+          @25.3 ContextMap {
+            is_simple: true
+            nbits: 1
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 1
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 1
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0
+            cluster: u1 0 <map=[0*13 1 0*12 1 0*12]>
+          }
+        }
+        @30.5 LfChannelCorrelation {
+          all_default: u1 false
+          colour_factor: U32[84 | 256 | u8+2 | u16+258] 84
+          base_correlation_x: F16 0.0
+          base_correlation_b: F16 0.0
+          x_factor_lf: u8 128
+          b_factor_lf: u8 128
+        }
+        @37 GlobalModular {
+          has_global_tree: u1 true
+          @37.1 MaTree {
+            $e0 %code { ctxs=6 hybrid=(4,2,0) map=[0*6] prefix }
+            %symbols $e0 {
+              <property=1> 1:2 <splitval> 0:4 <property=1> 1:2 <splitval> 0:6 <leaf> 1:0 <predictor> 2:6
+              <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0 <leaf> 1:0 <predictor> 2:5 <offset> 3:0 <mul_log> 4:0
+              <mul_bits> 5:0 <leaf> 1:0 <predictor> 2:0 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0
+            }
+          }
+          $e1 %code frozen { ctxs=3 hybrid=(4,2,0) map=[0 1 0] log_alpha=7 hist[0]=[3392 64 0*12 64 0*5 64 128 128 64 0 0 64 128] hist[1]=[256 256 320 256 512 128 256 128 256 64 256 0 256 0 256 0 512 256 64 64] } {
+            @46.7 EntropyCode <ctxs=3> {
+              lz77_enabled: false
+              @47 ContextMap {
+                is_simple: true
+                nbits: 1
+                cluster: u1 0
+                cluster: u1 1
+                cluster: u1 0 <map=[0 1 0]>
+              }
+              use_prefix_code: false
+              log_alpha_size_minus_5: 2
+              @48.1 HybridUintConfig {
+                split_exponent: u3 4
+                msb_in_token: u3 2
+                lsb_in_token: u2 0
+              }
+              @49.1 HybridUintConfig {
+                split_exponent: u3 4
+                msb_in_token: u3 2
+                lsb_in_token: u2 0
+              }
+              @50.1 AnsHistogram {
+                is_simple: false
+                is_flat: false
+                shift: b"0" <0>
+                alphabet_size_minus_3: b"10011001" <25>
+                logcount: b"101" <8>
+                logcount: b"010" <7>
+                logcount: b"10001" <0>
+                logcount: b"1000001" <13>
+                repeat_minus_4: b"101011" <7>
+                logcount: b"010" <7>
+                logcount: b"10001" <0>
+                logcount: b"1000001" <13>
+                repeat_minus_4: b"0" <0>
+                logcount: b"010" <7>
+                logcount: b"101" <8>
+                logcount: b"101" <8>
+                logcount: b"010" <7>
+                logcount: b"10001" <0>
+                logcount: b"10001" <0>
+                logcount: b"010" <7>
+                logcount: b"101" <8> <dist=[3392 64 0*12 64 0*5 64 128 128 64 0 0 64 128]>
+              }
+              @60 AnsHistogram {
+                is_simple: false
+                is_flat: false
+                shift: b"0" <0>
+                alphabet_size_minus_3: b"10011000" <17>
+                logcount: b"011" <9>
+                logcount: b"011" <9>
+                logcount: b"000" <10>
+                logcount: b"011" <9>
+                logcount: b"000" <10>
+                logcount: b"101" <8>
+                logcount: b"011" <9>
+                logcount: b"101" <8>
+                logcount: b"011" <9>
+                logcount: b"010" <7>
+                logcount: b"011" <9>
+                logcount: b"10001" <0>
+                logcount: b"011" <9>
+                logcount: b"10001" <0>
+                logcount: b"011" <9>
+                logcount: b"10001" <0>
+                logcount: b"000" <10>
+                logcount: b"011" <9>
+                logcount: b"010" <7>
+                logcount: b"010" <7> <dist=[256 256 320 256 512 128 256 128 256 64 256 0 256 0 256 0 512 256 64 64]>
+              }
+            }
+          }
+        }
+      }
+      @69.5 LfGroup <group=0> {
+        @69.5 LfCoefficients {
+          extra_precision: u2 0
+          @69.7 GroupHeader {
+            use_global_tree: u1 true
+            @70 WPHeader {
+              all_default: u1 true
+            }
+            num_transforms: U32[0 | 1 | u4+2 | u8+18] 0 <channels=[4x3 4x3 4x3] meta=0>
+          }
+          %symbols $e1 ctx=0 {
+            <Channel 0 4x3>
+            127 56 42 52 116 1 37 14 42 42 107 55
+            <Channel 1 4x3>
+            0 0 0 0 0 0 0 0 0 0 0 0
+            <Channel 2 4x3>
+            0 0 0 0 0 0 0 0 0 0 0 0
+          }
+        }
+        @86.4 HfMetadata {
+          nb_blocks: u4 11 <count=12>
+          @87 GroupHeader {
+            use_global_tree: u1 true
+            @87.1 WPHeader {
+              all_default: u1 true
+            }
+            num_transforms: U32[0 | 1 | u4+2 | u8+18] 0 <channels=[1x1/3,3 1x1/3,3 12x2 4x3] meta=0>
+          }
+          %symbols $e1 ctx=2 {
+            <Channel 0 1x1>
+            0
+            <Channel 1 1x1>
+            0
+            <Channel 2 12x2>
+            0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+            <Channel 3 4x3>
+            0 0 0 0 0 0 0 0 0 0 0 0
+          }
+        }
+      }
+      @91.4 HfGlobal {
+        @91.4 DequantMatrices {
+          all_default: u1 false
+          @91.5 QuantEncoding <table=0> {
+            mode: u3 7 <RAW>
+            qtable_den: F16 0.0004901885986328125
+            @94 GroupHeader {
+              use_global_tree: u1 true
+              @94.1 WPHeader {
+                all_default: u1 true
+              }
+              num_transforms: U32[0 | 1 | u4+2 | u8+18] 0 <channels=[8x8 8x8 8x8] meta=0>
+            }
+            %symbols $e1 ctx=1 {
+              <Channel 0 8x8>
+              16 3 2 0 4 6 26 22 3 0 0 4 4 12 14 20 1 4 2 4 16 18 14 4 6 4 4 6 18 8 10 2 8 2 14 12 12 14 16 8 16
+              18 0 30 22 5 18 21 12 2 10 7 2 10 1 4 10 5 9 3 7 4 4 1
+              <Channel 1 8x8>
+              16 3 2 0 4 6 26 22 3 0 0 4 4 12 14 20 1 4 2 4 16 18 14 4 6 4 4 6 18 8 10 2 8 2 14 12 12 14 16 8 16
+              18 0 30 22 5 18 21 12 2 10 7 2 10 1 4 10 5 9 3 7 4 4 1
+              <Channel 2 8x8>
+              16 3 2 0 4 6 26 22 3 0 0 4 4 12 14 20 1 4 2 4 16 18 14 4 6 4 4 6 18 8 10 2 8 2 14 12 12 14 16 8 16
+              18 0 30 22 5 18 21 12 2 10 7 2 10 1 4 10 5 9 3 7 4 4 1
+            }
+          }
+          @201 QuantEncoding <table=1> {
+            mode: u3 0 <Library>
+          }
+          @201.3 QuantEncoding <table=2> {
+            mode: u3 0 <Library>
+          }
+          @201.6 QuantEncoding <table=3> {
+            mode: u3 0 <Library>
+          }
+          @202.1 QuantEncoding <table=4> {
+            mode: u3 0 <Library>
+          }
+          @202.4 QuantEncoding <table=5> {
+            mode: u3 0 <Library>
+          }
+          @202.7 QuantEncoding <table=6> {
+            mode: u3 0 <Library>
+          }
+          @203.2 QuantEncoding <table=7> {
+            mode: u3 0 <Library>
+          }
+          @203.5 QuantEncoding <table=8> {
+            mode: u3 0 <Library>
+          }
+          @204 QuantEncoding <table=9> {
+            mode: u3 0 <Library>
+          }
+          @204.3 QuantEncoding <table=10> {
+            mode: u3 0 <Library>
+          }
+          @204.6 QuantEncoding <table=11> {
+            mode: u3 0 <Library>
+          }
+          @205.1 QuantEncoding <table=12> {
+            mode: u3 0 <Library>
+          }
+          @205.4 QuantEncoding <table=13> {
+            mode: u3 0 <Library>
+          }
+          @205.7 QuantEncoding <table=14> {
+            mode: u3 0 <Library>
+          }
+          @206.2 QuantEncoding <table=15> {
+            mode: u3 0 <Library>
+          }
+          @206.5 QuantEncoding <table=16> {
+            mode: u3 0 <Library>
+          }
+        }
+        @207 HfPass <pass=0> {
+          used_orders: U32[95 | 19 | 0 | u13] 0x0
+          $e2 %code frozen { ctxs=990 hybrid=(4,2,0) map=[0*990] log_alpha=7 hist[0]=[1760 512 512 128*4 64 16 8 64 64 32*4 128 64 64 32 64 8 32 16*3 0 8 8] } {
+            @207.2 EntropyCode <ctxs=990> {
+              lz77_enabled: false
+              @207.3 ContextMap {
+                is_simple: true
+                nbits: 0 <map=[0*990]>
+              }
+              use_prefix_code: false
+              log_alpha_size_minus_5: 2
+              @208.1 HybridUintConfig {
+                split_exponent: u3 4
+                msb_in_token: u3 2
+                lsb_in_token: u2 0
+              }
+              @209.1 AnsHistogram {
+                is_simple: false
+                is_flat: false
+                shift: b"0" <0>
+                alphabet_size_minus_3: b"10010101" <26>
+                logcount: b"000" <10>
+                logcount: b"000" <10>
+                logcount: b"000" <10>
+                logcount: b"101" <8>
+                logcount: b"101" <8>
+                logcount: b"101" <8>
+                logcount: b"101" <8>
+                logcount: b"010" <7>
+                logcount: b"1110" <5>
+                logcount: b"1001" <4>
+                logcount: b"010" <7>
+                logcount: b"010" <7>
+                logcount: b"001" <6>
+                logcount: b"001" <6>
+                logcount: b"001" <6>
+                logcount: b"001" <6>
+                logcount: b"101" <8>
+                logcount: b"010" <7>
+                logcount: b"010" <7>
+                logcount: b"001" <6>
+                logcount: b"010" <7>
+                logcount: b"1001" <4>
+                logcount: b"001" <6>
+                logcount: b"1110" <5>
+                logcount: b"1110" <5>
+                logcount: b"1110" <5>
+                logcount: b"10001" <0>
+                logcount: b"1001" <4>
+                logcount: b"1001" <4> <dist=[1760 512 512 128*4 64 16 8 64 64 32*4 128 64 64 32 64 8 32 16*3 0 8 8]>
+              }
+            }
+          }
+        }
+      }
+      @222.5 PassGroup <pass=0 group=0> {
+        @222.5 HfCoefficients {
+          %symbols $e2 {
+            <nz c1 b0,0> 40:27 434:51 437:17 439:17 441:26 443:24 445:7 447:19 393:14 395:12 397:1 399:13 401:3
+            403:10 405:8 407:1 351:3 351:1 353:10 353:2 295:1 295:0 296:0 296:1 299:3 299:2 239:2 239:0 240:0
+            240:0 242:1 181:0 182:2 121:0 120:0 120:0 122:0 122:0 122:0 122:0 124:0 124:2 <nz c0 b0,0> 41:0
+            <nz c2 b0,0> 41:0 <nz c1 b1,0> 34:19 378:19 381:35 383:6 385:15 387:22 389:4 391:0 392:6 337:0 338:1
+            341:0 342:1 345:5 347:4 289:3 291:4 291:1 293:1 231:0 232:0 232:1 235:0 234:1 175:2 113:0 114:0
+            114:0 116:0 116:0 118:0 118:0 120:2 <nz c0 b1,0> 1:0 <nz c2 b1,0> 1:0 <nz c1 b2,0> 26:20 378:23
+            381:15 383:0 384:6 387:11 389:2 391:20 393:5 395:10 339:3 341:10 343:1 345:6 287:2 289:0 290:1 291:0
+            292:0 292:7 295:2 233:0 234:0 234:2 237:3 175:0 176:1 115:0 116:0 116:0 118:0 118:0 120:2
+            <nz c0 b2,0> 1:0 <nz c2 b2,0> 1:0 <nz c1 b3,0> 28:33 486:117 437:89 439:11 441:14 443:26 445:6 447:5
+            449:0 450:38 453:1 455:5 457:1 459:16 461:15 407:4 409:6 409:5 411:7 411:4 413:3 413:1 415:0 414:2
+            359:1 359:4 361:5 361:4 303:0 302:1 305:1 305:0 306:2 307:1 245:0 244:4 247:0 246:0 246:0 246:0
+            248:0 248:0 248:0 248:0 250:0 250:0 250:0 250:1 191:2 129:0 128:0 128:0 130:1 <nz c0 b3,0> 1:0
+            <nz c2 b3,0> 1:0 <nz c1 b0,1> 34:28 434:1 437:63 439:23 441:7 443:13 445:18 447:8 449:24 395:18
+            397:7 399:4 401:5 403:7 405:10 407:0 408:5 409:5 353:1 353:1 355:2 355:0 356:0 356:4 299:6 299:2
+            301:1 301:0 302:2 241:0 242:0 242:2 245:1 183:1 121:0 120:0 122:0 122:0 122:0 122:0 124:0 124:0
+            124:1 <nz c0 b0,1> 1:0 <nz c2 b0,1> 1:0 <nz c1 b1,1> 32:16 378:1 381:6 383:12 385:1 329:7 331:6
+            333:4 335:1 277:2 279:2 281:0 282:1 285:6 225:0 226:1 229:3 167:4 107:0 106:0 108:0 108:0 110:2
+            <nz c0 b1,1> 1:0 <nz c2 b1,1> 1:0 <nz c1 b2,1> 26:15 378:1 381:10 383:1 327:1 329:5 331:1 333:0
+            334:0 336:2 279:0 280:2 283:1 285:1 287:2 227:0 228:2 229:1 169:0 168:0 170:0 170:0 172:2 111:2
+            <nz c0 b2,1> 1:0 <nz c2 b2,1> 1:0 <nz c1 b3,1> 32:35 486:60 489:33 491:16 441:17 443:26 445:6 447:17
+            449:6 451:16 453:2 455:0 456:1 459:5 461:6 463:6 465:3 409:3 411:3 411:3 413:3 413:1 415:3 415:2
+            417:6 359:0 360:3 361:0 362:0 362:0 364:1 365:0 366:2 367:2 307:1 307:0 308:2 309:2 309:0 308:1
+            249:0 248:2 249:0 248:0 250:0 250:2 189:0 188:0 190:2 129:0 128:0 128:0 130:0 130:0 130:0 130:0
+            132:0 132:2 <nz c0 b3,1> 1:0 <nz c2 b3,1> 1:0 <nz c1 b0,2> 36:28 434:75 437:83 439:24 441:72 443:13
+            445:14 447:18 449:11 395:18 397:13 399:13 401:11 403:15 405:6 407:0 408:7 409:6 353:0 352:10 355:2
+            355:2 357:0 356:4 299:1 299:4 301:0 300:1 303:0 302:0 304:0 304:0 306:0 306:3 245:1 245:0 246:0
+            246:2 185:0 184:1 125:0 124:0 124:0 124:0 126:0 126:0 126:2 <nz c0 b0,2> 1:0 <nz c2 b0,2> 1:0
+            <nz c1 b1,2> 30:32 434:135 437:44 439:49 441:29 443:54 445:5 447:9 449:20 451:7 453:5 455:4 457:18
+            403:22 405:3 407:5 409:17 409:7 411:12 411:0 412:2 413:2 357:0 356:2 359:7 359:4 361:0 360:0 362:0
+            362:0 364:1 305:3 307:0 306:0 306:0 306:0 308:0 308:1 309:0 308:1 311:4 249:0 248:0 248:0 250:1
+            251:0 250:2 189:0 190:1 129:0 128:0 128:0 130:2 <nz c0 b1,2> 1:0 <nz c2 b1,2> 1:0 <nz c1 b2,2> 32:19
+            378:12 381:6 383:2 385:5 387:14 389:0 390:6 393:1 337:2 339:0 340:11 343:3 345:0 346:4 289:0 290:4
+            291:5 293:2 293:2 233:2 233:0 234:1 173:2 113:0 112:0 114:0 114:0 116:0 116:0 118:0 118:0 120:1
+            <nz c0 b2,2> 1:0 <nz c2 b2,2> 1:0 <nz c1 b3,2> 34:22 434:48 437:37 383:28 385:11 387:4 389:3 391:10
+            393:10 395:16 397:5 341:12 343:4 345:1 347:2 289:1 291:1 291:2 293:0 292:1 233:1 233:2 173:1 111:0
+            112:1 <nz c0 b3,2> 1:0 <nz c2 b3,2> 1:0
+          }
+        }
+      }
+      align
+    }
+  }
+}

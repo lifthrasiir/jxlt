@@ -1,0 +1,89 @@
+# expect: ok 4x3 frames=1 hash=89f5febd67bb491f
+# purpose: ICC stream where bulk runs use kCommandShuffle4
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 3 ratio: 3 }
+  ImageMetadata {
+ all_default: false
+ extra_fields: false
+ BitDepth { floating_point_sample: false bits_per_sample: 8 }
+ modular_16_bit_buffer_sufficient: true
+ num_extra_channels: 0
+
+ xyb_encoded: false
+ ColorEncoding { all_default: false want_icc: true color_space: 0 }
+ extensions: 0
+}
+  CustomTransformData { all_default: true }
+  ICC {
+  enc_size: U64 421
+  $icc %code { ctxs=41 hybrid=(8,0,0) map=[0*41] log_alpha=8 }
+  %symbols $icc {
+   0:184 0:4 0:38 0:11 0:208 0:252 0:1 0:80 0:4 0:5 0:3 0:203 0:236 0:3 0:32 0:143
+   0:44 0:205 0:236 0:3 0:32 0:76 0:236 0:3 0:0 0:19 0:3 0:72 0:19 0:3 0:72 0:10
+   0:10 0:10 0:10 0:20 0:3 0:24 0:22 0:3 0:36 0:0 0:0 0:0 0:0 0:97 0:112 0:112
+   0:108 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0
+   0:0 0:7 0:230 0:0 0:1 0:0 0:1 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0
+   0:0 0:65 0:0 0:80 0:76 0:0 0:0 0:0 0:0 0:65 0:80 0:80 0:76 0:0 0:0 0:0
+   0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0
+   0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:97 0:112 0:112 0:108 0:0 0:0 0:0
+   0:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0
+   19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0
+   19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:101 17:0 3:0 19:0 19:0
+   19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:110 17:0 3:0
+   19:82 17:77 1:32 8:71 33:58 8:73 33:79 1:50 2:48 10:56 10:50 10:50 10:49 10:0 11:0 19:85
+   17:0 3:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:1
+   20:12 21:83 17:52 2:28 16:79 33:77 1:82 1:66 1:32 8:83 33:32 8:50 34:50 10:45 16:58 40:48
+   34:51 10:0 11:0 19:101 17:0 3:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0
+   19:0 19:0 19:0 19:0 19:0 19:110 17:0 3:0 19:67 17:112 1:114 1:103 1:116 1:65 1:112 1:101
+   1:73 1:99 1:44 2:50 10:50 10:0 11:0 19:85 17:0 3:0 19:0 19:0 19:0 19:0 19:0 19:0
+   19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:1 20:12 21:83 17:52 2:28 16:111 33:121 1:105 1:104
+   1:32 8:112 33:108 1:32 8:110 33:46 2:32 16:48 34:50 10:0 11:0 19:246 22:213 32:0 35:1 20:0
+   19:0 19:0 19:0 19:211 24:44 34:0 11:0 19:204 24:52 34:0 11:0 19:73 17:189 8:0 35:0 19:0
+   19:0 19:0 19:0 19:34 24:156 40:0 35:0 19:182 24:62 40:0 35:0 19:0 19:0 19:0 19:0 19:8
+   21:7 21:0 19:0 19:0 19:6 21:0 19:0 19:211 24:64 40:0 35:0 19:0 19:0 19:0 19:0 19:3
+   21:1 20:1 20:0 19:0 19:0 19:0 19:204 24:0 35:0 19:16 24:0 35:0 19:205 24:0 35:0 19:0
+   19:128 24:0 35:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:1 20:0 19:0 19:0 19:1 20:0
+   19:0 19:0 19:1 20:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0
+   19:0 19:0 19:0 19:0 19:0
+  }
+ }
+  align
+  Frame {
+ FrameHeader {
+  all_default: false
+  frame_type: 0 is_modular: true flags: 0 do_ycbcr: false upsampling: 1
+  group_size_shift: 1
+  Passes { num_passes: 1 }
+  custom_size_or_origin: false
+  BlendingInfo { mode: 0 }
+  is_last: true
+  name_length: 0
+  LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+  extensions: 0
+ }
+ TOC { permuted: false align entry: =bytes($all) align }
+ $all All {
+  LfGlobal {
+   LfChannelDequantization { all_default: u1 true }
+   GlobalModular {
+    has_global_tree: u1 true
+    MaTree {
+     $tall %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+     %symbols $tall { 1:0 2:0 3:0 4:0 5:0 }
+    }
+    $dall %code { ctxs=1 hybrid=(4,1,0) }
+    GroupHeader {
+     use_global_tree: u1 true
+     WPHeader { all_default: u1 true }
+     num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+    }
+    %symbols $dall ctx=0 { zz(60) zz(77) zz(94) zz(111) zz(128) zz(145) zz(162) zz(70) zz(87) zz(104) zz(121) zz(138) zz(155) zz(172) zz(80) zz(97) zz(114) zz(131) zz(148) zz(165) zz(62) zz(90) zz(107) zz(124) zz(141) zz(158) zz(175) zz(72) zz(100) zz(117) zz(134) zz(151) zz(168) zz(65) zz(82) zz(110) }
+   }
+  }
+  align
+ }
+}
+}

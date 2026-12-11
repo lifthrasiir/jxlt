@@ -1,0 +1,6 @@
+# expect: error header
+# purpose: container signature box cut short after 4 bytes: needs more bytes
+%jxlt 1
+%stream cs {
+  x"0000000c"
+}

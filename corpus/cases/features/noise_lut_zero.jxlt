@@ -1,0 +1,125 @@
+# expect: ok 16x16 frames=1 hash=27b609ee7fc55145
+# purpose: stage_noise.cc: all-zero LUT, HasAny() false so AddNoiseStage returns early (noise is still generated and convolved) on a 16x16 XYB modular frame with an intensity ramp
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: true ysize_div8_minus_1: 1 ratio: 0 xsize_div8_minus_1: 1 }
+  ImageMetadata {
+    all_default: false
+    extra_fields: false
+    BitDepth { floating_point_sample: false bits_per_sample: 8 }
+    modular_16_bit_buffer_sufficient: true
+    num_extra_channels: 0
+    xyb_encoded: true
+    ColorEncoding { all_default: true }
+    extensions: 0
+  }
+  CustomTransformData { all_default: true }
+  align
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 0
+      is_modular: true
+      flags: 1
+      upsampling: 1
+      group_size_shift: 1
+      Passes { num_passes: 1 }
+      custom_size_or_origin: false
+      BlendingInfo { mode: 0 }
+      is_last: true
+      name_length: 0
+      LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+      extensions: 0
+    }
+    TOC { permuted: false align entry: =bytes($allm) align }
+    $allm All {
+      LfGlobal {
+        Noise { lut: 0 lut: 0 lut: 0 lut: 0 lut: 0 lut: 0 lut: 0 lut: 0 }
+        LfChannelDequantization { all_default: u1 true }
+        GlobalModular {
+          has_global_tree: u1 true
+          MaTree {
+            $tm %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+            %symbols $tm { 1:0 2:0 3:0 4:0 5:0 }
+          }
+          $dm %code { ctxs=1 hybrid=(4,1,0) }
+          GroupHeader {
+            use_global_tree: u1 true
+            WPHeader { all_default: u1 true }
+            num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+          }
+          %symbols $dm ctx=0 {
+            <ch0> zz(-1200) zz(-1050) zz(-900) zz(-750) zz(-600) zz(-450) zz(-300) zz(-150) zz(0) zz(150) zz(300)
+            zz(450) zz(600) zz(750) zz(900) zz(1050) zz(-1200) zz(-1050) zz(-900) zz(-750) zz(-600) zz(-450) zz(-300)
+            zz(-150) zz(0) zz(150) zz(300) zz(450) zz(600) zz(750) zz(900) zz(1050) zz(-1200) zz(-1050) zz(-900)
+            zz(-750) zz(-600) zz(-450) zz(-300) zz(-150) zz(0) zz(150) zz(300) zz(450) zz(600) zz(750) zz(900)
+            zz(1050) zz(-1200) zz(-1050) zz(-900) zz(-750) zz(-600) zz(-450) zz(-300) zz(-150) zz(0) zz(150) zz(300)
+            zz(450) zz(600) zz(750) zz(900) zz(1050) zz(-1200) zz(-1050) zz(-900) zz(-750) zz(-600) zz(-450) zz(-300)
+            zz(-150) zz(0) zz(150) zz(300) zz(450) zz(600) zz(750) zz(900) zz(1050) zz(-1200) zz(-1050) zz(-900)
+            zz(-750) zz(-600) zz(-450) zz(-300) zz(-150) zz(0) zz(150) zz(300) zz(450) zz(600) zz(750) zz(900)
+            zz(1050) zz(-1200) zz(-1050) zz(-900) zz(-750) zz(-600) zz(-450) zz(-300) zz(-150) zz(0) zz(150) zz(300)
+            zz(450) zz(600) zz(750) zz(900) zz(1050) zz(-1200) zz(-1050) zz(-900) zz(-750) zz(-600) zz(-450) zz(-300)
+            zz(-150) zz(0) zz(150) zz(300) zz(450) zz(600) zz(750) zz(900) zz(1050) zz(-1200) zz(-1050) zz(-900)
+            zz(-750) zz(-600) zz(-450) zz(-300) zz(-150) zz(0) zz(150) zz(300) zz(450) zz(600) zz(750) zz(900)
+            zz(1050) zz(-1200) zz(-1050) zz(-900) zz(-750) zz(-600) zz(-450) zz(-300) zz(-150) zz(0) zz(150) zz(300)
+            zz(450) zz(600) zz(750) zz(900) zz(1050) zz(-1200) zz(-1050) zz(-900) zz(-750) zz(-600) zz(-450) zz(-300)
+            zz(-150) zz(0) zz(150) zz(300) zz(450) zz(600) zz(750) zz(900) zz(1050) zz(-1200) zz(-1050) zz(-900)
+            zz(-750) zz(-600) zz(-450) zz(-300) zz(-150) zz(0) zz(150) zz(300) zz(450) zz(600) zz(750) zz(900)
+            zz(1050) zz(-1200) zz(-1050) zz(-900) zz(-750) zz(-600) zz(-450) zz(-300) zz(-150) zz(0) zz(150) zz(300)
+            zz(450) zz(600) zz(750) zz(900) zz(1050) zz(-1200) zz(-1050) zz(-900) zz(-750) zz(-600) zz(-450) zz(-300)
+            zz(-150) zz(0) zz(150) zz(300) zz(450) zz(600) zz(750) zz(900) zz(1050) zz(-1200) zz(-1050) zz(-900)
+            zz(-750) zz(-600) zz(-450) zz(-300) zz(-150) zz(0) zz(150) zz(300) zz(450) zz(600) zz(750) zz(900)
+            zz(1050) zz(-1200) zz(-1050) zz(-900) zz(-750) zz(-600) zz(-450) zz(-300) zz(-150) zz(0) zz(150) zz(300)
+            zz(450) zz(600) zz(750) zz(900) zz(1050) <ch1> zz(0) zz(40) zz(80) zz(120) zz(160) zz(200)
+            zz(240) zz(280) zz(320) zz(360) zz(400) zz(440) zz(480) zz(520) zz(560) zz(600) zz(60) zz(100)
+            zz(140) zz(180) zz(220) zz(260) zz(300) zz(340) zz(380) zz(420) zz(460) zz(500) zz(540) zz(580)
+            zz(620) zz(660) zz(120) zz(160) zz(200) zz(240) zz(280) zz(320) zz(360) zz(400) zz(440) zz(480)
+            zz(520) zz(560) zz(600) zz(640) zz(680) zz(720) zz(180) zz(220) zz(260) zz(300) zz(340) zz(380)
+            zz(420) zz(460) zz(500) zz(540) zz(580) zz(620) zz(660) zz(700) zz(740) zz(780) zz(240) zz(280)
+            zz(320) zz(360) zz(400) zz(440) zz(480) zz(520) zz(560) zz(600) zz(640) zz(680) zz(720) zz(760)
+            zz(800) zz(840) zz(300) zz(340) zz(380) zz(420) zz(460) zz(500) zz(540) zz(580) zz(620) zz(660)
+            zz(700) zz(740) zz(780) zz(820) zz(860) zz(900) zz(360) zz(400) zz(440) zz(480) zz(520) zz(560)
+            zz(600) zz(640) zz(680) zz(720) zz(760) zz(800) zz(840) zz(880) zz(920) zz(960) zz(420) zz(460)
+            zz(500) zz(540) zz(580) zz(620) zz(660) zz(700) zz(740) zz(780) zz(820) zz(860) zz(900) zz(940)
+            zz(980) zz(1020) zz(480) zz(520) zz(560) zz(600) zz(640) zz(680) zz(720) zz(760) zz(800) zz(840)
+            zz(880) zz(920) zz(960) zz(1000) zz(1040) zz(1080) zz(540) zz(580) zz(620) zz(660) zz(700) zz(740)
+            zz(780) zz(820) zz(860) zz(900) zz(940) zz(980) zz(1020) zz(1060) zz(1100) zz(1140) zz(600) zz(640)
+            zz(680) zz(720) zz(760) zz(800) zz(840) zz(880) zz(920) zz(960) zz(1000) zz(1040) zz(1080) zz(1120)
+            zz(1160) zz(1200) zz(660) zz(700) zz(740) zz(780) zz(820) zz(860) zz(900) zz(940) zz(980) zz(1020)
+            zz(1060) zz(1100) zz(1140) zz(1180) zz(1220) zz(1260) zz(720) zz(760) zz(800) zz(840) zz(880) zz(920)
+            zz(960) zz(1000) zz(1040) zz(1080) zz(1120) zz(1160) zz(1200) zz(1240) zz(1280) zz(1320) zz(780) zz(820)
+            zz(860) zz(900) zz(940) zz(980) zz(1020) zz(1060) zz(1100) zz(1140) zz(1180) zz(1220) zz(1260) zz(1300)
+            zz(1340) zz(1380) zz(840) zz(880) zz(920) zz(960) zz(1000) zz(1040) zz(1080) zz(1120) zz(1160) zz(1200)
+            zz(1240) zz(1280) zz(1320) zz(1360) zz(1400) zz(1440) zz(900) zz(940) zz(980) zz(1020) zz(1060) zz(1100)
+            zz(1140) zz(1180) zz(1220) zz(1260) zz(1300) zz(1340) zz(1380) zz(1420) zz(1460) zz(1500) <ch2> zz(0)
+            zz(10) zz(20) zz(30) zz(40) zz(50) zz(60) zz(70) zz(80) zz(90) zz(100) zz(110) zz(120)
+            zz(130) zz(140) zz(150) zz(0) zz(10) zz(20) zz(30) zz(40) zz(50) zz(60) zz(70) zz(80)
+            zz(90) zz(100) zz(110) zz(120) zz(130) zz(140) zz(150) zz(0) zz(10) zz(20) zz(30) zz(40)
+            zz(50) zz(60) zz(70) zz(80) zz(90) zz(100) zz(110) zz(120) zz(130) zz(140) zz(150) zz(0)
+            zz(10) zz(20) zz(30) zz(40) zz(50) zz(60) zz(70) zz(80) zz(90) zz(100) zz(110) zz(120)
+            zz(130) zz(140) zz(150) zz(0) zz(10) zz(20) zz(30) zz(40) zz(50) zz(60) zz(70) zz(80)
+            zz(90) zz(100) zz(110) zz(120) zz(130) zz(140) zz(150) zz(0) zz(10) zz(20) zz(30) zz(40)
+            zz(50) zz(60) zz(70) zz(80) zz(90) zz(100) zz(110) zz(120) zz(130) zz(140) zz(150) zz(0)
+            zz(10) zz(20) zz(30) zz(40) zz(50) zz(60) zz(70) zz(80) zz(90) zz(100) zz(110) zz(120)
+            zz(130) zz(140) zz(150) zz(0) zz(10) zz(20) zz(30) zz(40) zz(50) zz(60) zz(70) zz(80)
+            zz(90) zz(100) zz(110) zz(120) zz(130) zz(140) zz(150) zz(0) zz(10) zz(20) zz(30) zz(40)
+            zz(50) zz(60) zz(70) zz(80) zz(90) zz(100) zz(110) zz(120) zz(130) zz(140) zz(150) zz(0)
+            zz(10) zz(20) zz(30) zz(40) zz(50) zz(60) zz(70) zz(80) zz(90) zz(100) zz(110) zz(120)
+            zz(130) zz(140) zz(150) zz(0) zz(10) zz(20) zz(30) zz(40) zz(50) zz(60) zz(70) zz(80)
+            zz(90) zz(100) zz(110) zz(120) zz(130) zz(140) zz(150) zz(0) zz(10) zz(20) zz(30) zz(40)
+            zz(50) zz(60) zz(70) zz(80) zz(90) zz(100) zz(110) zz(120) zz(130) zz(140) zz(150) zz(0)
+            zz(10) zz(20) zz(30) zz(40) zz(50) zz(60) zz(70) zz(80) zz(90) zz(100) zz(110) zz(120)
+            zz(130) zz(140) zz(150) zz(0) zz(10) zz(20) zz(30) zz(40) zz(50) zz(60) zz(70) zz(80)
+            zz(90) zz(100) zz(110) zz(120) zz(130) zz(140) zz(150) zz(0) zz(10) zz(20) zz(30) zz(40)
+            zz(50) zz(60) zz(70) zz(80) zz(90) zz(100) zz(110) zz(120) zz(130) zz(140) zz(150) zz(0)
+            zz(10) zz(20) zz(30) zz(40) zz(50) zz(60) zz(70) zz(80) zz(90) zz(100) zz(110) zz(120)
+            zz(130) zz(140) zz(150)
+          }
+        }
+      }
+      align
+    }
+  }
+}

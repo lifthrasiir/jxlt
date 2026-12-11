@@ -1,0 +1,73 @@
+# expect: ok 9x7 frames=1 hash=488fb31d90a72374
+# purpose: RGB + half-float extra channel (depth type)
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 7 ratio: 0 xsize: 9 }
+ImageMetadata {
+  all_default: false
+  extra_fields: false
+  BitDepth { floating_point_sample: false bits_per_sample: 8 }
+  modular_16_bit_buffer_sufficient: true
+  num_extra_channels: 1
+  ExtraChannelInfo { all_default: false type: Enum 1 BitDepth { floating_point_sample: true bits_per_sample: 16 exponent_bits_per_sample_minus_1: 4 } dim_shift: U32[0 | 3 | 4 | u3+1] 0 name_length: NameLen 0 }
+  xyb_encoded: false
+  ColorEncoding { all_default: true }
+  extensions: 0
+}
+  CustomTransformData { all_default: true }
+  align
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 0 is_modular: true flags: 0 do_ycbcr: false
+      upsampling: 1
+      ec_upsampling: 1
+      group_size_shift: 1
+      Passes { num_passes: 1 }
+      custom_size_or_origin: false
+      BlendingInfo { mode: 0 }
+      BlendingInfo { mode: 0 }
+      is_last: true
+      name_length: 0
+      LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+      extensions: 0
+    }
+    TOC { permuted: false align entry: =bytes($s0) align }
+    $s0 All {
+      LfGlobal {
+        LfChannelDequantization { all_default: u1 true }
+        GlobalModular {
+          has_global_tree: u1 true
+      MaTree {
+        $c2 %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+        %symbols $c2 {
+            1:0 2:5 3:0 4:0 5:0
+        }
+      }
+      $c1 %code { ctxs=1 hybrid=(4,1,0) }
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      %symbols $c1 ctx=0 {
+          278 0 0 0 0 0 0 0 0 1087 421 249 1488 0 1705 0 0 656 458 1926 1864 0 1540 216
+          1258 230 64 0 0 952 589 1386 0 1467 409 1769 805 0 143 0 0 583 0 1729 592 1807 0 1720
+          0 0 0 1623 0 926 0 0 0 508 78 0 1875 0 628 1375 1621 1119 1170 0 1148 0 0 861
+          0 0 1936 137 557 1648 0 0 1784 0 0 198 890 965 1754 1518 698 0 0 994 0 1902 1109 1332
+          0 1766 656 0 1035 563 1312 1663 0 1109 740 0 1467 1125 1538 389 458 0 1476 1761 0 1048 278 645
+          451 0 1565 0 705 785 0 910 1311 412 1805 0 42 110 0 0 1612 1950 657 0 1248 1035 497 910
+          539 0 333 0 602 1759 1781 308 1718 0 1658 465 1272 0 1885 0 1316 1364 738 1934 42 0 790 0
+          783 0 0 1003 587 1493 0 0 882 1771 696 1996 1266 824 805 1131 1222 0 368 794 1385 1442 0 1617
+          0 0 329 0 0 0 660 0 938 72 0 873 1070 0 662 0 262 1287 0 0 0 799 0 49
+          0 1948 345 1860 0 0 0 457 0 0 0 0 1334 1085 364 1738 527 180 0 696 0 0 97 1717
+          790 0 883 915 0 0 438 328 1598 0 684 0
+      }
+        }
+      }
+      align
+    }
+  }
+}

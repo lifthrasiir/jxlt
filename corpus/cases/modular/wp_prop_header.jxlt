@@ -1,0 +1,93 @@
+# expect: ok 14x10 frames=1 hash=0757b894abfa99fb
+# purpose: weighted predictor property (15) in tree with non-default WPHeader
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 10 ratio: 0 xsize: 14 }
+ImageMetadata {
+  all_default: false
+  extra_fields: false
+  BitDepth { floating_point_sample: false bits_per_sample: 8 }
+  modular_16_bit_buffer_sufficient: true
+  num_extra_channels: 0
+  xyb_encoded: false
+  ColorEncoding { all_default: true }
+  extensions: 0
+}
+  CustomTransformData { all_default: true }
+  align
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 0 is_modular: true flags: 0 do_ycbcr: false
+      upsampling: 1
+      group_size_shift: 1
+      Passes { num_passes: 1 }
+      custom_size_or_origin: false
+      BlendingInfo { mode: 0 }
+      is_last: true
+      name_length: 0
+      LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+      extensions: 0
+    }
+    TOC { permuted: false align entry: =bytes($s0) align }
+    $s0 All {
+      LfGlobal {
+        LfChannelDequantization { all_default: u1 true }
+        GlobalModular {
+          has_global_tree: u1 true
+      MaTree {
+        $c2 %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+        %symbols $c2 {
+            1:16 0:3
+            1:16 0:6
+            1:0 2:6 3:0 4:0 5:0
+            1:0 2:5 3:0 4:0 5:0
+            1:0 2:6 3:0 4:0 5:0
+        }
+      }
+      $c1 %code { ctxs=3 hybrid=(4,1,0) map=[0*3] }
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 false
+          p1C: u5 5
+          p2C: u5 20
+          p3Ca: u5 1
+          p3Cb: u5 30
+          p3Cc: u5 12
+          p3Cd: u5 3
+          p3Ce: u5 9
+          w0: u4 2
+          w1: u4 15
+          w2: u4 0
+          w3: u4 7
+        }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      %symbols $c1 ctx=0 {
+          0 4 0 0 0 0 15 0 0 0 14 5 3 10 1 4 12 0 0 0 16 12 7 3
+          8 0 0 12 16 0 0 0 10 0 0 4 0 7 9 16 0 3 12 0 10 8 0 14
+          11 11 14 5 9 0 2 12 0 2 0 1 0 11 0 0 14 7 9 0 6 15 12 0
+          15 11 0 13 15 7 6 0 0 0 11 0 2 2 0 13 11 3 0 0 0 0 0 1
+          8 13 0 12 10 0 8 0 3 2 5 0 16 11 2 11 2 0 0 12 0 0 9 0
+          5 0 0 0 13 4 0 4 1 0 0 1 7 1 0 0 0 0 0 11 9 11 0 16
+          16 0 14 4 13 8 0 13 0 14 0 15 16 6 11 0 2 15 7 0 0 14 4 0
+          9 4 13 0 0 0 0 5 0 0 4 0 0 0 0 0 11 0 0 0 0 0 7 0
+          0 0 0 4 11 7 15 9 10 1 0 6 0 0 0 0 0 0 0 16 4 0 14 13
+          6 1 0 14 1 9 8 0 10 13 8 6 0 0 0 12 7 3 0 0 15 0 11 8
+          0 0 0 0 10 2 0 14 16 12 5 16 0 0 0 12 16 1 0 0 0 0 8 0
+          0 16 0 3 2 0 16 5 7 0 0 0 14 2 0 2 8 16 13 6 1 0 16 3
+          1 0 13 0 0 16 0 0 2 1 5 16 16 16 1 0 1 0 0 0 2 10 0 10
+          11 8 6 0 0 15 12 0 0 2 14 14 5 0 13 16 15 3 0 7 0 5 3 13
+          9 0 0 0 0 7 0 0 16 16 13 3 9 7 16 1 1 3 0 5 0 0 1 10
+          4 0 0 0 2 16 11 0 16 0 0 16 0 0 6 12 0 11 0 11 8 0 0 14
+          16 0 0 14 3 10 8 14 8 8 10 5 11 13 8 8 9 0 0 0 8 0 11 5
+          12 15 13 3 0 10 0 4 1 2 0 10
+      }
+        }
+      }
+      align
+    }
+  }
+}

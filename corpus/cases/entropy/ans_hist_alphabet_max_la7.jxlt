@@ -1,0 +1,324 @@
+# expect: ok 4x3 frames=1 hash=6fe8cc75cb70adad
+# purpose: general ANS histogram with 128 entries (log_alpha 7)
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 3 ratio: 0 xsize: 4 }
+  ImageMetadata {
+    all_default: false
+    extra_fields: false
+    BitDepth { floating_point_sample: false bits_per_sample: 8 }
+    modular_16_bit_buffer_sufficient: true
+    num_extra_channels: 0
+    xyb_encoded: false
+    ColorEncoding { all_default: true }
+    extensions: 0
+  }
+  CustomTransformData { all_default: true }
+  align
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 0 is_modular: true flags: 0 do_ycbcr: false upsampling: 1
+      group_size_shift: 1
+      Passes { num_passes: 1 }
+      custom_size_or_origin: false
+      BlendingInfo { mode: 0 }
+      is_last: true
+      name_length: 0
+      LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+      extensions: 0
+    }
+    TOC { permuted: false align entry: =bytes($all) align }
+    $all All {
+      LfGlobal {
+        LfChannelDequantization { all_default: u1 true }
+        GlobalModular {
+          has_global_tree: u1 true
+          MaTree {
+            $t %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+            %symbols $t { 1:0 2:5 3:0 4:0 5:0 }
+          }
+          $d %code frozen { ctxs=1 hybrid=(7,0,0) log_alpha=7 hist[0]=[1000 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 2088]  } {
+    b"0"  # lz77_enabled
+    b"0"  # use_prefix_code=0
+    b"01"  # log_alpha_size-5
+    b"111"  # hybrid split_exponent
+    b"0"  # is_simple=0
+    b"0"  # is_flat=0
+    b"1"
+    b"1"
+    b"1"
+    b"011"  # shift=13
+    b"1"  # alphabet_size-3 = 125 varlen8 nonzero
+    b"011"  # nbits
+    b"101111"  # mantissa
+    b"000"  # logcount 10
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1001"  # logcount 4
+    b"1000000"  # logcount 12
+    b"000101111"  # mantissa of 1000
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+    b"000"  # mantissa of 8
+  }
+          GroupHeader {
+            use_global_tree: u1 true
+            WPHeader { all_default: u1 true }
+            num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+          }
+          %symbols $d ctx=0 { 0 127 64 0 127 64 0 127 64 0 127 64 0 127 64 0 127 64 0 127 64 0 127 64 0 127 64 0 127 64 0 127 64 0 127 64 }
+        }
+      }
+      align
+    }
+  }
+}

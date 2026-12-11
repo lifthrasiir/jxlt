@@ -1,0 +1,151 @@
+# expect: ok 300x140 frames=1 hash=62c28da0228a9403
+# purpose: gray 300x140 + dim_shift=3 channel: only some groups have samples of the small channel; the others skip it
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 140 ratio: 0 xsize: 300 }
+ImageMetadata {
+  all_default: false
+  extra_fields: false
+  BitDepth { floating_point_sample: false bits_per_sample: 8 }
+  modular_16_bit_buffer_sufficient: true
+  num_extra_channels: 1
+  ExtraChannelInfo { all_default: false type: Enum 0 BitDepth { floating_point_sample: false bits_per_sample: 8 } dim_shift: U32[0 | 3 | 4 | u3+1] 3 name_length: NameLen 0 alpha_associated: u1 0 }
+  xyb_encoded: false
+  ColorEncoding { all_default: false want_icc: false color_space: Enum 1 white_point: Enum 1
+    CustomTransferFunction { have_gamma: false transfer_function: Enum 13 } rendering_intent: Enum 1 }
+  extensions: 0
+}
+  CustomTransformData { all_default: true }
+  align
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 0 is_modular: true flags: 0 do_ycbcr: false
+      upsampling: 1
+      ec_upsampling: 1
+      group_size_shift: 0
+      Passes { num_passes: 1 }
+      custom_size_or_origin: false
+      BlendingInfo { mode: 0 }
+      BlendingInfo { mode: 0 }
+      is_last: true
+      name_length: 0
+      LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+      extensions: 0
+    }
+    TOC { permuted: false align
+      entry: =bytes($s0)
+      entry: =bytes($s1)
+      entry: =bytes($s2)
+      entry: =bytes($s3)
+      entry: =bytes($s4)
+      entry: =bytes($s5)
+      entry: =bytes($s6)
+      entry: =bytes($s7)
+      entry: =bytes($s8)
+      align }
+    $s0 LfGlobal {
+      LfGlobal {
+        LfChannelDequantization { all_default: u1 true }
+        GlobalModular {
+          has_global_tree: u1 true
+      MaTree {
+        $c2 %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+        %symbols $c2 {
+            1:0 2:5 3:0 4:0 5:0
+        }
+      }
+      $c1 %code { ctxs=1 hybrid=(0,0,0) map=[0*2] lz77=(224,7,4,0,0) }
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+        }
+      }
+      align
+    }
+    $s1 LfGroup {
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      %symbols $c1 ctx=0 {
+          6 0 lz(526,1) 3 0 lz(154,1)
+      }
+      align
+    }
+    $s2 HfGlobal {
+      align
+    }
+    $s3 PassGroup {
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      %symbols $c1 ctx=0 {
+          4 5 lz(2337,1) 1 2 lz(1396,1) 6 3 lz(2381,1) 0 lz(3206,1) 6 lz(2583,1) 3 6 lz(1096,1) 0 2 lz(2262,1) 0 lz(1110,1)
+      }
+      align
+    }
+    $s4 PassGroup {
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      %symbols $c1 ctx=0 {
+          6 lz(657,1) 4 1 lz(2132,1) 3 4 lz(2959,1) 1 5 lz(2499,1) 4 3 lz(3427,1) 2 3 lz(2142,1) 6 0 lz(2555,1)
+      }
+      align
+    }
+    $s5 PassGroup {
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      %symbols $c1 ctx=0 {
+          2 lz(2682,1) 5 4 lz(796,1) 2 3 lz(2149,1)
+      }
+      align
+    }
+    $s6 PassGroup {
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      %symbols $c1 ctx=0 {
+          5 0 lz(587,1) 1 lz(946,1)
+      }
+      align
+    }
+    $s7 PassGroup {
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      %symbols $c1 ctx=0 {
+          5 2 lz(1534,1)
+      }
+      align
+    }
+    $s8 PassGroup {
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      %symbols $c1 ctx=0 {
+          5 lz(527,1)
+      }
+      align
+    }
+  }
+}

@@ -1,0 +1,282 @@
+# expect: error decode
+# purpose: ANS-coded MA tree stream with a corrupted initial state: DecodeTree fails 'ANS decode final state failed' (dec_ma.cc), seen through dec_ans.h CheckANSFinalState
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  @2 SizeHeader {
+    small: false
+    ysize: 3
+    ratio: 0
+    xsize: 4
+  }
+  @5.2 ImageMetadata {
+    all_default: false
+    extra_fields: false
+    @5.4 BitDepth {
+      floating_point_sample: false
+      bits_per_sample: 8
+    }
+    modular_16_bit_buffer_sufficient: true
+    num_extra_channels: 0
+    xyb_encoded: false
+    @6.3 ColorEncoding {
+      all_default: true
+    }
+    extensions: 0
+  }
+  @6.6 CustomTransformData {
+    all_default: true
+  }
+  align
+  @7 Frame {
+    @7 FrameHeader {
+      all_default: false
+      frame_type: 0 <Regular>
+      is_modular: true
+      flags: 0
+      do_ycbcr: false
+      upsampling: 1
+      group_size_shift: 1
+      @8.3 Passes {
+        num_passes: 1
+      }
+      custom_size_or_origin: false
+      @8.6 BlendingInfo {
+        mode: 0 <Replace>
+      }
+      is_last: true
+      name_length: 0
+      @9.3 LoopFilter {
+        all_default: false
+        gab: false
+        epf_iters: 0
+        extensions: 0
+      }
+      extensions: 0
+    }
+    @10.3 TOC {
+      permuted: false
+      align
+      entry: =bytes($f0s0)
+      align
+    }
+    @13 $f0s0 All {
+      @13 LfGlobal {
+        @13 LfChannelDequantization {
+          all_default: u1 true
+        }
+        @13.1 GlobalModular {
+          has_global_tree: u1 true
+          @13.2 MaTree {
+            @13.2 EntropyCode <ctxs=6> {
+              lz77_enabled: false
+              @13.3 ContextMap {
+                is_simple: true
+                nbits: 3
+                cluster: u3 0
+                cluster: u3 1
+                cluster: u3 2
+                cluster: u3 3
+                cluster: u3 4
+                cluster: u3 5 <map=[0 1 2 3 4 5]>
+              }
+              use_prefix_code: false
+              log_alpha_size_minus_5: 0
+              @16.3 HybridUintConfig {
+                split_exponent: u3 4
+                msb_in_token: u3 0
+                lsb_in_token: u3 0
+              }
+              @17.4 HybridUintConfig {
+                split_exponent: u3 4
+                msb_in_token: u3 0
+                lsb_in_token: u3 0
+              }
+              @18.5 HybridUintConfig {
+                split_exponent: u3 4
+                msb_in_token: u3 0
+                lsb_in_token: u3 0
+              }
+              @19.6 HybridUintConfig {
+                split_exponent: u3 4
+                msb_in_token: u3 0
+                lsb_in_token: u3 0
+              }
+              @20.7 HybridUintConfig {
+                split_exponent: u3 4
+                msb_in_token: u3 0
+                lsb_in_token: u3 0
+              }
+              @22 HybridUintConfig {
+                split_exponent: u3 4
+                msb_in_token: u3 0
+                lsb_in_token: u3 0
+              }
+              @23.1 AnsHistogram {
+                is_simple: true
+                is_binary: false
+                symbol: b"0" <0> <dist=[4096]>
+              }
+              @23.4 AnsHistogram {
+                is_simple: true
+                is_binary: true
+                symbol: b"0" <0>
+                symbol: b"101000" <4>
+                prob: 2731 <dist=[2731 0*3 1365]>
+              }
+              @26.1 AnsHistogram {
+                is_simple: true
+                is_binary: false
+                symbol: b"101010" <5> <dist=[0*5 4096]>
+              }
+              @27.1 AnsHistogram {
+                is_simple: true
+                is_binary: false
+                symbol: b"0" <0> <dist=[4096]>
+              }
+              @27.4 AnsHistogram {
+                is_simple: true
+                is_binary: false
+                symbol: b"0" <0> <dist=[4096]>
+              }
+              @27.7 AnsHistogram {
+                is_simple: true
+                is_binary: false
+                symbol: b"0" <0> <dist=[4096]>
+              }
+            }
+            ans_state: u32 0x1802cdb <nodes=3 leaves=2>
+            <c=1 v=4 property=3>
+            <c=0 v=0 splitval>
+            <c=1 v=0 leaf>
+            <c=2 v=5 predictor>
+            <c=3 v=0 offset>
+            <c=4 v=0 mul_log>
+            <c=5 v=0 mul_bits>
+            <c=1 v=0 leaf>
+            <c=2 v=5 predictor>
+            <c=3 v=0 offset>
+            <c=4 v=0 mul_log>
+            <c=5 v=0 mul_bits>
+          }
+          @32.2 EntropyCode <ctxs=2> {
+            lz77_enabled: false
+            @32.3 ContextMap {
+              is_simple: true
+              nbits: 1
+              cluster: u1 0
+              cluster: u1 1 <map=[0 1]>
+            }
+            use_prefix_code: false
+            log_alpha_size_minus_5: 0
+            @33.3 HybridUintConfig {
+              split_exponent: u3 4
+              msb_in_token: u3 1
+              lsb_in_token: u2 0
+            }
+            @34.3 HybridUintConfig {
+              split_exponent: u3 4
+              msb_in_token: u3 1
+              lsb_in_token: u2 0
+            }
+            @35.3 AnsHistogram {
+              is_simple: false
+              is_flat: false
+              shift: b"111011" <13>
+              alphabet_size_minus_3: b"101001" <6>
+              logcount: b"000" <10>
+              logcount: b"10001" <0>
+              logcount: b"000" <10>
+              logcount: b"10001" <0>
+              logcount: b"000" <10>
+              logcount: b"10001" <0>
+              logcount: b"000" <10>
+              logcount: b"10001" <0>
+              logcount: b"000" <10>
+              mantissa: u9 398
+              mantissa: u9 247
+              mantissa: u9 247
+              mantissa: u9 246 <dist=[910 0 910 0 759 0 759 0 758]>
+            }
+            @46 AnsHistogram {
+              is_simple: false
+              is_flat: false
+              shift: b"111011" <13>
+              alphabet_size_minus_3: b"101001" <6>
+              logcount: b"000" <10>
+              logcount: b"10001" <0>
+              logcount: b"011" <9>
+              logcount: b"10001" <0>
+              logcount: b"000" <10>
+              logcount: b"10001" <0>
+              logcount: b"000" <10>
+              logcount: b"10001" <0>
+              logcount: b"000" <10>
+              mantissa: u8 199
+              mantissa: u9 398
+              mantissa: u9 398
+              mantissa: u9 398 <dist=[911 0 455 0 910 0 910 0 910]>
+            }
+          }
+          @56.4 GroupHeader {
+            use_global_tree: u1 true
+            @56.5 WPHeader {
+              all_default: u1 true
+            }
+            num_transforms: U32[0 | 1 | u4+2 | u8+18] 0 <channels=[4x3 4x3 4x3] meta=0>
+          }
+          ans_state: u32 0x9c51fb
+          @61 Channel <0 4x3> {
+            <c=1 v=0>
+            <c=0 v=2>
+            <c=0 v=4>
+            <c=0 v=6> u16 0x3e44
+            <c=1 v=8>
+            <c=0 v=0>
+            <c=0 v=2>
+            <c=0 v=4>
+            <c=1 v=6>
+            <c=0 v=8>
+            <c=0 v=0> u16 0xd147
+            <c=0 v=2>
+          }
+          @65 Channel <1 4x3> {
+            <c=1 v=4>
+            <c=0 v=6>
+            <c=0 v=8>
+            <c=0 v=0>
+            <c=1 v=2> u16 0x258
+            <c=0 v=4>
+            <c=0 v=6>
+            <c=0 v=8>
+            <c=1 v=0>
+            <c=0 v=2>
+            <c=0 v=4>
+            <c=0 v=6> u16 0x9f86
+          }
+          @69 Channel <2 4x3> {
+            <c=1 v=8>
+            <c=0 v=0>
+            <c=0 v=2>
+            <c=0 v=4>
+            <c=1 v=6>
+            <c=0 v=8>
+            <c=0 v=0> u16 0x1113
+            <c=0 v=2>
+            <c=1 v=4>
+            <c=0 v=6>
+            <c=0 v=8>
+            <c=0 v=0>
+          }
+        }
+      }
+      @71 LfGroup <group=0> {
+      }
+      @71 HfGlobal {
+      }
+      @71 PassGroup <pass=0 group=0> {
+      }
+    }
+  }
+}

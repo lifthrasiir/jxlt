@@ -1,0 +1,89 @@
+# expect: ok 14x10 frames=1 hash=61f5c59a025c859d
+# purpose: WPHeader all_default=false with parameters {'p1C': 5, 'p2C': 20, 'p3Ca': 1, 'p3Cb': 30, 'p3Cc': 12, 'p3Cd': 3, 'p3Ce': 9, 'w0': 2, 'w1': 15, 'w2': 0, 'w3': 7}, weighted predictor everywhere (w>8)
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 10 ratio: 0 xsize: 14 }
+ImageMetadata {
+  all_default: false
+  extra_fields: false
+  BitDepth { floating_point_sample: false bits_per_sample: 8 }
+  modular_16_bit_buffer_sufficient: true
+  num_extra_channels: 0
+  xyb_encoded: false
+  ColorEncoding { all_default: true }
+  extensions: 0
+}
+  CustomTransformData { all_default: true }
+  align
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 0 is_modular: true flags: 0 do_ycbcr: false
+      upsampling: 1
+      group_size_shift: 1
+      Passes { num_passes: 1 }
+      custom_size_or_origin: false
+      BlendingInfo { mode: 0 }
+      is_last: true
+      name_length: 0
+      LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+      extensions: 0
+    }
+    TOC { permuted: false align entry: =bytes($s0) align }
+    $s0 All {
+      LfGlobal {
+        LfChannelDequantization { all_default: u1 true }
+        GlobalModular {
+          has_global_tree: u1 true
+      MaTree {
+        $c2 %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+        %symbols $c2 {
+            1:0 2:6 3:0 4:0 5:0
+        }
+      }
+      $c1 %code { ctxs=1 hybrid=(4,1,0) }
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 false
+          p1C: u5 5
+          p2C: u5 20
+          p3Ca: u5 1
+          p3Cb: u5 30
+          p3Cc: u5 12
+          p3Cd: u5 3
+          p3Ce: u5 9
+          w0: u4 2
+          w1: u4 15
+          w2: u4 0
+          w3: u4 7
+        }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      %symbols $c1 ctx=0 {
+          0 0 10 0 0 7 0 11 0 0 4 0 11 8 3 0 0 2 10 6 7 7 0 0
+          4 6 5 6 4 2 8 7 0 0 0 5 12 0 0 4 4 2 0 0 0 0 2 3
+          0 2 0 0 0 0 0 6 12 2 7 9 4 0 1 6 2 0 0 6 7 0 0 2
+          0 0 0 8 0 0 3 10 2 0 0 0 0 11 0 0 1 0 0 0 0 2 9 11
+          10 0 0 0 0 5 2 0 2 2 0 9 10 7 10 0 0 9 0 7 0 12 7 0
+          10 0 0 9 8 8 6 0 11 0 5 9 6 9 3 0 0 0 0 3 0 10 0 5
+          6 12 4 12 0 0 12 0 0 10 9 0 0 12 3 0 0 0 11 0 2 0 0 3
+          10 5 0 0 0 4 0 6 0 0 8 0 0 4 2 0 0 9 8 11 0 0 9 0
+          4 0 0 6 10 0 2 5 4 12 2 0 9 1 1 2 0 5 0 4 0 2 0 1
+          0 0 0 0 3 11 0 0 0 0 11 0 0 0 6 1 0 8 0 0 0 0 3 0
+          1 0 7 7 10 3 9 0 11 0 12 3 6 11 10 2 0 0 5 8 0 5 0 0
+          9 1 0 11 11 12 0 0 0 0 4 8 10 3 0 7 0 0 11 7 12 3 9 1
+          4 0 0 10 7 3 4 2 10 0 0 8 3 0 0 4 0 5 7 9 6 6 0 0
+          0 0 0 12 0 11 0 8 9 6 3 1 0 1 7 0 0 0 0 11 7 8 0 6
+          0 0 0 0 1 0 0 0 0 0 7 0 2 0 0 10 2 9 0 6 3 8 0 5
+          0 0 0 8 0 9 12 0 3 9 9 9 0 4 6 0 0 10 0 0 8 11 2 0
+          11 0 7 0 7 10 7 0 10 7 1 6 0 0 0 0 0 0 4 0 5 10 7 6
+          9 5 0 10 3 11 2 9 0 0 0 4
+      }
+        }
+      }
+      align
+    }
+  }
+}

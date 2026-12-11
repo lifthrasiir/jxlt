@@ -1,0 +1,88 @@
+# expect: ok 16x16 frames=1 hash=9715d375ab2194fe
+# purpose: do_ycbcr modular frame with chroma channel_mode (1, 2, 3)
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 16 ratio: 0 xsize: 16 }
+  ImageMetadata {
+    all_default: false
+    extra_fields: false
+    BitDepth { floating_point_sample: false bits_per_sample: 8 }
+    modular_16_bit_buffer_sufficient: true
+    num_extra_channels: 0
+    xyb_encoded: false
+    ColorEncoding { all_default: true }
+    extensions: 0
+  }
+  CustomTransformData { all_default: true }
+  align
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 0
+      is_modular: true
+      flags: 0
+      do_ycbcr: true
+      YCbCrChromaSubsampling { channel_mode: 1 channel_mode: 2 channel_mode: 3 }
+      upsampling: 1
+      group_size_shift: 1
+      Passes {
+        num_passes: 1
+      }
+      custom_size_or_origin: false
+      BlendingInfo {
+        mode: 0
+      }
+      is_last: true
+      name_length: 0
+      LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+      extensions: 0
+    }
+    TOC {
+      permuted: false
+      align
+      entry: =bytes($f0_all)
+      align
+    }
+    $f0_all All {
+      LfChannelDequantization { all_default: u1 true }
+      GlobalModular {
+        has_global_tree: u1 true
+        MaTree {
+          $f0_t %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+          %symbols $f0_t { 1:0 2:0 3:0 4:0 5:0 }
+        }
+        $f0_d %code { ctxs=1 hybrid=(4,1,0) lz77=(224,3,4,0,0) }
+        GroupHeader {
+          use_global_tree: u1 true
+          WPHeader { all_default: u1 true }
+          num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+        }
+        %symbols $f0_d ctx=0 {
+          <Channel 0 16x16> 20 31 42 53 64 75 86 97 108 119 130 141 152 163 174 185 25 36 47 58 69 80 91 102
+          113 124 135 146 157 168 179 190 30 41 52 63 74 85 96 107 118 129 140 151 162 173 184 195 35 46 57 68
+          79 90 101 112 123 134 145 156 167 178 189 200 40 51 62 73 84 95 106 117 128 139 150 161 172 183 194
+          205 45 56 67 78 89 100 111 122 133 144 155 166 177 188 199 210 50 61 72 83 94 105 116 127 138 149
+          160 171 182 193 204 215 55 66 77 88 99 110 121 132 143 154 165 176 187 198 209 20 60 71 82 93 104
+          115 126 137 148 159 170 181 192 203 214 25 65 76 87 98 109 120 131 142 153 164 175 186 197 208 219
+          30 70 81 92 103 114 125 136 147 158 169 180 191 202 213 24 35 75 86 97 108 119 130 141 152 163 174
+          185 196 207 218 29 40 80 91 102 113 124 135 146 157 168 179 190 201 212 23 34 45 85 96 107 118 129
+          140 151 162 173 184 195 206 217 28 39 50 90 101 112 123 134 145 156 167 178 189 200 211 22 33 44 55
+          95 106 117 128 139 150 161 172 183 194 205 216 27 38 49 60 <Channel 1 16x8> 57 68 79 90 101 112 123
+          134 145 156 167 178 189 200 211 22 62 73 84 95 106 117 128 139 150 161 172 183 194 205 216 27 67 78
+          89 100 111 122 133 144 155 166 177 188 199 210 21 32 72 83 94 105 116 127 138 149 160 171 182 193
+          204 215 26 37 77 88 99 110 121 132 143 154 165 176 187 198 209 20 31 42 82 93 104 115 126 137 148
+          159 170 181 192 203 214 25 36 47 87 98 109 120 131 142 153 164 175 186 197 208 219 30 41 52 92 103
+          114 125 136 147 158 169 180 191 202 213 24 35 46 57 <Channel 2 8x16> 94 105 116 127 138 149 160 171
+          99 110 121 132 143 154 165 176 104 115 126 137 148 159 170 181 109 120 131 142 153 164 175 186 114
+          125 136 147 158 169 180 191 119 130 141 152 163 174 185 196 124 135 146 157 168 179 190 201 129 140
+          151 162 173 184 195 206 134 145 156 167 178 189 200 211 139 150 161 172 183 194 205 216 144 155 166
+          177 188 199 210 21 149 160 171 182 193 204 215 26 154 165 176 187 198 209 20 31 159 170 181 192 203
+          214 25 36 164 175 186 197 208 219 30 41 169 180 191 202 213 24 35 46
+        }
+      }
+      align
+    }
+  }
+}

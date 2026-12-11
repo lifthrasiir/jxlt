@@ -1,0 +1,6 @@
+# expect: error header
+# purpose: base_rgb cut after 3 bytes, inside the SizeHeader: fields.cc reads past the end (not enough bytes)
+%jxlt 1
+%stream cs {
+  x"ff0a10"
+}

@@ -1,0 +1,6 @@
+# expect: error header
+# purpose: first byte neither ff nor 00: not a JPEG XL file
+%jxlt 1
+%stream cs {
+  x"89504e47"
+}

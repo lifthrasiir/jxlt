@@ -1,0 +1,172 @@
+# expect: error decode
+# purpose: valid ANS-coded residuals but the initial 32-bit state has one bit flipped: decoding yields other symbols and the final state is not 0x130000 (CheckANSFinalState)
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  @2 SizeHeader {
+    small: false
+    ysize: 3
+    ratio: 0
+    xsize: 4
+  }
+  @5.2 ImageMetadata {
+    all_default: false
+    extra_fields: false
+    @5.4 BitDepth {
+      floating_point_sample: false
+      bits_per_sample: 8
+    }
+    modular_16_bit_buffer_sufficient: true
+    num_extra_channels: 0
+    xyb_encoded: false
+    @6.3 ColorEncoding {
+      all_default: true
+    }
+    extensions: 0
+  }
+  @6.6 CustomTransformData {
+    all_default: true
+  }
+  align
+  @7 Frame {
+    @7 FrameHeader {
+      all_default: false
+      frame_type: 0 <Regular>
+      is_modular: true
+      flags: 0
+      do_ycbcr: false
+      upsampling: 1
+      group_size_shift: 1
+      @8.3 Passes {
+        num_passes: 1
+      }
+      custom_size_or_origin: false
+      @8.6 BlendingInfo {
+        mode: 0 <Replace>
+      }
+      is_last: true
+      name_length: 0
+      @9.3 LoopFilter {
+        all_default: false
+        gab: false
+        epf_iters: 0
+        extensions: 0
+      }
+      extensions: 0
+    }
+    @10.3 TOC {
+      permuted: false
+      align
+      entry: =bytes($f0s0)
+      align
+    }
+    @13 $f0s0 All {
+      @13 LfGlobal {
+        @13 LfChannelDequantization {
+          all_default: u1 true
+        }
+        @13.1 GlobalModular {
+          has_global_tree: u1 true
+          @13.2 MaTree {
+            @13.2 EntropyCode <ctxs=6> {
+              lz77_enabled: false
+              @13.3 ContextMap {
+                is_simple: true
+                nbits: 0 <map=[0*6]>
+              }
+              use_prefix_code: true
+              @13.7 HybridUintConfig {
+                split_exponent: u4 4
+                msb_in_token: u3 0
+                lsb_in_token: u3 0
+              }
+              alphabet_size: b"1010010" <6>
+              @16 PrefixCode <alphabet=6> {
+                hskip: 1
+                nsym_minus_1: 1
+                symbol: u3 0
+                symbol: u3 5 <nodes=1 leaves=1>
+              }
+            }
+            <c=1 v=0 leaf> b"0"
+            <c=2 v=5 predictor> b"1"
+            <c=3 v=0 offset> b"0"
+            <c=4 v=0 mul_log> b"0"
+            <c=5 v=0 mul_bits> b"0"
+          }
+          @17.7 EntropyCode <ctxs=1> {
+            lz77_enabled: false
+            use_prefix_code: false
+            log_alpha_size_minus_5: 2
+            @18.3 HybridUintConfig {
+              split_exponent: u3 7
+            }
+            @18.6 AnsHistogram {
+              is_simple: false
+              is_flat: true
+              alphabet_size_minus_1: b"1011110001" <99> <dist=[41*96 40*4]>
+            }
+          }
+          @20.2 GroupHeader {
+            use_global_tree: u1 true
+            @20.3 WPHeader {
+              all_default: u1 true
+            }
+            num_transforms: U32[0 | 1 | u4+2 | u8+18] 0 <channels=[4x3 4x3 4x3] meta=0>
+          }
+          ans_state: u32 0xba013
+          @24.6 Channel <0 4x3> {
+            <c=0 v=0> u16 0x7d67
+            <c=0 v=28>
+            <c=0 v=56> u16 0x8a85
+            <c=0 v=84>
+            <c=0 v=12>
+            <c=0 v=40> u16 0x8883
+            <c=0 v=68>
+            <c=0 v=96> u16 0x1019
+            <c=0 v=0>
+            <c=0 v=28>
+            <c=0 v=56> u16 0xca8a
+            <c=0 v=84>
+          }
+          @34.6 Channel <1 4x3> {
+            <c=0 v=12> u16 0x9517
+            <c=0 v=40>
+            <c=0 v=68> u16 0xc06
+            <c=0 v=96>
+            <c=0 v=0>
+            <c=0 v=28> u16 0xbe7e
+            <c=0 v=56>
+            <c=0 v=84> u16 0x318b
+            <c=0 v=12>
+            <c=0 v=40>
+            <c=0 v=68> u16 0x3c3c
+            <c=0 v=96>
+          }
+          @44.6 Channel <2 4x3> {
+            <c=0 v=0> u16 0xbd76
+            <c=0 v=28>
+            <c=0 v=56>
+            <c=0 v=84> u16 0x1b9
+            <c=0 v=12>
+            <c=0 v=40> u16 0x881
+            <c=0 v=68>
+            <c=0 v=96> u16 0xe01d
+            <c=0 v=0>
+            <c=0 v=28>
+            <c=0 v=56> u16 0x2aa5
+            <c=0 v=84>
+          }
+        }
+      }
+      @54.6 LfGroup <group=0> {
+      }
+      @54.6 HfGlobal {
+      }
+      @54.6 PassGroup <pass=0 group=0> {
+      }
+      align
+    }
+  }
+}

@@ -1,0 +1,69 @@
+# expect: error decode
+# purpose: invalid: nested split on the same property outside the narrowed range (left child needs value > 5, gets 3): Invalid tree
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 6 ratio: 0 xsize: 8 }
+ImageMetadata {
+  all_default: false
+  extra_fields: false
+  BitDepth { floating_point_sample: false bits_per_sample: 8 }
+  modular_16_bit_buffer_sufficient: true
+  num_extra_channels: 0
+  xyb_encoded: false
+  ColorEncoding { all_default: true }
+  extensions: 0
+}
+  CustomTransformData { all_default: true }
+  align
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 0 is_modular: true flags: 0 do_ycbcr: false
+      upsampling: 1
+      group_size_shift: 1
+      Passes { num_passes: 1 }
+      custom_size_or_origin: false
+      BlendingInfo { mode: 0 }
+      is_last: true
+      name_length: 0
+      LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+      extensions: 0
+    }
+    TOC { permuted: false align entry: =bytes($s0) align }
+    $s0 All {
+      LfGlobal {
+        LfChannelDequantization { all_default: u1 true }
+        GlobalModular {
+          has_global_tree: u1 true
+      MaTree {
+        $c2 %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+        %symbols $c2 {
+            1:10 0:10
+            1:10 0:6
+            1:0 2:5 3:0 4:0 5:0
+            1:0 2:5 3:0 4:0 5:0
+            1:0 2:5 3:0 4:0 5:0
+        }
+      }
+      $c1 %code { ctxs=3 hybrid=(4,1,0) map=[0*3] }
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      %symbols $c1 ctx=0 {
+          0 6 0 1 0 6 4 5 5 0 0 0 0 0 0 5 3 0 3 4 0 6 0 2
+          0 0 1 5 4 0 1 0 2 0 0 1 6 6 3 2 4 2 0 3 0 6 2 3
+          6 0 0 0 6 6 6 6 0 0 0 0 0 0 4 0 0 0 2 0 0 2 0 0
+          0 4 3 5 2 5 0 0 2 2 0 5 0 5 3 2 2 4 0 6 1 0 1 6
+          0 6 0 0 0 3 2 2 1 0 0 4 0 6 0 1 5 0 1 4 2 0 0 2
+          0 0 0 0 0 5 3 6 0 0 0 0 0 0 2 6 0 0 0 0 4 0 2 0
+      }
+        }
+      }
+      align
+    }
+  }
+}

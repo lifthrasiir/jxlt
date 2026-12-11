@@ -1,0 +1,125 @@
+# expect: ok 45x37 frames=1 hash=e64dfb87824d145d
+# purpose: valid: non-XYB YCbCr VarDCT frame, chroma modes (0, 2, 0), 45x37 image of DCT8/IDENTITY/DCT4x8 blocks
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 37 ratio: 0 xsize: 45 }
+  ImageMetadata {
+    all_default: false
+    extra_fields: false
+    BitDepth { floating_point_sample: false bits_per_sample: 8 }
+    modular_16_bit_buffer_sufficient: true
+    num_extra_channels: 0
+
+    xyb_encoded: false
+    ColorEncoding { all_default: true }
+    extensions: 0
+  }
+  CustomTransformData { all_default: true }
+  align
+
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 0
+      is_modular: false
+      flags: 0
+      do_ycbcr: true
+      YCbCrChromaSubsampling { channel_mode: 0 channel_mode: 2 channel_mode: 0 }
+      upsampling: 1
+      Passes {
+        num_passes: 1
+      }
+      custom_size_or_origin: false
+      BlendingInfo { mode: 0 }
+      is_last: true
+      name_length: 0
+      LoopFilter {
+        all_default: false
+        gab: true
+        gab_custom: false
+        epf_iters: 1
+        epf_sharp_custom: false
+        epf_weight_custom: false
+        epf_sigma_custom: false
+        extensions: 0
+      }
+      extensions: 0
+    }
+    TOC { permuted: false align entry: =bytes($all) align }
+    $all All {
+        LfChannelDequantization { all_default: u1 true }
+        Quantizer {
+          global_scale: U32[u11+1 | u11+2049 | u12+4097 | u16+8193] 3000
+          quant_lf: U32[16 | u5+1 | u8+1 | u16+1] 16
+        }
+        HfBlockContext { use_default: u1 true }
+        LfChannelCorrelation { all_default: u1 true }
+        GlobalModular {
+          has_global_tree: u1 true
+          MaTree {
+            $t %code { ctxs=6 hybrid=(4,2,0) map=[0*6] prefix }
+            %symbols $t { 1:0 2:0 3:0 4:0 5:0 0:0 }
+          }
+          $m %code { ctxs=1 hybrid=(4,2,0) }
+        }
+      LfCoefficients {
+        extra_precision: u2 0
+        GroupHeader {
+          use_global_tree: u1 true
+          WPHeader { all_default: u1 true }
+          num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+        }
+        %symbols $m ctx=0 {
+          <Channel 0 6x5>
+          54 52 50 48 60 52 44 56 50 62 56 62 54 54 50 54 54 62 52 60 58 60 64 64 62 52 62 68 68 72
+          <Channel 1 3x5>
+          31 27 23 19 19 19 19 27 21 15 17 21 21 11 15
+          <Channel 2 3x5>
+          50 42 54 52 52 56 54 56 50 56 50 50 52 48 60
+        }
+      }
+      HfMetadata {
+        nb_blocks: u5 29
+        GroupHeader {
+          use_global_tree: u1 true
+          WPHeader { all_default: u1 true }
+          num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+        }
+        %symbols $m ctx=0 {
+          <ytox 1x1>
+          0
+          <ytob 1x1>
+          0
+          <acs 30x2>
+          0 0 2 24 0 26 4 0 0 2 24 0 26 4 0 0 2 24 0 26 4 0 0 2 24 0 26 4 0 0
+          240 194 184 210 206 234 240 48 76 182 172 226 240 34 232 92 156 240 52 16 114 114 28 36 42 90
+          130 158 124 114
+          <epf 6x5>
+          0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+        }
+      }
+      DequantMatrices { all_default: u1 true }
+      HfPass <pass=0> {
+        used_orders: U32[95 | 19 | 0 | u13] 0x0
+        $ac0 %code { ctxs=7425 hybrid=(4,2,0) map=[0*7425] }
+      }
+      HfCoefficients {
+        %symbols $ac0 ctx=0 {
+          4 0 0 4 0 4 0 0 4 0 0 0 0 0 0 0 2 0 2 0 0 10 0 1 4 0 4 0 10 0 0 0 4 0 0 0 0 0 0 0 2 0 3 0 1 0 0
+          2 0 0 0 0 0 5 3 0 0 0 2 0 4 4 2 1 0 0 0 0 0 0 10 1 0 0 2 2 4 4 1 0 2 4 0 0 0 1 10 0 2 0 0 0 0 0
+          1 1 0 0 1 1 5 2 0 0 10 1 1 2 4 0 0 0 0 0 0 10 0 0 0 5 0 4 5 0 3 1 10 0 0 0 0 0 0 0 2 0 4 0 0 1 0
+          0 0 0 1 4 0 0 0 0 1 4 0 0 0 0 0 0 0 5 0 0 2 0 0 4 0 1 3 0 0 0 4 10 0 0 0 0 4 1 10 2 0 5 0 0 0 0
+          4 3 1 0 0 0 0 0 0 0 0 0 5 5 4 0 0 1 0 4 2 0 0 0 0 0 0 0 0 0 5 3 0 0 0 0 5 0 4 0 0 1 1 0 0 0 1 4
+          0 0 10 5 0 0 0 0 0 0 0 1 0 1 0 2 0 0 0 1 0 0 1 4 4 0 0 0 0 5 0 0 0 2 0 0 4 4 0 0 0 0 10 0 5 0 0
+          0 0 0 1 0 5 2 10 0 0 0 4 1 0 4 1 0 0 0 2 3 0 0 0 5 0 0 4 0 0 1 3 0 10 4 0 4 4 0 0 0 0 0 0 0 0 0
+          0 0 5 10 1 10 3 0 1 0 0 0 0 2 0 2 0 3 0 0 0 0 0 10 10 0 0 0 0 4 2 0 0 2 4 0 0 2 0 2 5 0 1 4 2 0
+          0 2 4 3 0 2 0 1 0 0 0 0 0 0 4 1 0 0 4 3 10 0 0 0 0 0 10 0 2 1 4 4 0 2 0 0 0 0 10 4 0 0 0 0 0 0 4
+          3 2 10 0 0 0 0 0 0 0 10 1 0 0 0 1 3 1 0 5 0 0 0 4 1 0 10 2 10 2
+        }
+      }
+      align
+    }
+  }
+}

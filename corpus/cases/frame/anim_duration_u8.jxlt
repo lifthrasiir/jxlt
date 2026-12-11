@@ -1,0 +1,148 @@
+# expect: ok 8x8 frames=2 hash=4b8196aec985af3d
+# purpose: frame duration in the 8-bit U32 variant (2..255)
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 8 ratio: 0 xsize: 8 }
+  ImageMetadata {
+    all_default: false
+    extra_fields: true
+    orientation_minus_1: 0
+    have_intrinsic_size: false
+    have_preview: false
+    have_animation: true
+    AnimationHeader {
+      tps_numerator: 10
+      tps_denominator: 1
+      num_loops: 0
+      have_timecodes: false
+    }
+    BitDepth { floating_point_sample: false bits_per_sample: 8 }
+    modular_16_bit_buffer_sufficient: true
+    num_extra_channels: 0
+    xyb_encoded: false
+    ColorEncoding { all_default: true }
+    ToneMapping { all_default: true }
+    extensions: 0
+  }
+  CustomTransformData { all_default: true }
+  align
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 0
+      is_modular: true
+      flags: 0
+      do_ycbcr: false
+      upsampling: 1
+      group_size_shift: 1
+      Passes {
+        num_passes: 1
+      }
+      custom_size_or_origin: false
+      BlendingInfo {
+        mode: 0
+      }
+      AnimationFrame {
+        duration: 255
+      }
+      is_last: false
+      save_as_reference: 0
+      name_length: 0
+      LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+      extensions: 0
+    }
+    TOC {
+      permuted: false
+      align
+      entry: =bytes($f0_all)
+      align
+    }
+    $f0_all All {
+      LfChannelDequantization { all_default: u1 true }
+      GlobalModular {
+        has_global_tree: u1 true
+        MaTree {
+          $f0_t %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+          %symbols $f0_t { 1:0 2:0 3:0 4:0 5:0 }
+        }
+        $f0_d %code { ctxs=1 hybrid=(4,1,0) }
+        GroupHeader {
+          use_global_tree: u1 true
+          WPHeader { all_default: u1 true }
+          num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+        }
+        %symbols $f0_d ctx=0 {
+          <Channel 0 8x8> 20 31 42 53 64 75 86 97 25 36 47 58 69 80 91 102 30 41 52 63 74 85 96 107 35 46 57
+          68 79 90 101 112 40 51 62 73 84 95 106 117 45 56 67 78 89 100 111 122 50 61 72 83 94 105 116 127 55
+          66 77 88 99 110 121 132 <Channel 1 8x8> 57 68 79 90 101 112 123 134 62 73 84 95 106 117 128 139 67
+          78 89 100 111 122 133 144 72 83 94 105 116 127 138 149 77 88 99 110 121 132 143 154 82 93 104 115
+          126 137 148 159 87 98 109 120 131 142 153 164 92 103 114 125 136 147 158 169 <Channel 2 8x8> 94 105
+          116 127 138 149 160 171 99 110 121 132 143 154 165 176 104 115 126 137 148 159 170 181 109 120 131
+          142 153 164 175 186 114 125 136 147 158 169 180 191 119 130 141 152 163 174 185 196 124 135 146 157
+          168 179 190 201 129 140 151 162 173 184 195 206
+        }
+      }
+      align
+    }
+  }
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 0
+      is_modular: true
+      flags: 0
+      do_ycbcr: false
+      upsampling: 1
+      group_size_shift: 1
+      Passes {
+        num_passes: 1
+      }
+      custom_size_or_origin: false
+      BlendingInfo {
+        mode: 0
+      }
+      AnimationFrame {
+        duration: 2
+      }
+      is_last: true
+      name_length: 0
+      LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+      extensions: 0
+    }
+    TOC {
+      permuted: false
+      align
+      entry: =bytes($f1_all)
+      align
+    }
+    $f1_all All {
+      LfChannelDequantization { all_default: u1 true }
+      GlobalModular {
+        has_global_tree: u1 true
+        MaTree {
+          $f1_t %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+          %symbols $f1_t { 1:0 2:0 3:0 4:0 5:0 }
+        }
+        $f1_d %code { ctxs=1 hybrid=(4,1,0) }
+        GroupHeader {
+          use_global_tree: u1 true
+          WPHeader { all_default: u1 true }
+          num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+        }
+        %symbols $f1_d ctx=0 {
+          <Channel 0 8x8> 78 89 100 111 122 133 144 155 83 94 105 116 127 138 149 160 88 99 110 121 132 143
+          154 165 93 104 115 126 137 148 159 170 98 109 120 131 142 153 164 175 103 114 125 136 147 158 169
+          180 108 119 130 141 152 163 174 185 113 124 135 146 157 168 179 190 <Channel 1 8x8> 115 126 137 148
+          159 170 181 192 120 131 142 153 164 175 186 197 125 136 147 158 169 180 191 202 130 141 152 163 174
+          185 196 207 135 146 157 168 179 190 201 212 140 151 162 173 184 195 206 217 145 156 167 178 189 200
+          211 22 150 161 172 183 194 205 216 27 <Channel 2 8x8> 152 163 174 185 196 207 218 29 157 168 179 190
+          201 212 23 34 162 173 184 195 206 217 28 39 167 178 189 200 211 22 33 44 172 183 194 205 216 27 38
+          49 177 188 199 210 21 32 43 54 182 193 204 215 26 37 48 59 187 198 209 20 31 42 53 64
+        }
+      }
+      align
+    }
+  }
+}

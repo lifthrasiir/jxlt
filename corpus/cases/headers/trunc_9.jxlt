@@ -1,0 +1,6 @@
+# expect: error decode
+# purpose: base_rgb cut after 9 bytes, inside the TOC: fields.cc reads past the end (not enough bytes)
+%jxlt 1
+%stream cs {
+  x"ff0a10301009080201"
+}

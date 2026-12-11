@@ -1,0 +1,148 @@
+# expect: ok 129x129 frames=1 hash=ad5d6d61313dffdb
+# purpose: 2 passes x 4 groups (gss 0)
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 129 ratio: 0 xsize: 129 }
+  ImageMetadata {
+    all_default: false
+    extra_fields: false
+    BitDepth { floating_point_sample: false bits_per_sample: 8 }
+    modular_16_bit_buffer_sufficient: true
+    num_extra_channels: 0
+    xyb_encoded: false
+    ColorEncoding { all_default: true }
+    extensions: 0
+  }
+  CustomTransformData { all_default: true }
+  align
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 0
+      is_modular: true
+      flags: 0
+      do_ycbcr: false
+      upsampling: 1
+      group_size_shift: 0
+      Passes {
+        num_passes: 2
+        num_downsample: 0
+        shift: 0
+      }
+      custom_size_or_origin: false
+      BlendingInfo {
+        mode: 0
+      }
+      is_last: true
+      name_length: 0
+      LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+      extensions: 0
+    }
+    TOC {
+      permuted: false
+      align
+      entry: =bytes($f0_lfg)
+      entry: =bytes($f0_lfgrp0)
+      entry: =bytes($f0_hfg)
+      entry: =bytes($f0_p0g0)
+      entry: =bytes($f0_p0g1)
+      entry: =bytes($f0_p0g2)
+      entry: =bytes($f0_p0g3)
+      entry: =bytes($f0_p1g0)
+      entry: =bytes($f0_p1g1)
+      entry: =bytes($f0_p1g2)
+      entry: =bytes($f0_p1g3)
+      align
+    }
+    $f0_lfg LfGlobal {
+      LfChannelDequantization { all_default: u1 true }
+      GlobalModular {
+        has_global_tree: u1 true
+        MaTree {
+          $f0_t %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+          %symbols $f0_t { 1:0 2:0 3:0 4:0 5:0 }
+        }
+        $f0_d %code { ctxs=1 hybrid=(4,1,0) lz77=(224,3,4,0,0) }
+        GroupHeader {
+          use_global_tree: u1 true
+          WPHeader { all_default: u1 true }
+          num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+        }
+      }
+      align
+    }
+    $f0_lfgrp0 LfGroup {
+      align
+    }
+    $f0_hfg HfGlobal {
+      align
+    }
+    $f0_p0g0 PassGroup {
+      align
+    }
+    $f0_p0g1 PassGroup {
+      align
+    }
+    $f0_p0g2 PassGroup {
+      align
+    }
+    $f0_p0g3 PassGroup {
+      align
+    }
+    $f0_p1g0 PassGroup {
+      ModularGroup {
+        GroupHeader {
+          use_global_tree: u1 true
+          WPHeader { all_default: u1 true }
+          num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+        }
+        %symbols $f0_d ctx=0 {
+          <Channel 0 128x128> 20 lz(16383, 1) <Channel 1 128x128> 50 lz(16383, 1) <Channel 2 128x128> 80
+          lz(16383, 1)
+        }
+      }
+      align
+    }
+    $f0_p1g1 PassGroup {
+      ModularGroup {
+        GroupHeader {
+          use_global_tree: u1 true
+          WPHeader { all_default: u1 true }
+          num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+        }
+        %symbols $f0_d ctx=0 {
+          <Channel 0 1x128> 25 lz(127, 1) <Channel 1 1x128> 55 lz(127, 1) <Channel 2 1x128> 85 lz(127, 1)
+        }
+      }
+      align
+    }
+    $f0_p1g2 PassGroup {
+      ModularGroup {
+        GroupHeader {
+          use_global_tree: u1 true
+          WPHeader { all_default: u1 true }
+          num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+        }
+        %symbols $f0_d ctx=0 {
+          <Channel 0 128x1> 29 lz(127, 1) <Channel 1 128x1> 59 lz(127, 1) <Channel 2 128x1> 89 lz(127, 1)
+        }
+      }
+      align
+    }
+    $f0_p1g3 PassGroup {
+      ModularGroup {
+        GroupHeader {
+          use_global_tree: u1 true
+          WPHeader { all_default: u1 true }
+          num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+        }
+        %symbols $f0_d ctx=0 {
+          <Channel 0 1x1> 34 <Channel 1 1x1> 64 <Channel 2 1x1> 94
+        }
+      }
+      align
+    }
+  }
+}

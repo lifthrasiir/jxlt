@@ -1,0 +1,116 @@
+# expect: error decode
+# purpose: jbrd with a codestream truncated in the middle of the AC data (truncated input)
+%jxlt 1
+%prelude "jxl-2024"
+%output file
+%stream file {
+  @0 $box0 Box <type="JXL "> {
+    size: =bytes($box0)
+    type: "JXL "
+    x"0d0a870a"
+  }
+  @12 $box1 Box <type="ftyp"> {
+    size: =bytes($box1)
+    type: "ftyp"
+    x"6a786c20 00000000 6a786c20"
+  }
+  @32 $box2 Box <type="jbrd"> {
+    size: =bytes($box2)
+    type: "jbrd"
+    x"c06d0308 8220b40c 088050a3 40c85525 000020e4 a86cc150 9cff1344 c608659c"
+    x"530ada8f 9021cc52 071966a0 74871aac 0f194e3e 66c02107 15163968 d881eda3"
+    x"86fefd91 650e3bee 4043d1fd 2fc63863 924b36f9 6494539e 99e69a6d be19e79c"
+    x"851e9ae8 a28d3e1a e9a4a59e 9aeaaaad be1aebac c51e9bec b2cd3e1b edb4e59e"
+    x"9beebaed be1befbc 051f9cf0 c20d3f1c f1c42397 7c72ca2b b7fc72cc 330f5df4"
+    x"d1492fdd f4d3514f 3d76d967 a7bd76db 6fc73df7 e0851f9e f8e28d3f 1ef9e4a3"
+    x"977e7aea abb7fe7a ecb3073f 7cf1c727 bf7cf3cf 473f7df8 e3977f7e faebb7ff"
+    x"7efcf3ff 57305555 020020e4 a86cc150 9cff1744 4229a3ac 538ac478 40c866d4"
+    x"20c3a43a d0503dd8 70ee21c7 0c28c807 0d39e8b0 031b8b2c 73d4eff6 61c70dad"
+    x"e88f3c33 f824c3fb 5f8c71c6 259b7c32 ca29d35c b3cd37e3 9cb3d043 135db4d1"
+    x"47239db4 d453535d b5d55763 9db5d863 935db6d9 67a39db6 dc73d35d b7dd77e3"
+    x"9d77e082 0f4e78e1 861f8e78 e2914b3e 39e5955b 7e39e699 872efae8 a4976efa"
+    x"e9a8a71e bbecb3d3 5ebbedb7 e39e7bf0 c20f4f7c f1c61f8f 7cf2d14b 3f3df5d5"
+    x"5b7f3df6 d9872ffe f8e4976f fef9e8a7 1fbffcf3 d35fbffd f7e39fff bfc00f00"
+    x"5416000b 0880e000 104a4649 46000101 00000100 01000003"
+  }
+  @512 $box3 Box <type="jxlc"> {
+    size: =bytes($box3)
+    type: "jxlc"
+    %splice cs[0, end]
+  }
+}
+%stream cs {
+  signature: x"ff0a"
+  @2 SizeHeader <file=@522> {
+    small: true
+    ysize_div8_minus_1: 2
+    ratio: 3 <4:3 xsize=32>
+  }
+  @3.1 ImageMetadata <file=@523.1> {
+    all_default: false
+    extra_fields: false
+    @3.3 BitDepth <file=@523.3> {
+      floating_point_sample: false
+      bits_per_sample: 8
+    }
+    modular_16_bit_buffer_sufficient: true
+    num_extra_channels: 0
+    xyb_encoded: false
+    @4.2 ColorEncoding <file=@524.2> {
+      all_default: true
+    }
+    extensions: 0
+  }
+  @4.5 CustomTransformData <file=@524.5> {
+    all_default: true
+  }
+  align
+  @5 Frame <file=@525> {
+    @5 FrameHeader <file=@525> {
+      all_default: false
+      frame_type: 0 <Regular>
+      is_modular: false
+      flags: 128
+      do_ycbcr: true
+      @6.7 YCbCrChromaSubsampling {
+        channel_mode: 0
+        channel_mode: 1
+        channel_mode: 0
+      }
+      upsampling: 1
+      @7.7 Passes {
+        num_passes: 1
+      }
+      custom_size_or_origin: false
+      @8.2 BlendingInfo {
+        mode: 0 <Replace>
+      }
+      is_last: true
+      name_length: 0
+      @8.7 LoopFilter {
+        all_default: false
+        gab: false
+        epf_iters: 0
+        extensions: 0
+      }
+      extensions: 0
+    }
+    @9.7 TOC <file=@529.7> {
+      permuted: false
+      align
+      entry: 467
+      align
+    }
+    @12 $f0s0 All <file=@532> {
+      <!truncated expected=467 got=227>
+      x"08710870 0871feff 0e000018 00080001 00000000 00808025 89a488bb b91e0200"
+      x"94c95adc 0b5028cc 4841612e eea22219 c9188321 31f6afce 004fcf01 5183842a"
+      x"2d2f6d5d d1a96a0d 716061c1 4ed31fc0 a3510327 80981a41 4c0109ad 612f0cf9"
+      x"a2934c8a 31064590 6aec8af4 f6941740 3a9ac902 7a0564b2 55b35703 370d723f"
+      x"1f1c01fc e0d3ec7f 3d1232fd e7013eaf 8937c456 77491e56 962b6763 56ba1098"
+      x"4c040000 00000038 00482835 a6f60600 00602308 29900ac0 6ecbab44 b21275bc"
+      x"bb98f925 cb1630e7 fbeafa47 a223674c 50083fc5 afaff8c0 76ad4e65 81140e84"
+      x"e9e9eb"
+    }
+  }
+}

@@ -1,0 +1,168 @@
+# expect: ok 13x9 frames=1 hash=56d427c036f7aa6d
+# purpose: random deep MA tree (seed 100, depth 6, plain): all properties and predictors incl. WP
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 9 ratio: 0 xsize: 13 }
+ImageMetadata {
+  all_default: false
+  extra_fields: false
+  BitDepth { floating_point_sample: false bits_per_sample: 8 }
+  modular_16_bit_buffer_sufficient: true
+  num_extra_channels: 0
+  xyb_encoded: false
+  ColorEncoding { all_default: true }
+  extensions: 0
+}
+  CustomTransformData { all_default: true }
+  align
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 0 is_modular: true flags: 0 do_ycbcr: false
+      upsampling: 1
+      group_size_shift: 1
+      Passes { num_passes: 1 }
+      custom_size_or_origin: false
+      BlendingInfo { mode: 0 }
+      is_last: true
+      name_length: 0
+      LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+      extensions: 0
+    }
+    TOC { permuted: false align entry: =bytes($s0) align }
+    $s0 All {
+      LfGlobal {
+        LfChannelDequantization { all_default: u1 true }
+        GlobalModular {
+          has_global_tree: u1 true
+      MaTree {
+        $c2 %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+        %symbols $c2 {
+            1:5 0:36
+            1:15 0:35
+            1:6 0:67
+            1:24 0:8
+            1:12 0:42
+            1:2 0:29
+            1:13 0:11
+            1:4 0:56
+            1:6 0:79
+            1:2 0:55
+            1:10 0:54
+            1:6 0:41
+            1:15 0:54
+            1:0 2:12 3:0 4:0 5:0
+            1:1 0:62
+            1:24 0:68
+            1:12 0:80
+            1:5 0:74
+            1:2 0:74
+            1:21 0:30
+            1:11 0:37
+            1:21 0:64
+            1:13 0:53
+            1:0 2:3 3:0 4:0 5:0
+            1:4 0:15
+            1:19 0:15
+            1:0 2:3 3:0 4:0 5:0
+            1:13 0:79
+            1:22 0:32
+            1:22 0:27
+            1:7 0:35
+            1:7 0:22
+            1:13 0:39
+            1:6 0:71
+            1:21 0:18
+            1:20 0:48
+            1:11 0:54
+            1:23 0:30
+            1:19 0:15
+            1:0 2:4 3:0 4:0 5:0
+            1:4 0:67
+            1:15 0:79
+            1:17 0:49
+            1:23 0:41
+            1:18 0:71
+            1:0 2:11 3:0 4:0 5:0
+            1:18 0:28
+            1:7 0:24
+            1:13 0:13
+            1:8 0:3
+            1:1 0:66
+            1:0 2:12 3:0 4:0 5:0
+            1:3 0:75
+            1:0 2:5 3:0 4:0 5:0
+            1:0 2:3 3:0 4:0 5:0
+            1:0 2:2 3:0 4:0 5:0
+            1:0 2:3 3:0 4:0 5:0
+            1:0 2:7 3:0 4:0 5:0
+            1:0 2:8 3:0 4:0 5:0
+            1:0 2:13 3:0 4:0 5:0
+            1:0 2:10 3:0 4:0 5:0
+            1:0 2:10 3:0 4:0 5:0
+            1:0 2:3 3:0 4:0 5:0
+            1:0 2:2 3:0 4:0 5:0
+            1:0 2:9 3:0 4:0 5:0
+            1:0 2:11 3:0 4:0 5:0
+            1:0 2:4 3:0 4:0 5:0
+            1:0 2:10 3:0 4:0 5:0
+            1:0 2:5 3:0 4:0 5:0
+            1:0 2:12 3:0 4:0 5:0
+            1:0 2:8 3:0 4:0 5:0
+            1:0 2:2 3:0 4:0 5:0
+            1:0 2:0 3:0 4:0 5:0
+            1:0 2:12 3:0 4:0 5:0
+            1:0 2:9 3:0 4:0 5:0
+            1:0 2:11 3:0 4:0 5:0
+            1:0 2:1 3:0 4:0 5:0
+            1:0 2:11 3:0 4:0 5:0
+            1:0 2:9 3:0 4:0 5:0
+            1:0 2:9 3:0 4:0 5:0
+            1:0 2:10 3:0 4:0 5:0
+            1:0 2:11 3:0 4:0 5:0
+            1:0 2:7 3:0 4:0 5:0
+            1:0 2:7 3:0 4:0 5:0
+            1:0 2:7 3:0 4:0 5:0
+            1:0 2:1 3:0 4:0 5:0
+            1:0 2:9 3:0 4:0 5:0
+            1:0 2:13 3:0 4:0 5:0
+            1:0 2:11 3:0 4:0 5:0
+            1:0 2:10 3:0 4:0 5:0
+            1:0 2:10 3:0 4:0 5:0
+            1:0 2:13 3:0 4:0 5:0
+            1:0 2:9 3:0 4:0 5:0
+            1:0 2:11 3:0 4:0 5:0
+            1:0 2:9 3:0 4:0 5:0
+        }
+      }
+      $c1 %code { ctxs=48 hybrid=(4,1,0) map=[0*48] }
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      %symbols $c1 ctx=0 {
+          3 0 2 3 6 2 0 0 3 1 3 1 0 2 0 4 0 0 0 0 0 0 0 0
+          5 0 3 0 0 0 4 1 0 0 3 6 3 0 0 0 3 0 2 4 1 5 0 0
+          4 0 0 5 3 0 5 0 2 0 0 0 0 6 5 0 0 2 4 6 0 0 1 0
+          0 0 0 0 0 0 0 1 0 6 6 0 0 0 6 0 0 3 0 0 3 1 3 2
+          5 4 3 0 5 0 4 0 4 2 0 0 0 0 0 2 0 3 0 3 0 0 2 6
+          3 0 5 0 2 0 0 0 4 5 0 0 1 1 4 4 1 2 1 3 0 0 6 1
+          0 2 4 0 0 3 0 0 1 1 5 1 0 1 2 0 0 0 0 0 0 3 5 5
+          0 6 3 0 0 0 3 0 6 0 4 2 2 5 0 0 0 5 0 6 0 3 0 3
+          1 0 0 4 5 0 4 0 0 2 6 0 0 0 4 0 3 3 4 0 0 0 4 2
+          3 0 2 6 0 0 6 0 0 1 4 6 0 4 0 0 2 0 6 5 5 1 5 1
+          0 2 5 0 1 0 3 6 6 0 3 0 0 0 0 0 0 1 0 4 2 3 1 0
+          0 4 0 4 0 2 0 0 4 0 3 5 0 5 5 0 5 2 5 0 0 5 1 2
+          6 0 5 0 3 5 4 0 5 5 5 6 5 0 0 0 0 0 3 5 3 2 0 1
+          6 1 2 0 3 4 0 0 6 5 5 0 0 0 6 0 4 0 1 0 6 0 1 0
+          4 0 4 0 5 0 0 2 2 5 1 1 3 5 0
+      }
+        }
+      }
+      align
+    }
+  }
+}

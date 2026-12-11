@@ -1,0 +1,6 @@
+# expect: error header
+# purpose: signature and a cut-off SizeHeader (first header byte only)
+%jxlt 1
+%stream cs {
+  signature: x"ff0a" x"00"
+}

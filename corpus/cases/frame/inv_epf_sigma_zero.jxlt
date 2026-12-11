@@ -1,0 +1,84 @@
+# expect: error decode
+# purpose: loop_filter.cc: EPF: sigma for modular is too small (0)
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 8 ratio: 0 xsize: 8 }
+  ImageMetadata {
+    all_default: false
+    extra_fields: false
+    BitDepth { floating_point_sample: false bits_per_sample: 8 }
+    modular_16_bit_buffer_sufficient: true
+    num_extra_channels: 0
+    xyb_encoded: false
+    ColorEncoding { all_default: true }
+    extensions: 0
+  }
+  CustomTransformData { all_default: true }
+  align
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 0
+      is_modular: true
+      flags: 0
+      do_ycbcr: false
+      upsampling: 1
+      group_size_shift: 1
+      Passes {
+        num_passes: 1
+      }
+      custom_size_or_origin: false
+      BlendingInfo {
+        mode: 0
+      }
+      is_last: true
+      name_length: 0
+      LoopFilter {
+        all_default: false
+        gab: true
+        gab_custom: false
+        epf_iters: 1
+        epf_weight_custom: false
+        epf_sigma_custom: false
+        epf_sigma_for_modular: F16 0x0000
+        extensions: 0
+      }
+      extensions: 0
+    }
+    TOC {
+      permuted: false
+      align
+      entry: =bytes($f0_all)
+      align
+    }
+    $f0_all All {
+      LfChannelDequantization { all_default: u1 true }
+      GlobalModular {
+        has_global_tree: u1 true
+        MaTree {
+          $f0_t %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+          %symbols $f0_t { 1:0 2:0 3:0 4:0 5:0 }
+        }
+        $f0_d %code { ctxs=1 hybrid=(4,1,0) }
+        GroupHeader {
+          use_global_tree: u1 true
+          WPHeader { all_default: u1 true }
+          num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+        }
+        %symbols $f0_d ctx=0 {
+          <Channel 0 8x8> 20 31 42 53 64 75 86 97 25 36 47 58 69 80 91 102 30 41 52 63 74 85 96 107 35 46 57
+          68 79 90 101 112 40 51 62 73 84 95 106 117 45 56 67 78 89 100 111 122 50 61 72 83 94 105 116 127 55
+          66 77 88 99 110 121 132 <Channel 1 8x8> 57 68 79 90 101 112 123 134 62 73 84 95 106 117 128 139 67
+          78 89 100 111 122 133 144 72 83 94 105 116 127 138 149 77 88 99 110 121 132 143 154 82 93 104 115
+          126 137 148 159 87 98 109 120 131 142 153 164 92 103 114 125 136 147 158 169 <Channel 2 8x8> 94 105
+          116 127 138 149 160 171 99 110 121 132 143 154 165 176 104 115 126 137 148 159 170 181 109 120 131
+          142 153 164 175 186 114 125 136 147 158 169 180 191 119 130 141 152 163 174 185 196 124 135 146 157
+          168 179 190 201 129 140 151 162 173 184 195 206
+        }
+      }
+      align
+    }
+  }
+}

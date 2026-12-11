@@ -1,0 +1,64 @@
+# expect: ok 7x5 frames=1 hash=07ea1133cbebf874
+# purpose: floating-point 12-bit samples with 2 exponent bits (int_to_float conversion)
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 5 ratio: 0 xsize: 7 }
+ImageMetadata {
+  all_default: false
+  extra_fields: false
+  BitDepth { floating_point_sample: true bits_per_sample: 12 exponent_bits_per_sample_minus_1: 1 }
+  modular_16_bit_buffer_sufficient: false
+  num_extra_channels: 0
+  xyb_encoded: false
+  ColorEncoding { all_default: true }
+  extensions: 0
+}
+  CustomTransformData { all_default: true }
+  align
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 0 is_modular: true flags: 0 do_ycbcr: false
+      upsampling: 1
+      group_size_shift: 1
+      Passes { num_passes: 1 }
+      custom_size_or_origin: false
+      BlendingInfo { mode: 0 }
+      is_last: true
+      name_length: 0
+      LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+      extensions: 0
+    }
+    TOC { permuted: false align entry: =bytes($s0) align }
+    $s0 All {
+      LfGlobal {
+        LfChannelDequantization { all_default: u1 true }
+        GlobalModular {
+          has_global_tree: u1 true
+      MaTree {
+        $c2 %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+        %symbols $c2 {
+            1:0 2:5 3:0 4:0 5:0
+        }
+      }
+      $c1 %code { ctxs=1 hybrid=(4,1,0) }
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      %symbols $c1 ctx=0 {
+          1669 679 455 261 321 1430 1854 1311 1517 307 1950 1792 1052 1735 33 883 689 370 304 996 1438 537 158 1195
+          497 860 383 721 279 1826 1069 683 1122 915 505 655 714 70 85 1205 1402 103 1164 519 787 209 1659 1117
+          1898 776 1822 974 1823 1779 1589 1617 1323 0 920 19 1817 1682 293 233 287 567 1637 1736 555 196 1772 584
+          1429 0 1805 531 1949 314 1519 855 731 950 402 131 1688 39 1055 361 610 1365 1771 630 815 1395 1556 330
+          364 1604 495 715 1010 1272 1048 329 1541
+      }
+        }
+      }
+      align
+    }
+  }
+}

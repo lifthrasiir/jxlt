@@ -1,0 +1,63 @@
+# expect: ok 9x7 frames=1 hash=9be08444a2bc9f64
+# purpose: gray 24-bit integer samples: rgb_from_gray conversion with the accurate (double) path for depth >= 23
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 7 ratio: 0 xsize: 9 }
+ImageMetadata {
+  all_default: false
+  extra_fields: false
+  BitDepth { floating_point_sample: false bits_per_sample: 24 }
+  modular_16_bit_buffer_sufficient: false
+  num_extra_channels: 0
+  xyb_encoded: false
+  ColorEncoding { all_default: false want_icc: false color_space: Enum 1 white_point: Enum 1
+    CustomTransferFunction { have_gamma: false transfer_function: Enum 13 } rendering_intent: Enum 1 }
+  extensions: 0
+}
+  CustomTransformData { all_default: true }
+  align
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 0 is_modular: true flags: 0 do_ycbcr: false
+      upsampling: 1
+      group_size_shift: 1
+      Passes { num_passes: 1 }
+      custom_size_or_origin: false
+      BlendingInfo { mode: 0 }
+      is_last: true
+      name_length: 0
+      LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+      extensions: 0
+    }
+    TOC { permuted: false align entry: =bytes($s0) align }
+    $s0 All {
+      LfGlobal {
+        LfChannelDequantization { all_default: u1 true }
+        GlobalModular {
+          has_global_tree: u1 true
+      MaTree {
+        $c2 %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+        %symbols $c2 {
+            1:0 2:5 3:0 4:0 5:0
+        }
+      }
+      $c1 %code { ctxs=1 hybrid=(4,1,0) }
+      GroupHeader {
+        use_global_tree: u1 1
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      %symbols $c1 ctx=0 {
+          189014 133664 0 0 0 0 39008 141742 0 196641 0 185008 0 0 127020 124077 0 0 32320 57246 0 10259 104502 168213
+          176043 0 0 94167 0 44439 0 0 0 0 12524 0 84272 39518 188832 0 2890 159449 144226 0 0 0 0 21276
+          82178 53746 0 189769 160775 181018 126448 0 6559 0 0 0 81770 0 194822
+      }
+        }
+      }
+      align
+    }
+  }
+}

@@ -1,0 +1,6 @@
+# expect: error header
+# purpose: valid codestream signature and nothing else: truncated before the headers
+%jxlt 1
+%stream cs {
+  signature: x"ff0a"
+}

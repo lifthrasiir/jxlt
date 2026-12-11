@@ -1,0 +1,397 @@
+# expect: ok 64x64 frames=1 hash=35cbc60ff20db439
+# purpose: valid: LF thresholds (1, 2 and 0 per channel) selecting among 6 DC contexts; simple context map
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 64 ratio: 0 xsize: 64 }
+  ImageMetadata {
+    all_default: false
+    extra_fields: false
+    BitDepth { floating_point_sample: false bits_per_sample: 8 }
+    modular_16_bit_buffer_sufficient: true
+    num_extra_channels: 0
+
+    xyb_encoded: true
+    ColorEncoding { all_default: true }
+    extensions: 0
+  }
+  CustomTransformData { all_default: true }
+  align
+
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 0
+      is_modular: false
+      flags: 0
+      upsampling: 1
+      x_qm_scale: 3
+      b_qm_scale: 2
+      Passes {
+        num_passes: 1
+      }
+      custom_size_or_origin: false
+      BlendingInfo { mode: 0 }
+      is_last: true
+      name_length: 0
+      LoopFilter {
+        all_default: false
+        gab: true
+        gab_custom: false
+        epf_iters: 1
+        epf_sharp_custom: false
+        epf_weight_custom: false
+        epf_sigma_custom: false
+        extensions: 0
+      }
+      extensions: 0
+    }
+    TOC { permuted: false align entry: =bytes($all) align }
+    $all All {
+        LfChannelDequantization { all_default: u1 true }
+        Quantizer {
+          global_scale: U32[u11+1 | u11+2049 | u12+4097 | u16+8193] 3000
+          quant_lf: U32[16 | u5+1 | u8+1 | u16+1] 16
+        }
+        HfBlockContext {
+          use_default: u1 false
+          nb_lf_thr: u4 1
+          lf_thr: U32[u4 | u8+16 | u16+272 | u32+65808] 40
+          nb_lf_thr: u4 2
+          lf_thr: U32[u4 | u8+16 | u16+272 | u32+65808] 9
+          lf_thr: U32[u4 | u8+16 | u16+272 | u32+65808] 10
+          nb_lf_thr: u4 0
+          nb_qf_thr: u4 0
+          ContextMap {
+            is_simple: u1 true
+            nbits: u2 3
+            cluster: u3 3
+            cluster: u3 1
+            cluster: u3 6
+            cluster: u3 2
+            cluster: u3 1
+            cluster: u3 6
+            cluster: u3 4
+            cluster: u3 7
+            cluster: u3 7
+            cluster: u3 6
+            cluster: u3 3
+            cluster: u3 6
+            cluster: u3 4
+            cluster: u3 4
+            cluster: u3 1
+            cluster: u3 5
+            cluster: u3 5
+            cluster: u3 3
+            cluster: u3 4
+            cluster: u3 5
+            cluster: u3 7
+            cluster: u3 6
+            cluster: u3 6
+            cluster: u3 4
+            cluster: u3 6
+            cluster: u3 4
+            cluster: u3 1
+            cluster: u3 4
+            cluster: u3 1
+            cluster: u3 2
+            cluster: u3 2
+            cluster: u3 5
+            cluster: u3 0
+            cluster: u3 3
+            cluster: u3 0
+            cluster: u3 0
+            cluster: u3 1
+            cluster: u3 2
+            cluster: u3 4
+            cluster: u3 2
+            cluster: u3 5
+            cluster: u3 0
+            cluster: u3 6
+            cluster: u3 1
+            cluster: u3 4
+            cluster: u3 1
+            cluster: u3 5
+            cluster: u3 7
+            cluster: u3 0
+            cluster: u3 0
+            cluster: u3 7
+            cluster: u3 2
+            cluster: u3 7
+            cluster: u3 6
+            cluster: u3 1
+            cluster: u3 6
+            cluster: u3 0
+            cluster: u3 1
+            cluster: u3 0
+            cluster: u3 6
+            cluster: u3 2
+            cluster: u3 0
+            cluster: u3 4
+            cluster: u3 4
+            cluster: u3 2
+            cluster: u3 1
+            cluster: u3 1
+            cluster: u3 0
+            cluster: u3 6
+            cluster: u3 1
+            cluster: u3 2
+            cluster: u3 7
+            cluster: u3 3
+            cluster: u3 5
+            cluster: u3 5
+            cluster: u3 7
+            cluster: u3 3
+            cluster: u3 3
+            cluster: u3 7
+            cluster: u3 6
+            cluster: u3 6
+            cluster: u3 3
+            cluster: u3 6
+            cluster: u3 1
+            cluster: u3 3
+            cluster: u3 4
+            cluster: u3 5
+            cluster: u3 5
+            cluster: u3 6
+            cluster: u3 3
+            cluster: u3 5
+            cluster: u3 3
+            cluster: u3 4
+            cluster: u3 5
+            cluster: u3 3
+            cluster: u3 2
+            cluster: u3 5
+            cluster: u3 2
+            cluster: u3 4
+            cluster: u3 7
+            cluster: u3 4
+            cluster: u3 4
+            cluster: u3 7
+            cluster: u3 3
+            cluster: u3 1
+            cluster: u3 7
+            cluster: u3 1
+            cluster: u3 4
+            cluster: u3 4
+            cluster: u3 2
+            cluster: u3 0
+            cluster: u3 4
+            cluster: u3 6
+            cluster: u3 6
+            cluster: u3 6
+            cluster: u3 6
+            cluster: u3 1
+            cluster: u3 7
+            cluster: u3 5
+            cluster: u3 7
+            cluster: u3 7
+            cluster: u3 6
+            cluster: u3 2
+            cluster: u3 6
+            cluster: u3 6
+            cluster: u3 6
+            cluster: u3 4
+            cluster: u3 0
+            cluster: u3 4
+            cluster: u3 4
+            cluster: u3 7
+            cluster: u3 7
+            cluster: u3 0
+            cluster: u3 1
+            cluster: u3 6
+            cluster: u3 5
+            cluster: u3 5
+            cluster: u3 4
+            cluster: u3 1
+            cluster: u3 5
+            cluster: u3 5
+            cluster: u3 2
+            cluster: u3 1
+            cluster: u3 7
+            cluster: u3 2
+            cluster: u3 2
+            cluster: u3 0
+            cluster: u3 7
+            cluster: u3 4
+            cluster: u3 5
+            cluster: u3 5
+            cluster: u3 1
+            cluster: u3 4
+            cluster: u3 2
+            cluster: u3 2
+            cluster: u3 5
+            cluster: u3 6
+            cluster: u3 0
+            cluster: u3 7
+            cluster: u3 1
+            cluster: u3 6
+            cluster: u3 3
+            cluster: u3 3
+            cluster: u3 0
+            cluster: u3 7
+            cluster: u3 1
+            cluster: u3 6
+            cluster: u3 0
+            cluster: u3 1
+            cluster: u3 0
+            cluster: u3 0
+            cluster: u3 5
+            cluster: u3 7
+            cluster: u3 7
+            cluster: u3 4
+            cluster: u3 6
+            cluster: u3 1
+            cluster: u3 3
+            cluster: u3 5
+            cluster: u3 3
+            cluster: u3 0
+            cluster: u3 2
+            cluster: u3 2
+            cluster: u3 3
+            cluster: u3 4
+            cluster: u3 5
+            cluster: u3 4
+            cluster: u3 0
+            cluster: u3 1
+            cluster: u3 3
+            cluster: u3 5
+            cluster: u3 7
+            cluster: u3 7
+            cluster: u3 3
+            cluster: u3 1
+            cluster: u3 7
+            cluster: u3 7
+            cluster: u3 6
+            cluster: u3 6
+            cluster: u3 7
+            cluster: u3 1
+            cluster: u3 5
+            cluster: u3 2
+            cluster: u3 1
+            cluster: u3 7
+            cluster: u3 3
+            cluster: u3 4
+            cluster: u3 5
+            cluster: u3 4
+            cluster: u3 5
+            cluster: u3 7
+            cluster: u3 5
+            cluster: u3 5
+            cluster: u3 3
+            cluster: u3 0
+            cluster: u3 0
+            cluster: u3 0
+            cluster: u3 3
+            cluster: u3 0
+            cluster: u3 6
+            cluster: u3 1
+            cluster: u3 3
+            cluster: u3 6
+            cluster: u3 3
+            cluster: u3 7
+            cluster: u3 3
+            cluster: u3 4
+            cluster: u3 5
+            cluster: u3 3
+            cluster: u3 1
+            cluster: u3 5
+            cluster: u3 7
+            cluster: u3 7
+            cluster: u3 2
+          }
+        }
+        LfChannelCorrelation { all_default: u1 true }
+        GlobalModular {
+          has_global_tree: u1 true
+          MaTree {
+            $t %code { ctxs=6 hybrid=(4,2,0) map=[0*6] prefix }
+            %symbols $t { 1:0 2:0 3:0 4:0 5:0 0:0 }
+          }
+          $m %code { ctxs=1 hybrid=(4,2,0) }
+        }
+      LfCoefficients {
+        extra_precision: u2 0
+        GroupHeader {
+          use_global_tree: u1 true
+          WPHeader { all_default: u1 true }
+          num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+        }
+        %symbols $m ctx=0 {
+          <Channel 0 8x8>
+          37 43 33 39 33 33 23 27 41 35 39 39 31 29 27 31 33 41 31 29 25 23 21 29 35 33 25 25 27 31 19 25
+          35 27 29 29 19 21 25 25 33 29 31 23 27 17 25 17 27 23 23 21 17 13 13 9 21 31 29 21 23 19 15 17
+          <Channel 1 8x8>
+          30 24 28 32 38 36 30 44 24 30 28 32 32 32 40 34 22 32 26 40 34 34 36 46 34 38 30 30 40 38 48 48
+          38 32 42 42 42 44 42 48 38 34 44 38 36 40 50 50 38 42 34 42 50 42 50 52 40 36 42 40 48 50 48 52
+          <Channel 2 8x8>
+          35 41 37 31 35 27 25 21 37 41 37 35 27 31 27 25 29 39 29 27 33 31 19 15 35 27 35 31 31 17 17 19
+          29 23 27 31 29 19 21 17 25 33 27 19 27 13 15 21 29 31 29 17 25 11 17 9 25 25 15 13 19 9 19 5
+        }
+      }
+      HfMetadata {
+        nb_blocks: u6 63
+        GroupHeader {
+          use_global_tree: u1 true
+          WPHeader { all_default: u1 true }
+          num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+        }
+        %symbols $m ctx=0 {
+          <ytox 1x1>
+          0
+          <ytob 1x1>
+          0
+          <acs 64x2>
+          0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+          0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+          80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80
+          80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80
+          <epf 8x8>
+          0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+          0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+        }
+      }
+      DequantMatrices { all_default: u1 true }
+      HfPass <pass=0> {
+        used_orders: U32[95 | 19 | 0 | u13] 0x0
+        $ac0 %code { ctxs=3960 hybrid=(4,2,0) map=[0*3960] }
+      }
+      HfCoefficients {
+        %symbols $ac0 ctx=0 {
+          1 0 0 0 10 2 0 0 1 0 0 0 4 1 5 3 0 4 0 10 0 0 0 0 0 1 0 3 0 4 0 0 0 5 0 0 0 0 2 3 4 0 4 2 4 0 0
+          0 0 0 0 0 0 5 0 0 5 5 0 0 4 3 4 0 0 0 4 0 0 0 0 0 2 1 0 0 2 1 4 0 0 4 10 0 0 0 0 0 5 0 0 0 2 0 0
+          0 0 4 2 0 0 0 2 0 5 3 5 4 0 0 0 0 0 0 10 3 0 5 0 0 0 5 0 0 0 0 0 5 3 10 0 0 0 0 5 0 0 0 4 1 2 3
+          0 0 0 1 0 5 0 5 4 0 0 0 0 4 1 0 0 0 0 1 0 0 4 3 0 0 0 1 0 0 2 0 0 0 0 1 0 4 0 0 0 0 1 0 0 10 0 0
+          4 0 0 0 0 1 3 0 0 0 0 0 0 4 1 0 2 0 1 0 0 4 4 0 1 0 0 0 0 0 0 0 1 4 0 0 2 2 0 0 0 4 5 3 2 0 0 2
+          0 0 1 3 4 0 2 0 0 0 0 0 0 0 0 10 0 3 0 1 0 0 0 4 0 0 0 0 2 3 4 0 0 0 0 0 2 0 10 1 10 4 0 0 2 0 0
+          1 0 0 0 0 0 0 2 0 0 4 4 1 0 0 1 0 0 0 0 0 0 0 0 0 4 0 5 0 3 0 5 0 5 0 0 10 0 0 0 2 0 0 0 10 0 0
+          0 1 2 0 0 0 0 0 2 4 0 3 4 0 0 0 2 10 1 4 3 0 2 0 0 1 0 0 0 10 1 0 0 0 4 4 0 0 0 2 0 2 0 0 0 0 0
+          0 0 2 5 1 0 0 0 5 4 0 10 0 0 0 5 0 0 2 0 0 0 2 0 2 5 0 0 0 0 4 4 0 0 0 5 0 0 0 4 0 5 0 0 0 1 2 0
+          0 0 4 0 0 0 1 1 0 0 4 3 0 0 0 2 4 5 3 0 1 0 0 0 10 0 0 5 1 0 0 0 4 2 1 0 0 0 0 0 0 10 3 5 2 0 10
+          3 0 0 10 0 0 0 0 0 0 0 10 10 0 1 10 0 0 0 4 4 0 0 0 0 0 1 0 0 0 0 0 1 1 2 0 0 4 0 0 0 5 3 0 5 0
+          0 0 0 0 2 0 0 10 4 0 1 0 0 1 0 4 0 0 0 0 0 0 0 0 1 4 2 10 0 0 0 1 0 0 0 0 0 0 0 0 2 1 0 0 5 0 4
+          0 0 0 0 0 0 0 0 4 0 0 4 0 5 10 0 2 0 0 0 0 0 10 4 1 0 0 1 3 0 0 0 1 0 1 0 0 0 0 10 4 0 0 0 1 10
+          0 5 0 0 0 10 3 0 0 1 0 5 0 0 0 1 2 10 0 0 0 0 0 0 4 4 0 0 0 4 0 2 2 0 0 0 0 0 0 0 10 1 0 0 0 2 1
+          0 0 0 2 2 0 0 1 4 0 0 4 0 0 0 0 0 0 0 0 0 10 0 0 4 5 0 1 3 0 0 0 0 0 4 0 2 4 1 0 0 4 3 0 0 0 0 2
+          0 1 0 0 1 1 0 0 0 5 3 0 0 2 0 0 4 0 4 3 5 0 5 0 0 0 5 1 0 0 0 5 0 2 0 1 4 1 0 5 0 2 0 0 0 0 0 0
+          5 10 1 0 0 1 3 0 0 0 0 2 5 0 4 1 1 3 0 0 0 2 0 4 0 0 0 0 0 2 1 4 2 0 0 10 0 0 1 1 0 2 3 0 0 0 4
+          1 0 0 2 1 5 0 1 0 0 0 4 4 0 0 0 0 0 0 2 0 0 5 0 0 1 0 1 0 4 0 0 10 0 0 10 0 0 0 0 2 0 0 0 5 2 0
+          0 0 10 0 0 0 4 0 3 0 10 0 0 0 0 0 1 0 0 0 5 1 0 5 1 0 4 1 0 0 1 3 0 0 0 1 0 0 2 5 3 0 2 10 4 2 0
+          0 0 0 10 0 0 10 4 0 4 0 0 0 4 0 0 0 10 0 0 0 0 4 4 0 0 0 0 0 0 0 0 4 0 1 4 5 0 4 10 0 0 0 0 0 0
+          10 0 2 0 0 0 0 5 0 2 0 0 0 4 0 2 1 0 0 5 3 0 4 0 1 4 4 0 10 0 0 4 4 0 0 0 0 10 0 2 0 1 0 4 2 4 0
+          0 0 0 0 1 0 2 0 10 0 0 2 1 10 3 5 0 10 0 5 1 0 10 4 0 5 0 1 0 1 0 0 0 0 0 0 0 0 0 2 3 4 0 5 0 0
+          0 0 0 0 10 3 0 0 0 0 0 0 1 0 10 0 0 4 1 0 4 3 0 0 0 0 0 5 4 0 0 0 5 3 10 0 0 0 0 5 0 10 4 0 0 0
+          0 2 0 0 0 10 2 0 0 1 3 5 0 2 0 0 0 0 0 5 4 0 0 4 0 0 0 0 0 0 0 1 0 0 1 0 10 1 0 0 0 4 1 0 0 0 5
+          1 0 0 0 5 1 0 0 0 1 0 1 2 1 10 2 0 2 4 1 0 0 0 1 1 0 2 4 0 0 0 0 10 0 0 2 0 0 0 4 0 0 1 2 0 0 0
+          0 5 1 3 0 0 0 0 5 0 0 0 0 0 10 4 4 0 0 0 0 0 0 5 0 0 0 0 0 0 10 5 10 1 0 2 3 0 0 0 10 0 1 0 0 0
+          0 4 2 4 0 0 0 1 0 2 5 1 3 0 0 0 0 0 0 4 1 2 1 0 0 1 4 0 0 0 0 0 0 0 1 0 0 10 1 0 0 10 0 3 0 0 10
+          2 0 0 0 0 0 5 3 0 0 0 0 0 4 1 0 0 0 10 0 1 0 2 2 4 1 3 0 2 0 0 0 0 4 0 0 2 3 0 0 10 0 5 0 1 2 0
+          2 0 1 3 10 0 0 0 0 0 0 2 0 0 0 4 0 4 0 0 0 0 5 4 0 0 0 0 0 2 0 0 5 3 0 0 1 1 0 4 1 0 0 0 4 2 0 1
+          0 0 0 0 10 3 0 10 0 5 0 0 0 0 1 0 2 0 0 4 0 2 4 0 0 4 0 0 5 0 5 0 0 0 4
+        }
+      }
+      align
+    }
+  }
+}

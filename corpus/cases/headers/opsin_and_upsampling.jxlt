@@ -1,0 +1,56 @@
+# expect: ok 4x3 frames=1 hash=c1bda0b7dd6dd931
+# purpose: xyb_encoded with custom opsin matrix and 2x kernel, frame upsampling 2
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 3 ratio: 3 }
+  ImageMetadata {
+ all_default: false
+ extra_fields: false
+ BitDepth { floating_point_sample: false bits_per_sample: 8 }
+ modular_16_bit_buffer_sufficient: true
+ num_extra_channels: 0
+
+ xyb_encoded: true
+ ColorEncoding { all_default: true }
+ extensions: 0
+}
+  CustomTransformData { all_default: false OpsinInverseMatrix { all_default: false inverse_matrix: F16 0x4a11 inverse_matrix: F16 0xc96d inverse_matrix: F16 0xb1cb inverse_matrix: F16 0xc329 inverse_matrix: F16 0x44dc inverse_matrix: F16 0xb1cb inverse_matrix: F16 0xc406 inverse_matrix: F16 0x41f8 inverse_matrix: F16 0x4048 opsin_biases: F16 0x9bc5 opsin_biases: F16 0x9bc5 opsin_biases: F16 0x9bc5 quant_biases: F16 0x3b90 quant_biases: F16 0x3b71 quant_biases: F16 0x3b9a quant_biases: F16 0x30a4 } custom_weights_mask: 1 upsampling2_weights: F16 0xa11f upsampling2_weights: F16 0x2bae upsampling2_weights: F16 0x251f upsampling2_weights: F16 0xa51f upsampling2_weights: F16 0x2a66 upsampling2_weights: F16 0x211f upsampling2_weights: F16 0x2d1f upsampling2_weights: F16 0x291f upsampling2_weights: F16 0x0000 upsampling2_weights: F16 0x2c7b upsampling2_weights: F16 0x27ae upsampling2_weights: F16 0xa11f upsampling2_weights: F16 0x2bae upsampling2_weights: F16 0x251f upsampling2_weights: F16 0xa51f }
+  align
+  Frame {
+ FrameHeader {
+  all_default: false
+  frame_type: 0 is_modular: true flags: 0  upsampling: 2
+  group_size_shift: 1
+  Passes { num_passes: 1 }
+  custom_size_or_origin: false
+  BlendingInfo { mode: 0 }
+  is_last: true
+  name_length: 0
+  LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+  extensions: 0
+ }
+ TOC { permuted: false align entry: =bytes($all) align }
+ $all All {
+  LfGlobal {
+   LfChannelDequantization { all_default: u1 true }
+   GlobalModular {
+    has_global_tree: u1 true
+    MaTree {
+     $tall %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+     %symbols $tall { 1:0 2:0 3:0 4:0 5:0 }
+    }
+    $dall %code { ctxs=1 hybrid=(4,1,0) }
+    GroupHeader {
+     use_global_tree: u1 true
+     WPHeader { all_default: u1 true }
+     num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+    }
+    %symbols $dall ctx=0 { zz(60) zz(77) zz(94) zz(111) zz(128) zz(145) zz(162) zz(70) zz(87) zz(104) zz(121) zz(138) }
+   }
+  }
+  align
+ }
+}
+}

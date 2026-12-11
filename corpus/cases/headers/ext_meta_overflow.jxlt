@@ -1,0 +1,21 @@
+# expect: error header
+# purpose: ImageMetadata extension sizes 2^63 + 2^63 overflow: fields.cc Extension bits overflowed
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 3 ratio: 3 }
+  ImageMetadata {
+ all_default: false
+ extra_fields: false
+ BitDepth { floating_point_sample: false bits_per_sample: 8 }
+ modular_16_bit_buffer_sufficient: true
+ num_extra_channels: 0
+
+ xyb_encoded: false
+ ColorEncoding { all_default: true }
+ extensions: 3 extension_bits: 0x8000000000000000 extension_bits: 0x8000000000000000
+}
+  CustomTransformData { all_default: true }
+  align
+  }

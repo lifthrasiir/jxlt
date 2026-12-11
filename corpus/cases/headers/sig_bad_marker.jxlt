@@ -1,0 +1,6 @@
+# expect: error header
+# purpose: codestream signature ff 0b instead of ff 0a: decode.cc JXL_SIG_INVALID
+%jxlt 1
+%stream cs {
+  signature: x"ff0b"
+}

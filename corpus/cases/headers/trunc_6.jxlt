@@ -1,0 +1,6 @@
+# expect: error decode
+# purpose: base_rgb cut after 6 bytes, after CustomTransformData: headers complete, no frame: fields.cc reads past the end (not enough bytes)
+%jxlt 1
+%stream cs {
+  x"ff0a10301009"
+}

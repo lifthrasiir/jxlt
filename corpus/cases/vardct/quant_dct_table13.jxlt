@@ -1,0 +1,183 @@
+# expect: ok 128x128 frames=1 hash=c39895f1458e5e97
+# purpose: valid: quant table 13 (DCT128X128) custom in mode DCT with 6 bands
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 128 ratio: 0 xsize: 128 }
+  ImageMetadata {
+    all_default: false
+    extra_fields: false
+    BitDepth { floating_point_sample: false bits_per_sample: 8 }
+    modular_16_bit_buffer_sufficient: true
+    num_extra_channels: 0
+
+    xyb_encoded: true
+    ColorEncoding { all_default: true }
+    extensions: 0
+  }
+  CustomTransformData { all_default: true }
+  align
+
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 0
+      is_modular: false
+      flags: 0
+      upsampling: 1
+      x_qm_scale: 3
+      b_qm_scale: 2
+      Passes {
+        num_passes: 1
+      }
+      custom_size_or_origin: false
+      BlendingInfo { mode: 0 }
+      is_last: true
+      name_length: 0
+      LoopFilter {
+        all_default: false
+        gab: true
+        gab_custom: false
+        epf_iters: 1
+        epf_sharp_custom: false
+        epf_weight_custom: false
+        epf_sigma_custom: false
+        extensions: 0
+      }
+      extensions: 0
+    }
+    TOC { permuted: false align entry: =bytes($all) align }
+    $all All {
+        LfChannelDequantization { all_default: u1 true }
+        Quantizer {
+          global_scale: U32[u11+1 | u11+2049 | u12+4097 | u16+8193] 3000
+          quant_lf: U32[16 | u5+1 | u8+1 | u16+1] 16
+        }
+        HfBlockContext { use_default: u1 true }
+        LfChannelCorrelation { all_default: u1 true }
+        GlobalModular {
+          has_global_tree: u1 true
+          MaTree {
+            $t %code { ctxs=6 hybrid=(4,2,0) map=[0*6] prefix }
+            %symbols $t { 1:0 2:0 3:0 4:0 5:0 0:0 }
+          }
+          $m %code { ctxs=1 hybrid=(4,2,0) }
+        }
+      LfCoefficients {
+        extra_precision: u2 0
+        GroupHeader {
+          use_global_tree: u1 true
+          WPHeader { all_default: u1 true }
+          num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+        }
+        %symbols $m ctx=0 {
+          <Channel 0 16x16>
+          49 53 45 41 41 37 41 39 39 39 37 27 31 21 23 19 47 55 53 39 37 37 43 33 41 27 37 27 29 21 25 15
+          55 53 43 45 41 39 33 39 29 31 33 31 19 25 27 21 41 49 47 43 41 41 31 33 37 33 21 21 23 21 25 23
+          45 39 35 41 37 33 31 35 31 29 23 23 21 23 17 17 43 37 41 43 41 33 35 31 25 23 21 27 19 11 15 7
+          43 33 43 33 31 27 23 25 31 21 21 23 19 17 11 17 35 33 31 39 31 33 29 27 19 23 17 21 21 9 9 3 43
+          31 27 31 33 21 19 17 15 15 13 9 9 15 11 9 29 35 31 31 23 23 25 23 15 17 11 17 17 15 7 9 27 33 23
+          31 31 29 25 21 13 11 15 11 7 9 5 9 27 25 21 31 21 19 13 17 21 15 9 13 11 7 1 4 35 33 23 27 15 17
+          19 13 15 11 3 13 5 7 3 6 21 23 23 17 17 19 13 19 5 15 7 7 0 1 1 6 21 17 27 15 15 19 9 9 15 7 7 2
+          4 1 1 1 27 15 19 19 9 13 15 15 7 5 2 7 5 4 2 6
+          <Channel 1 16x16>
+          69 69 59 63 53 57 53 57 53 51 49 51 47 35 33 43 67 59 57 65 53 53 55 45 49 47 47 43 47 35 31 41
+          65 61 59 55 61 47 57 55 47 49 49 47 37 33 31 37 59 61 57 61 51 55 53 51 41 45 43 43 43 41 37 27
+          61 57 59 47 49 45 47 41 45 43 39 35 41 39 29 23 57 53 47 53 53 51 47 43 43 33 33 39 29 29 33 27
+          57 51 45 47 41 39 49 39 37 31 41 37 29 33 31 23 55 47 53 47 49 37 37 33 37 31 31 33 31 23 29 29
+          47 53 41 39 43 41 41 39 35 39 33 23 21 29 29 19 45 49 43 43 43 41 31 29 33 35 33 25 21 17 19 23
+          43 47 41 35 45 41 35 31 27 35 21 23 17 27 21 21 49 47 41 39 41 29 33 33 27 25 27 19 17 19 21 21
+          37 41 41 41 41 27 25 31 29 31 21 21 13 23 11 17 39 33 33 33 33 25 25 23 25 29 17 23 23 17 15 15
+          41 31 31 39 29 33 25 21 21 27 23 11 15 7 7 13 33 35 37 33 33 25 27 29 17 15 19 13 15 17 11 3
+          <Channel 2 16x16>
+          65 61 49 55 57 55 51 45 39 35 37 37 41 29 27 25 61 61 55 55 43 43 43 39 47 37 41 35 31 25 23 33
+          49 55 49 43 41 47 37 45 41 41 37 27 27 35 29 23 57 53 47 45 41 41 47 43 39 33 39 27 33 23 27 17
+          51 47 41 41 45 41 33 31 41 29 33 35 31 25 23 15 45 43 41 37 43 41 33 31 31 29 25 27 23 25 21 13
+          47 51 43 41 37 37 35 37 29 27 23 29 25 25 19 13 39 41 45 41 35 41 33 29 29 27 25 21 15 23 21 15
+          49 37 39 37 37 37 25 29 23 27 27 21 21 19 11 19 35 33 43 33 35 25 23 31 23 29 27 21 21 19 7 7 45
+          31 41 33 33 35 23 31 19 15 23 13 13 9 5 13 35 33 27 31 33 31 21 29 21 19 17 17 17 5 11 13 35 39
+          25 29 31 31 21 27 25 15 19 9 7 13 1 3 29 35 27 23 19 27 21 21 23 15 19 15 9 1 1 5 25 25 31 19 25
+          21 25 19 17 13 15 15 13 11 3 5 25 23 21 23 19 21 11 13 17 11 5 3 7 7 3 0
+        }
+      }
+      HfMetadata {
+        nb_blocks: u8 0
+        GroupHeader {
+          use_global_tree: u1 true
+          WPHeader { all_default: u1 true }
+          num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+        }
+        %symbols $m ctx=0 {
+          <ytox 2x2>
+          0 0 0 0
+          <ytob 2x2>
+          0 0 0 0
+          <acs 1x2>
+          42
+          80
+          <epf 16x16>
+          0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+          0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+          0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+          0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+          0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+          0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+        }
+      }
+      DequantMatrices {
+        all_default: u1 false
+        QuantEncoding { mode: u3 0 }
+        QuantEncoding { mode: u3 0 }
+        QuantEncoding { mode: u3 0 }
+        QuantEncoding { mode: u3 0 }
+        QuantEncoding { mode: u3 0 }
+        QuantEncoding { mode: u3 0 }
+        QuantEncoding { mode: u3 0 }
+        QuantEncoding { mode: u3 0 }
+        QuantEncoding { mode: u3 0 }
+        QuantEncoding { mode: u3 0 }
+        QuantEncoding { mode: u3 0 }
+        QuantEncoding { mode: u3 0 }
+        QuantEncoding { mode: u3 0 }
+        QuantEncoding {
+          mode: u3 6
+          DctParams {
+            num_distance_bands_minus_1: u4 5
+            distance_band: F16 100
+            distance_band: F16 -0.25
+            distance_band: F16 0.5
+            distance_band: F16 0.5
+            distance_band: F16 0.5
+            distance_band: F16 0.5
+            distance_band: F16 25
+            distance_band: F16 0.5
+            distance_band: F16 0.5
+            distance_band: F16 0
+            distance_band: F16 0.5
+            distance_band: F16 -0.25
+            distance_band: F16 50
+            distance_band: F16 1
+            distance_band: F16 0.5
+            distance_band: F16 0
+            distance_band: F16 -0.25
+            distance_band: F16 0.5
+          }
+        }
+        QuantEncoding { mode: u3 0 }
+        QuantEncoding { mode: u3 0 }
+        QuantEncoding { mode: u3 0 }
+      }
+      HfPass <pass=0> {
+        used_orders: U32[95 | 19 | 0 | u13] 0x0
+        $ac0 %code { ctxs=7425 hybrid=(4,2,0) map=[0*7425] }
+      }
+      HfCoefficients {
+        %symbols $ac0 ctx=0 {
+          2 0 5 0 0 10 1 0 0 0 4 0
+        }
+      }
+      align
+    }
+  }
+}

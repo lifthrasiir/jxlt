@@ -1,0 +1,88 @@
+# expect: ok 4x3 frames=1 hash=89f5febd67bb491f
+# purpose: ICC stream with kCommandPredict width 2, order 1 (shuffled residuals)
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 3 ratio: 3 }
+  ImageMetadata {
+ all_default: false
+ extra_fields: false
+ BitDepth { floating_point_sample: false bits_per_sample: 8 }
+ modular_16_bit_buffer_sufficient: true
+ num_extra_channels: 0
+
+ xyb_encoded: false
+ ColorEncoding { all_default: false want_icc: true color_space: 0 }
+ extensions: 0
+}
+  CustomTransformData { all_default: true }
+  ICC {
+  enc_size: U64 414
+  $icc %code { ctxs=41 hybrid=(8,0,0) map=[0*41] log_alpha=8 }
+  %symbols $icc {
+   0:172 0:4 0:43 0:11 0:208 0:252 0:1 0:68 0:132 0:80 0:5 0:3 0:203 0:224 0:3 0:32
+   0:143 0:44 0:205 0:224 0:3 0:32 0:76 0:224 0:3 0:0 0:19 0:4 0:5 0:60 0:19 0:4
+   0:5 0:72 0:10 0:10 0:10 0:10 0:20 0:4 0:5 0:24 0:22 0:4 0:5 0:36 0:0 0:0
+   0:0 0:0 0:97 0:112 0:112 0:108 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0
+   0:0 0:0 0:0 0:0 0:0 0:0 0:7 0:231 0:0 0:6 0:0 0:9 0:0 0:9 0:0 0:54
+   0:0 0:38 0:0 0:0 0:0 0:0 0:65 0:0 0:80 0:76 0:0 0:0 0:0 0:0 0:65 0:80
+   0:80 0:76 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0
+   0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:0 0:97 0:112
+   0:112 1:108 1:0 3:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0
+   19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0
+   19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0
+   19:0 19:1 20:101 17:139 8:187 40:86 33:0 3:1 20:0 19:0 19:0 19:0 19:1 20:0 19:0 19:0
+   19:0 19:0 19:0 19:1 20:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:1 20:254 22:13
+   29:86 17:131 8:200 40:123 40:176 40:68 33:26 8:221 40:235 40:205 40:39 40:55 34:226 16:246 38:215 32:77
+   33:169 8:84 33:240 8:200 40:42 40:250 38:4 29:252 22:255 31:7 29:0 19:0 19:0 19:1 20:101 17:139
+   8:187 40:86 33:0 3:1 20:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:0 19:1 20:0
+   19:0 19:0 19:0 19:0 19:1 20:0 19:0 19:0 19:1 20:0 19:0 19:0 19:0 19:0 19:0 19:1
+   20:254 22:13 29:86 17:131 8:200 40:135 40:152 40:80 33:11 5:5 21:213 24:8 37:240 24:254 38:7 29:3
+   21:11 21:160 24:117 33:14 5:209 24:252 38:253 30:194 32:110 33:252 6:208 32:214 40:51 34:246 14:30 32:236
+   40:4 37:255 23:0 27:0 19:246 22:214 32:0 35:1 20:0 19:0 19:0 19:0 19:211 24:45 40:0 35:0
+   19:172 24:105 33:0 3:0 19:71 17:111 1:255 7:255 31:255 31:129 32:0 35:0 19:42 24:105 33:0 3:0
+   19:172 24:227 40:0 35:0 19:7 21:173 24:0 35:0 19:32 24:3 37:0 19:0 19:11 21:173 24:0 35:0
+   19:203 24:254 38:0 27:0 19:1 20:56 18:143 16:33 40:47 40:0 35:210 24:80 33:143 8:77 33:3 5:250
+   22:5 29:224 24:58 40:196 40:64 40:0 35:192 24:4 37:56 18:160 16:0 35:12 21:232 24:18 40:244 38:249
+   30:26 32:251 38:241 30:5 29:4 21:249 22:8 29:249 22:5 29:1 20:249 22:196 32:1 36:64 24:125 40:32
+   40:67 33:6 5:179 24:185 40:218 40:35 40:223 40:52 34:186 16:71 33:185 8:127 40:72 33:74
+  }
+ }
+  align
+  Frame {
+ FrameHeader {
+  all_default: false
+  frame_type: 0 is_modular: true flags: 0 do_ycbcr: false upsampling: 1
+  group_size_shift: 1
+  Passes { num_passes: 1 }
+  custom_size_or_origin: false
+  BlendingInfo { mode: 0 }
+  is_last: true
+  name_length: 0
+  LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+  extensions: 0
+ }
+ TOC { permuted: false align entry: =bytes($all) align }
+ $all All {
+  LfGlobal {
+   LfChannelDequantization { all_default: u1 true }
+   GlobalModular {
+    has_global_tree: u1 true
+    MaTree {
+     $tall %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+     %symbols $tall { 1:0 2:0 3:0 4:0 5:0 }
+    }
+    $dall %code { ctxs=1 hybrid=(4,1,0) }
+    GroupHeader {
+     use_global_tree: u1 true
+     WPHeader { all_default: u1 true }
+     num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+    }
+    %symbols $dall ctx=0 { zz(60) zz(77) zz(94) zz(111) zz(128) zz(145) zz(162) zz(70) zz(87) zz(104) zz(121) zz(138) zz(155) zz(172) zz(80) zz(97) zz(114) zz(131) zz(148) zz(165) zz(62) zz(90) zz(107) zz(124) zz(141) zz(158) zz(175) zz(72) zz(100) zz(117) zz(134) zz(151) zz(168) zz(65) zz(82) zz(110) }
+   }
+  }
+  align
+ }
+}
+}

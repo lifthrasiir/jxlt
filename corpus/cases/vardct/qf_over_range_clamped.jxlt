@@ -1,0 +1,118 @@
+# expect: ok 32x32 frames=1 hash=6adeea92668c602f
+# purpose: valid: quant field values above 255 are clamped (dec_modular.cc std::min(kQuantMax - 1, ..))
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 32 ratio: 0 xsize: 32 }
+  ImageMetadata {
+    all_default: false
+    extra_fields: false
+    BitDepth { floating_point_sample: false bits_per_sample: 8 }
+    modular_16_bit_buffer_sufficient: true
+    num_extra_channels: 0
+
+    xyb_encoded: true
+    ColorEncoding { all_default: true }
+    extensions: 0
+  }
+  CustomTransformData { all_default: true }
+  align
+
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 0
+      is_modular: false
+      flags: 0
+      upsampling: 1
+      x_qm_scale: 3
+      b_qm_scale: 2
+      Passes {
+        num_passes: 1
+      }
+      custom_size_or_origin: false
+      BlendingInfo { mode: 0 }
+      is_last: true
+      name_length: 0
+      LoopFilter {
+        all_default: false
+        gab: true
+        gab_custom: false
+        epf_iters: 1
+        epf_sharp_custom: false
+        epf_weight_custom: false
+        epf_sigma_custom: false
+        extensions: 0
+      }
+      extensions: 0
+    }
+    TOC { permuted: false align entry: =bytes($all) align }
+    $all All {
+        LfChannelDequantization { all_default: u1 true }
+        Quantizer {
+          global_scale: U32[u11+1 | u11+2049 | u12+4097 | u16+8193] 3000
+          quant_lf: U32[16 | u5+1 | u8+1 | u16+1] 16
+        }
+        HfBlockContext { use_default: u1 true }
+        LfChannelCorrelation { all_default: u1 true }
+        GlobalModular {
+          has_global_tree: u1 true
+          MaTree {
+            $t %code { ctxs=6 hybrid=(4,2,0) map=[0*6] prefix }
+            %symbols $t { 1:0 2:0 3:0 4:0 5:0 0:0 }
+          }
+          $m %code { ctxs=1 hybrid=(4,2,0) }
+        }
+      LfCoefficients {
+        extra_precision: u2 0
+        GroupHeader {
+          use_global_tree: u1 true
+          WPHeader { all_default: u1 true }
+          num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+        }
+        %symbols $m ctx=0 {
+          <Channel 0 4x4>
+          45 39 41 31 45 37 33 35 41 37 33 37 31 35 27 29
+          <Channel 1 4x4>
+          20 26 24 24 18 28 32 30 30 22 32 32 28 24 26 26
+          <Channel 2 4x4>
+          70 64 72 72 70 64 72 74 62 72 66 74 68 72 68 76
+        }
+      }
+      HfMetadata {
+        nb_blocks: u4 15
+        GroupHeader {
+          use_global_tree: u1 true
+          WPHeader { all_default: u1 true }
+          num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+        }
+        %symbols $m ctx=0 {
+          <ytox 1x1>
+          0
+          <ytob 1x1>
+          0
+          <acs 16x2>
+          0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+          2000 2002 2004 2006 2008 2010 2012 2014 2016 2018 2020 2022 2024 2026 2028 2030
+          <epf 4x4>
+          0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+        }
+      }
+      DequantMatrices { all_default: u1 true }
+      HfPass <pass=0> {
+        used_orders: U32[95 | 19 | 0 | u13] 0x0
+        $ac0 %code { ctxs=7425 hybrid=(4,2,0) map=[0*7425] }
+      }
+      HfCoefficients {
+        %symbols $ac0 ctx=0 {
+          0 2 0 2 5 1 0 0 0 5 0 0 1 5 1 5 1 0 10 0 1 2 0 2 1 0 0 5 2 1 0 0 0 5 1 0 4 0 2 0 0 0 5 0 0 4 0 1
+          1 2 4 0 0 0 10 1 0 4 1 0 0 0 10 1 5 0 2 0 0 0 1 0 0 4 2 5 0 0 0 0 10 0 0 2 0 0 5 0 0 0 2 1 4 2 0
+          0 0 0 0 1 1 2 1 0 0 10 2 0 0 0 10 0 0 0 4 2 0 0 0 4 0 10 2 10 0 0 1 2 0 0 0 2 0 0 0 5 1 0 10 1 0
+          0 0 4 1 0 0 2 2 0 0 0 10 0 2 0 2 0 0 10 0 1 0 2 2 0 0 0 2 0 1 4 0 1 10 0
+        }
+      }
+      align
+    }
+  }
+}

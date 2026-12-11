@@ -1,0 +1,6 @@
+# expect: error header
+# purpose: first byte 00 starts a container but the 12-byte signature box does not match: JXL_SIG_INVALID
+%jxlt 1
+%stream cs {
+  x"000000 0c 4a584c20 0d0a870b"
+}

@@ -1,0 +1,431 @@
+# expect: ok 80x72 frames=1 hash=d9cf54395267eadd
+# purpose: cjxl --progressive_dc=2 output (80x72): LF level 2 frame, LF level 1 frame using it (kUseDcFrame on an LF frame), then the regular frame using level 1; last frame collapsed
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  @2 SizeHeader {
+    small: true
+    ysize_div8_minus_1: 8
+    ratio: 0
+    xsize_div8_minus_1: 9
+  }
+  @3.6 ImageMetadata {
+    all_default: false
+    extra_fields: false
+    @4 BitDepth {
+      floating_point_sample: false
+      bits_per_sample: 16
+    }
+    modular_16_bit_buffer_sufficient: true
+    num_extra_channels: 0
+    xyb_encoded: true
+    @5.5 ColorEncoding {
+      all_default: true
+    }
+    extensions: 0
+  }
+  @6 CustomTransformData {
+    all_default: true
+  }
+  align
+  @7 Frame {
+    @7 FrameHeader {
+      all_default: false
+      frame_type: 1 <LF>
+      is_modular: true
+      flags: 0
+      upsampling: 1
+      group_size_shift: 2
+      @8.2 Passes {
+        num_passes: 1
+      }
+      dc_level: 2
+      name_length: 0
+      @9 LoopFilter {
+        all_default: false
+        gab: false
+        epf_iters: 0
+        extensions: 0
+      }
+      extensions: 0
+    }
+    @10 TOC {
+      permuted: false
+      align
+      entry: =bytes($f0s0)
+      align
+    }
+    @13 $f0s0 All {
+      @13 LfGlobal {
+        @13 LfChannelDequantization {
+          all_default: u1 false
+          m_lf_unscaled: F16 0.001953125
+          m_lf_unscaled: F16 0.03125
+          m_lf_unscaled: F16 0.03125
+        }
+        @19.1 GlobalModular {
+          has_global_tree: u1 true
+          @19.2 MaTree {
+            $e0 %code { ctxs=6 hybrid=(4,2,0) map=[0*6] prefix }
+            %symbols $e0 {
+              <leaf> 1:0 <predictor> 2:6 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0
+            }
+          }
+          $e1 %code { ctxs=1 hybrid=(4,2,0) prefix alphabet[0]=46 lengths[0]=[1 0*32 3 0 3 0*6 3 4 0 4] }
+          @35.1 GroupHeader {
+            use_global_tree: u1 true
+            @35.2 WPHeader {
+              all_default: u1 true
+            }
+            num_transforms: U32[0 | 1 | u4+2 | u8+18] 1
+            @35.5 Transform {
+              id: Val0123 2 <Squeeze>
+              num_sq: U32[0 | u4+1 | u6+9 | u8+41] 0 <channels=[2x2 1x1/1,1 1x1/1,1 1x2/1,0 1x2/1,0 1x1/1,1 1x1/1,1] meta=0>
+            }
+          }
+          %symbols $e1 ctx=0 {
+            <Channel 0 2x2>
+            3036 0 359 359
+            <Channel 1 1x1>
+            486
+            <Channel 2 1x1>
+            1634
+            <Channel 3 1x2>
+            0 0
+            <Channel 4 1x2>
+            0 0
+            <Channel 5 1x1>
+            1656
+            <Channel 6 1x1>
+            1889
+          }
+        }
+      }
+      @46 LfGroup <group=0> {
+      }
+      @46 HfGlobal {
+      }
+      @46 PassGroup <pass=0 group=0> {
+      }
+    }
+  }
+  @46 Frame {
+    @46 FrameHeader {
+      all_default: false
+      frame_type: 1 <LF>
+      is_modular: false
+      flags: 32
+      x_qm_scale: 3
+      b_qm_scale: 2
+      @48.4 Passes {
+        num_passes: 1
+      }
+      dc_level: 1
+      name_length: 0
+      @49.2 LoopFilter {
+        all_default: false
+        gab: false
+        epf_iters: 0
+        extensions: 0
+      }
+      extensions: 0
+    }
+    @50.2 TOC {
+      permuted: false
+      align
+      entry: =bytes($f1s0)
+      align
+    }
+    @53 $f1s0 All {
+      @53 LfGlobal {
+        @53 LfChannelDequantization {
+          all_default: u1 false
+          m_lf_unscaled: F16 0.1318359375
+          m_lf_unscaled: F16 1.0546875
+          m_lf_unscaled: F16 2.109375
+        }
+        @59.1 Quantizer {
+          global_scale: U32[u11+1 | u11+2049 | u12+4097 | u16+8193] 32768
+          quant_lf: U32[16 | u5+1 | u8+1 | u16+1] 11
+        }
+        @62.2 HfBlockContext {
+          use_default: u1 false
+          nb_lf_thr: u4 0
+          nb_lf_thr: u4 0
+          nb_lf_thr: u4 0
+          nb_qf_thr: u4 0
+          @64.3 ContextMap {
+            is_simple: false
+            use_mtf: true
+            $e2 %code { ctxs=1 hybrid=(2,0,1) prefix }
+            %symbols $e2 ctx=0 {
+              0 1 2 0 3 0 4 5 6 0 0 0 0 7 8 9 0 10 11 12 13 14 0 0 0 0 7 7 7 0 7 7 7 7 7 0 0 0 0
+            }
+          }
+        }
+        @85.1 LfChannelCorrelation {
+          all_default: u1 true
+        }
+        @85.2 GlobalModular {
+          has_global_tree: u1 true
+          @85.3 MaTree {
+            $e3 %code { ctxs=6 hybrid=(4,2,0) map=[0*6] prefix }
+            %symbols $e3 {
+              <leaf> 1:0 <predictor> 2:1 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0
+            }
+          }
+          $e4 %code { ctxs=1 hybrid=(4,2,0) prefix }
+        }
+      }
+      @94.4 LfGroup <group=0> {
+        @94.4 HfMetadata {
+          nb_blocks: u2 3 <count=4>
+          @94.6 GroupHeader {
+            use_global_tree: u1 true
+            @94.7 WPHeader {
+              all_default: u1 true
+            }
+            num_transforms: U32[0 | 1 | u4+2 | u8+18] 0 <channels=[1x1/3,3 1x1/3,3 4x2 2x2] meta=0>
+          }
+          %symbols $e4 ctx=0 {
+            <Channel 0 1x1>
+            0
+            <Channel 1 1x1>
+            0
+            <Channel 2 4x2>
+            0 0 0 0 510 0 0 0
+            <Channel 3 2x2>
+            8 0 0 0
+          }
+        }
+      }
+      @98 HfGlobal {
+        @98 DequantMatrices {
+          all_default: u1 false
+          @98.1 QuantEncoding <table=0> {
+            mode: u3 6 <DCT>
+            @98.4 DctParams {
+              num_distance_bands_minus_1: u4 0
+              distance_band: F16 15.1640625
+              distance_band: F16 1.8955078125
+              distance_band: F16 0.94775390625
+            }
+          }
+          @105 QuantEncoding <table=1> {
+            mode: u3 6 <DCT>
+            @105.3 DctParams {
+              num_distance_bands_minus_1: u4 0
+              distance_band: F16 15.1640625
+              distance_band: F16 1.8955078125
+              distance_band: F16 0.94775390625
+            }
+          }
+          @111.7 QuantEncoding <table=2> {
+            mode: u3 6 <DCT>
+            @112.2 DctParams {
+              num_distance_bands_minus_1: u4 0
+              distance_band: F16 15.1640625
+              distance_band: F16 1.8955078125
+              distance_band: F16 0.94775390625
+            }
+          }
+          @118.6 QuantEncoding <table=3> {
+            mode: u3 6 <DCT>
+            @119.1 DctParams {
+              num_distance_bands_minus_1: u4 0
+              distance_band: F16 15.1640625
+              distance_band: F16 1.8955078125
+              distance_band: F16 0.94775390625
+            }
+          }
+          @125.5 QuantEncoding <table=4> {
+            mode: u3 6 <DCT>
+            @126 DctParams {
+              num_distance_bands_minus_1: u4 0
+              distance_band: F16 15.1640625
+              distance_band: F16 1.8955078125
+              distance_band: F16 0.94775390625
+            }
+          }
+          @132.4 QuantEncoding <table=5> {
+            mode: u3 6 <DCT>
+            @132.7 DctParams {
+              num_distance_bands_minus_1: u4 0
+              distance_band: F16 15.1640625
+              distance_band: F16 1.8955078125
+              distance_band: F16 0.94775390625
+            }
+          }
+          @139.3 QuantEncoding <table=6> {
+            mode: u3 6 <DCT>
+            @139.6 DctParams {
+              num_distance_bands_minus_1: u4 0
+              distance_band: F16 15.1640625
+              distance_band: F16 1.8955078125
+              distance_band: F16 0.94775390625
+            }
+          }
+          @146.2 QuantEncoding <table=7> {
+            mode: u3 6 <DCT>
+            @146.5 DctParams {
+              num_distance_bands_minus_1: u4 0
+              distance_band: F16 15.1640625
+              distance_band: F16 1.8955078125
+              distance_band: F16 0.94775390625
+            }
+          }
+          @153.1 QuantEncoding <table=8> {
+            mode: u3 6 <DCT>
+            @153.4 DctParams {
+              num_distance_bands_minus_1: u4 0
+              distance_band: F16 15.1640625
+              distance_band: F16 1.8955078125
+              distance_band: F16 0.94775390625
+            }
+          }
+          @160 QuantEncoding <table=9> {
+            mode: u3 6 <DCT>
+            @160.3 DctParams {
+              num_distance_bands_minus_1: u4 0
+              distance_band: F16 15.1640625
+              distance_band: F16 1.8955078125
+              distance_band: F16 0.94775390625
+            }
+          }
+          @166.7 QuantEncoding <table=10> {
+            mode: u3 6 <DCT>
+            @167.2 DctParams {
+              num_distance_bands_minus_1: u4 0
+              distance_band: F16 15.1640625
+              distance_band: F16 1.8955078125
+              distance_band: F16 0.94775390625
+            }
+          }
+          @173.6 QuantEncoding <table=11> {
+            mode: u3 6 <DCT>
+            @174.1 DctParams {
+              num_distance_bands_minus_1: u4 0
+              distance_band: F16 15.1640625
+              distance_band: F16 1.8955078125
+              distance_band: F16 0.94775390625
+            }
+          }
+          @180.5 QuantEncoding <table=12> {
+            mode: u3 6 <DCT>
+            @181 DctParams {
+              num_distance_bands_minus_1: u4 0
+              distance_band: F16 15.1640625
+              distance_band: F16 1.8955078125
+              distance_band: F16 0.94775390625
+            }
+          }
+          @187.4 QuantEncoding <table=13> {
+            mode: u3 6 <DCT>
+            @187.7 DctParams {
+              num_distance_bands_minus_1: u4 0
+              distance_band: F16 15.1640625
+              distance_band: F16 1.8955078125
+              distance_band: F16 0.94775390625
+            }
+          }
+          @194.3 QuantEncoding <table=14> {
+            mode: u3 6 <DCT>
+            @194.6 DctParams {
+              num_distance_bands_minus_1: u4 0
+              distance_band: F16 15.1640625
+              distance_band: F16 1.8955078125
+              distance_band: F16 0.94775390625
+            }
+          }
+          @201.2 QuantEncoding <table=15> {
+            mode: u3 6 <DCT>
+            @201.5 DctParams {
+              num_distance_bands_minus_1: u4 0
+              distance_band: F16 15.1640625
+              distance_band: F16 1.8955078125
+              distance_band: F16 0.94775390625
+            }
+          }
+          @208.1 QuantEncoding <table=16> {
+            mode: u3 6 <DCT>
+            @208.4 DctParams {
+              num_distance_bands_minus_1: u4 0
+              distance_band: F16 15.1640625
+              distance_band: F16 1.8955078125
+              distance_band: F16 0.94775390625
+            }
+          }
+        }
+        @215 HfPass <pass=0> {
+          used_orders: U32[95 | 19 | 0 | u13] 0x0
+          $e5 %code { ctxs=7425 hybrid=(4,2,0) map=[0*7425] prefix alphabet[0]=46 lengths[0]=[1 0*4 5 0 4 5 0 5 0*3 5 0 5 0 5 0 6 4 6*3 0 6 0 5 0*4 6 0*3 6 0*4 6 6 0 6] }
+        }
+      }
+      @230.6 PassGroup <pass=0 group=0> {
+        @230.6 HfCoefficients {
+          %symbols $e5 {
+            <nz c1 b0,0> 300:7 741:1996 744:0 745:0 747:0 749:640 752:98 692:0 693:0 695:0 697:0 699:0 701:0
+            703:0 705:138 708:32 648:0 647:0 649:0 649:0 651:0 651:0 653:0 653:0 655:0 655:0 657:0 657:42 598:8
+            <nz c0 b0,0> 307:7 3947:2634 3950:0 3951:0 3953:0 3955:74 3958:128 3898:0 3899:0 3901:0 3903:0
+            3905:0 3907:0 3909:0 3911:50 3914:40 3854:0 3853:0 3855:0 3855:0 3857:0 3857:0 3859:0 3859:0 3861:0
+            3861:0 3863:0 3863:14 3804:10 <nz c2 b0,0> 307:7 3947:1619 3950:0 3951:0 3953:0 3955:340 3958:63
+            3898:0 3899:0 3901:0 3903:0 3905:0 3907:0 3909:0 3911:46 3914:25 3854:0 3853:0 3855:0 3855:0 3857:0
+            3857:0 3859:0 3859:0 3861:0 3861:0 3863:0 3863:16 3804:5 <nz c1 b1,0> 105:7 741:1996 744:0 745:0
+            747:0 749:640 752:98 692:0 693:0 695:0 697:0 699:0 701:0 703:0 705:138 708:32 648:0 647:0 649:0
+            649:0 651:0 651:0 653:0 653:0 655:0 655:0 657:0 657:42 598:8 <nz c0 b1,0> 112:7 3947:2634 3950:0
+            3951:0 3953:0 3955:74 3958:128 3898:0 3899:0 3901:0 3903:0 3905:0 3907:0 3909:0 3911:50 3914:40
+            3854:0 3853:0 3855:0 3855:0 3857:0 3857:0 3859:0 3859:0 3861:0 3861:0 3863:0 3863:14 3804:10
+            <nz c2 b1,0> 112:7 3947:1619 3950:0 3951:0 3953:0 3955:340 3958:63 3898:0 3899:0 3901:0 3903:0
+            3905:0 3907:0 3909:0 3911:46 3914:25 3854:0 3853:0 3855:0 3855:0 3857:0 3857:0 3859:0 3859:0 3861:0
+            3861:0 3863:0 3863:16 3804:5 <nz c1 b0,1> 105:0 <nz c0 b0,1> 112:0 <nz c2 b0,1> 112:0
+            <nz c1 b1,1> 60:0 <nz c0 b1,1> 67:0 <nz c2 b1,1> 67:0
+          }
+        }
+      }
+      align
+    }
+  }
+  @298 Frame {
+    @298 FrameHeader {
+      all_default: false
+      frame_type: 0 <Regular>
+      is_modular: false
+      flags: 32
+      x_qm_scale: 5
+      b_qm_scale: 2
+      @300.4 Passes {
+        num_passes: 1
+      }
+      custom_size_or_origin: false
+      @300.7 BlendingInfo {
+        mode: 0 <Replace>
+      }
+      is_last: true
+      name_length: 0
+      @301.4 LoopFilter {
+        all_default: false
+        gab: false
+        epf_iters: 3
+        epf_sharp_custom: false
+        epf_weight_custom: false
+        epf_sigma_custom: false
+        extensions: 0
+      }
+      extensions: 0
+    }
+    @302.7 TOC {
+      permuted: false
+      align
+      entry: =bytes($f2s0)
+      align
+    }
+    @305 $f2s0 All {
+      <collapsed>
+      x"69680b00 800a9551 c60d5ece f57cf9a1 c362dac6 7586b6da b6b02411 4a81143b"
+      x"887f76ca 4852000c 040b14c1 ffb389d0 0090f607 bd14c419 01254182 44084359"
+      x"86499224 c9b66ddb b66ddbb6 6ddbb66d 92244992 24499204 00000000 00000000"
+      x"000000"
+    }
+  }
+}

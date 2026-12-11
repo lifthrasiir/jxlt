@@ -1,0 +1,146 @@
+# expect: ok 140x130 frames=1 hash=8857bd4e7f856c17
+# purpose: per-group trees: every group stream carries its own tree (use_global_tree=0) and code
+%jxlt 1
+%prelude "jxl-2024"
+%stream cs {
+  signature: x"ff0a"
+  SizeHeader { small: false ysize: 130 ratio: 0 xsize: 140 }
+ImageMetadata {
+  all_default: false
+  extra_fields: false
+  BitDepth { floating_point_sample: false bits_per_sample: 8 }
+  modular_16_bit_buffer_sufficient: true
+  num_extra_channels: 0
+  xyb_encoded: false
+  ColorEncoding { all_default: false want_icc: false color_space: Enum 1 white_point: Enum 1
+    CustomTransferFunction { have_gamma: false transfer_function: Enum 13 } rendering_intent: Enum 1 }
+  extensions: 0
+}
+  CustomTransformData { all_default: true }
+  align
+  Frame {
+    FrameHeader {
+      all_default: false
+      frame_type: 0 is_modular: true flags: 0 do_ycbcr: false
+      upsampling: 1
+      group_size_shift: 0
+      Passes { num_passes: 1 }
+      custom_size_or_origin: false
+      BlendingInfo { mode: 0 }
+      is_last: true
+      name_length: 0
+      LoopFilter { all_default: false gab: false epf_iters: 0 extensions: 0 }
+      extensions: 0
+    }
+    TOC { permuted: false align
+      entry: =bytes($s0)
+      entry: =bytes($s1)
+      entry: =bytes($s2)
+      entry: =bytes($s3)
+      entry: =bytes($s4)
+      entry: =bytes($s5)
+      entry: =bytes($s6)
+      align }
+    $s0 LfGlobal {
+      LfGlobal {
+        LfChannelDequantization { all_default: u1 true }
+        GlobalModular {
+          has_global_tree: u1 false
+      GroupHeader {
+        use_global_tree: u1 0
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+        }
+      }
+      align
+    }
+    $s1 LfGroup {
+      align
+    }
+    $s2 HfGlobal {
+      align
+    }
+    $s3 PassGroup {
+      GroupHeader {
+        use_global_tree: u1 0
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      MaTree {
+        $c2 %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+        %symbols $c2 {
+            1:8 0:0
+            1:0 2:5 3:0 4:0 5:0
+            1:0 2:1 3:0 4:0 5:0
+        }
+      }
+      $c3 %code { ctxs=2 hybrid=(0,0,0) map=[0*3] lz77=(224,7,4,0,0) }
+      %symbols $c3 ctx=0 {
+          2 lz(1964,1) 6 4 lz(3094,1) 4 lz(769,1) 5 3 lz(2151,1) 5 lz(3038,1) 4 lz(1277,1) 3 1 lz(2050,1) 0 0 lz(1237,1) 5 lz(603,1) 0 6
+          lz(186,1)
+      }
+      align
+    }
+    $s4 PassGroup {
+      GroupHeader {
+        use_global_tree: u1 0
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      MaTree {
+        $c4 %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+        %symbols $c4 {
+            1:8 0:0
+            1:0 2:5 3:0 4:0 5:0
+            1:0 2:1 3:0 4:0 5:0
+        }
+      }
+      $c5 %code { ctxs=2 hybrid=(0,0,0) map=[0*3] lz77=(224,7,4,0,0) }
+      %symbols $c5 ctx=0 {
+          0 lz(1535,1)
+      }
+      align
+    }
+    $s5 PassGroup {
+      GroupHeader {
+        use_global_tree: u1 0
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      MaTree {
+        $c6 %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+        %symbols $c6 {
+            1:8 0:0
+            1:0 2:5 3:0 4:0 5:0
+            1:0 2:1 3:0 4:0 5:0
+        }
+      }
+      $c7 %code { ctxs=2 hybrid=(0,0,0) map=[0*3] lz77=(224,7,4,0,0) }
+      %symbols $c7 ctx=0 {
+          6 lz(255,1)
+      }
+      align
+    }
+    $s6 PassGroup {
+      GroupHeader {
+        use_global_tree: u1 0
+        WPHeader { all_default: u1 true }
+        num_transforms: U32[0 | 1 | u4+2 | u8+18] 0
+      }
+      MaTree {
+        $c8 %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }
+        %symbols $c8 {
+            1:8 0:0
+            1:0 2:5 3:0 4:0 5:0
+            1:0 2:1 3:0 4:0 5:0
+        }
+      }
+      $c9 %code { ctxs=2 hybrid=(0,0,0) map=[0*3] lz77=(224,7,4,0,0) }
+      %symbols $c9 ctx=0 {
+          1 2 lz(22,1)
+      }
+      align
+    }
+  }
+}

@@ -1,5 +1,5 @@
 # expect: error header
-# purpose: extra channel type 17: not a valid enum value
+# purpose: extra channel type 17 (field_encodings.h: Invalid value 17 for ExtraChannel)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

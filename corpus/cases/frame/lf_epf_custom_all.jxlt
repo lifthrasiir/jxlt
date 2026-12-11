@@ -1,5 +1,5 @@
-# expect: error decode
-# purpose: gab custom + EPF weights + sigma custom + extension bits in the LoopFilter
+# expect: ok 24x20 frames=1 hash=7a252a7f6c4b4095
+# purpose: custom gaborish weights + EPF custom channel scales, zero-flush thresholds and sigma scales (valid; LoopFilter extensions are covered by ext_loopfilter_*)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {
@@ -57,13 +57,7 @@
         epf_pass2_sigma_scale: F16 0x4800
         epf_border_sad_mul: F16 0x3c00
         epf_sigma_for_modular: F16 0x3800
-        extensions: 130
-        extension_bits: 3
-        extension_bits: 70
-        u3 1
-        u32 1515870810
-        u32 1515870810
-        u6 1
+        extensions: 0
       }
       extensions: 0
     }

@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: invalid: second palette spans the palette meta channel and a normal channel (begin_c=0 num_c=3 after a first palette)
+# purpose: invalid: second palette spans the palette meta channel and a normal channel (begin_c=0 num_c=3 after a first palette) (transform.cc: transforming mix of meta and nonmeta)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

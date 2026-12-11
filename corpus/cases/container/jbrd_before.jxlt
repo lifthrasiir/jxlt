@@ -1,5 +1,5 @@
 # expect: ok 4x3 frames=1 hash=77999914b6d53355 pass3=header
-# purpose: jbrd box with garbage content before jxlc; container decoded as ordinary image (jpeg reconstruction subscribed in the harness pass)
+# purpose: jbrd box with unparseable content before jxlc: the plain decode ignores it, the JPEG reconstruction pass fails before the basic info (decode.cc: reconstruction data never completes)
 %jxlt 1
 %prelude "jxl-2024"
 %output file

@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: ICC enc_size exactly 2^28 but no data follows: passes the size check and then runs out of input
+# purpose: ICC enc_size exactly 2^28 (the largest accepted) but no ICC data follows: the entropy code is read from the following frame bits and fails (dec_context_map.cc: Invalid context map)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

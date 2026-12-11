@@ -186,7 +186,6 @@ sig_second_between
 naked_truncated
 jxlp_after_last
 jbrd_before
-jbrd_twice
 """.split())
 
 
@@ -225,7 +224,7 @@ case("ftyp_version1", "ftyp minor version 1 (known, allows out-of-order jxlp) wi
 case("ftyp_compat_brands", "ftyp with extra compatible brands after the mandatory 12 bytes", [SIG(), FTYP(FTYP0 + b"isom" + b"jxl "), JXLC()])
 case("ftyp_exact_12", "ftyp with exactly the 12 bytes of content: smallest accepted size (kFtyp stage)", [SIG(), FTYP(), JXLC()])
 case("ftyp_too_small", "decode.cc kFtyp: 'file type box too small' (content 8 bytes < 12)", [SIG(), Box("ftyp", b"jxl \0\0\0\0"), JXLC()])
-case("ftyp_empty", "decode.cc kFtyp: ftyp box with no content", [SIG(), Box("ftyp"), JXLC()])
+case("ftyp_empty", "decode.cc kFtyp: ftyp box with no content (decode.cc: file type box too small)", [SIG(), Box("ftyp"), JXLC()])
 case("ftyp_wrong_brand", "decode.cc kFtyp: major brand must be 'jxl '", [SIG(), FTYP(b"avif\0\0\0\0jxl "), JXLC()])
 case("ftyp_version2", "decode.cc kFtyp: unknown jxl file format version 2", [SIG(), FTYP(b"jxl \0\0\0\2jxl "), JXLC()])
 case("ftyp_missing", "decode.cc: 'the second box must be the ftyp box' (jxlc directly after signature)", [SIG(), JXLC()])
@@ -370,11 +369,10 @@ case("brob_between_jxlp", "brob metadata between two jxlp parts", HDR + [JXLP(0,
 case("brob_jbrd_inner", "brob wrapping a jbrd (jpeg reconstruction data) payload of junk; compressed jbrd is the legal form", HDR + [brob("jbrd", b"\0\0\0\0\0\0\0\0"), JXLC()])
 
 # ---------------------------------------------------------------- jbrd placement
-case("jbrd_before", "jbrd box with garbage content before jxlc; container decoded as ordinary image (jpeg reconstruction subscribed in the harness pass)", HDR + [Box("jbrd", b"\0\1\2\3\4\5\6\7"), JXLC()])
+case("jbrd_before", "jbrd box with unparseable content before jxlc: the plain decode ignores it, the JPEG reconstruction pass fails before the basic info (decode.cc: reconstruction data never completes)", HDR + [Box("jbrd", b"\0\1\2\3\4\5\6\7"), JXLC()])
 case("jbrd_after", "jbrd box after jxlc", HDR + [JXLC(), Box("jbrd", b"\0\1\2\3\4\5\6\7")])
 case("jbrd_empty", "empty jbrd box before the codestream", HDR + [Box("jbrd"), JXLC()])
-case("jbrd_twice", "two jbrd boxes before the codestream: 'multiple JPEG reconstruction boxes not supported'", HDR + [Box("jbrd", b"\0\1\2\3"), Box("jbrd", b"\0\1\2\3"), JXLC()])
-case("jbrd_unbounded", "jbrd with size 0 before codestream swallowing the rest of the file", HDR + [Box("jbrd", b"\0\1\2\3", size=0), JXLC()])
+case("jbrd_unbounded", "jbrd with size 0 before codestream swallowing the rest of the file (decode.cc: codestream never finished)", HDR + [Box("jbrd", b"\0\1\2\3", size=0), JXLC()])
 case("jbrd_between_jxlp", "jbrd between jxlp parts", HDR + [JXLP(0, 0, 20), Box("jbrd", b"\0\1\2\3"), JXLP(1 | LAST, 20, "end")])
 
 # ---------------------------------------------------------------- naked
@@ -424,8 +422,8 @@ case("jpeg_recon_brob", "JPEG reconstruction container with brob-compressed Exif
 case("jpeg_recon_meta_last", "JPEG reconstruction with Exif and xml boxes after the codestream (decoder must keep reading boxes)", jb(P, [(b"jxlp", 0), b"jbrd", (b"jxlp", 1), b"Exif", b"xml "]))
 case("jpeg_recon_jbrd_last", "jbrd after the whole codestream: the jpeg frame decodes before the reconstruction data is seen", jb(P, [(b"jxlp", 0), (b"jxlp", 1), b"jbrd", b"Exif", b"xml "]))
 case("jpeg_recon_jbrd_first", "jbrd before the first jxlp", jb(P, [b"jbrd", (b"jxlp", 0), b"Exif", b"xml ", (b"jxlp", 1)]))
-case("jpeg_recon_no_exif", "jbrd announces an Exif marker but no Exif box exists: 'missing metadata boxes for jpeg reconstruction'", jb(P, ORDER, drop=(b"Exif",)))
-case("jpeg_recon_no_xml", "jbrd announces an XMP marker but no xml box exists", jb(P, ORDER, drop=(b"xml ",)))
+case("jpeg_recon_no_exif", "jbrd announces an Exif marker but no Exif box exists: reconstruction waits for the box (decode.cc JbrdNeedMoreBoxes) and the input ends prematurely", jb(P, ORDER, drop=(b"Exif",)))
+case("jpeg_recon_no_xml", "jbrd announces an XMP marker but no xml box exists: reconstruction waits for the box (decode.cc JbrdNeedMoreBoxes) and the input ends prematurely", jb(P, ORDER, drop=(b"xml ",)))
 case("jpeg_recon_no_meta", "jbrd with neither Exif nor xml boxes", jb(P, ORDER, drop=(b"Exif", b"xml ")))
 case("jpeg_recon_exif_zero", "Exif box of size 0 (to EOF) as last box with xml before it", jb(P, [(b"jxlp", 0), b"jbrd", b"xml ", (b"jxlp", 1), b"Exif"], mod={"Exif": lambda c: c, "Exif!": 0}))
 case("jpeg_recon_xml_zero", "xml box of size 0 (to EOF) as last box", jb(P, [(b"jxlp", 0), b"jbrd", b"Exif", (b"jxlp", 1), b"xml "], mod={"xml ": lambda c: c, "xml !": 0}))
@@ -433,7 +431,7 @@ case("jpeg_recon_exif_short", "Exif box content cut to 10 bytes (smaller than th
 case("jpeg_recon_xml_short", "xml box content cut to 10 bytes", jb(P, ORDER, mod={"xml ": lambda c: c[:10]}))
 case("jpeg_recon_exif_long", "Exif box content with 40 extra bytes", jb(P, ORDER, mod={"Exif": lambda c: c + b"\0" * 40}))
 case("jpeg_recon_two_exif", "second Exif box after the first", jb(P, ORDER, extra=[(b"Exif", P[4][1])]))
-case("jpeg_recon_two_jbrd", "second jbrd box after the first (already satisfied reconstruction)", jb(P, ORDER, extra=[(b"jbrd", P[3][1])]))
+case("jpeg_recon_two_jbrd", "second jbrd box after the first (already satisfied reconstruction): fine for a decoder that stops at the JPEG, rejected once boxes are processed further (decode.cc: multiple JPEG reconstruction boxes not supported)", jb(P, ORDER, extra=[(b"jbrd", P[3][1])]))
 case("jpeg_recon_two_jbrd_early", "second jbrd box before the codestream ends", jb(P, [(b"jxlp", 0), b"jbrd", b"jbrd", b"Exif", b"xml ", (b"jxlp", 1)]))
 case("jpeg_recon_jbrd_trunc", "jbrd box cut to 30 bytes: brotli stream incomplete", jb(P, ORDER, mod={"jbrd": lambda c: c[:30]}))
 case("jpeg_recon_jbrd_unbounded", "jbrd box with size 0 (to EOF) at the end", jb(P, [(b"jxlp", 0), (b"jxlp", 1), b"Exif", b"xml ", b"jbrd"], mod={"jbrd": lambda c: c, "jbrd!": 0}))

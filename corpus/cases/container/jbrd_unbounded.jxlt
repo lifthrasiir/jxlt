@@ -1,5 +1,5 @@
 # expect: error header
-# purpose: jbrd with size 0 before codestream swallowing the rest of the file
+# purpose: jbrd with size 0 before codestream swallowing the rest of the file (decode.cc: codestream never finished)
 %jxlt 1
 %prelude "jxl-2024"
 %output file

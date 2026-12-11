@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: LZ77 copy length 2^32+2 (token for 2^32-1 plus min_length 3 wraps to 2 < min_length): libjxl ends the copy and marks the reader unhealthy; the trailing literals then cannot be read, so the stream is rejected
+# purpose: LZ77 copy length 2^32+2 (token for 2^32-1 plus min_length 3 wraps to 2 < min_length): libjxl ends the copy and marks the reader unhealthy; the trailing literals then cannot be read, so the stream is rejected (encoding.cc: Truncated input)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: invalid: squeeze begin_c=7 on a 3-channel image
+# purpose: invalid: squeeze begin_c=7 on a 3-channel image (squeeze.cc: Invalid channel range)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

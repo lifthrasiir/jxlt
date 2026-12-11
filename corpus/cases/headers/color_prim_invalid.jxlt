@@ -1,5 +1,5 @@
 # expect: error header
-# purpose: primaries enum 3 is not a valid Primaries value
+# purpose: primaries enum 3 is not a valid Primaries value (field_encodings.h: Invalid value 3 for Primaries)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

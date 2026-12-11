@@ -1,5 +1,5 @@
 # expect: ok 16x16 frames=1 hash=5ba27504b27b3aa5 pass3=decode
-# purpose: second jbrd box after the first (already satisfied reconstruction)
+# purpose: second jbrd box after the first (already satisfied reconstruction): fine for a decoder that stops at the JPEG, rejected once boxes are processed further (decode.cc: multiple JPEG reconstruction boxes not supported)
 %jxlt 1
 %prelude "jxl-2024"
 %output file

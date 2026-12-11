@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: ICC stream decoding to an empty profile (osize 0): color_encoding_internal.cc Empty ICC
+# purpose: ICC stream decoding to an empty profile (osize 0): decode.cc fails with JXL_DEC_ERROR when the decoded ICC is empty (no message)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

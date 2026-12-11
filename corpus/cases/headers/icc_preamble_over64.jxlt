@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: ICC stream longer than the 20-byte preamble with an over-long varint: CheckPreamble rejects it
+# purpose: ICC stream longer than the 20-byte preamble with an over-long varint (icc_codec.cc: DecodeVarInt: value exceeds 2^64 - 1)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

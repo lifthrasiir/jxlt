@@ -1,5 +1,5 @@
 # expect: error too-large-for-harness
-# purpose: SizeHeader 2^30 x 2^30 (U32 selector 3): exceeds decoder size limits
+# purpose: SizeHeader 2^30 x 2^30 (U32 selector 3): exceeds decoder size limits (size_constraints.h: Image too big)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

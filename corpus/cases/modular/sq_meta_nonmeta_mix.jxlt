@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: invalid: squeeze spanning the meta channel and normal channels
+# purpose: invalid: squeeze spanning the meta channel and normal channels (squeeze.cc: mix of meta and nonmeta channels)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

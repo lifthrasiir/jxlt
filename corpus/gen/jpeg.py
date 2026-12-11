@@ -478,7 +478,7 @@ mk("jbrd_extra_zero_runs", "jbrd edit: extra zero runs (ZRL symbols) before bloc
 def _ez_prog(d):
     for s in d['scans']:
         if s['Ss'] != 0 and s['Ah'] == 0: s['ez'] = [[0, 1], [2, 3]]
-mk("jbrd_extra_zero_runs_prog", "jbrd edit: extra zero runs in progressive AC scans", jfn(bprog), edit=E(_ez_prog))
+mk("jbrd_extra_zero_runs_prog", "jbrd edit: extra zero runs in progressive AC scans; the writer rejects the reconstruction (dec_jpeg_data_writer.cc: JPEG serialization error)", jfn(bprog), edit=E(_ez_prog))
 def _ez_many(d):
     d['scans'][0]['ez'] = [[i * 2, 1 + i % 4] for i in range(25)]
 mk("jbrd_extra_zero_runs_many", "jbrd edit: 25 extra-zero-run entries (num_extra_zero_runs selector 3)", jfn(b444), edit=E(_ez_many))
@@ -600,9 +600,9 @@ mk("jbrd_app_tiny", "invalid jbrd: APP marker of size 2 (jpeg_data.cc: Invalid m
 mk("jbrd_icc_type_short", "invalid jbrd: APP0 reinterpreted as an ICC marker, too short for the 17-byte ICC header (dec_jpeg_data.cc: ICC markers must be at least 17 bytes)", jfn(b420), edit=E(lambda d: d['app'][0].update(type=1, len1=10)))
 mk("jbrd_exif_type_short", "invalid jbrd: APP marker of type Exif with a size below the 'Exif' tag (dec_jpeg_data.cc: Incorrect Exif marker size)", jfn(b420), edit=E(lambda d: d['app'][0].update(type=2, len1=5)))
 mk("jbrd_xmp_type_short", "invalid jbrd: APP marker of type XMP with a size below the XMP tag (dec_jpeg_data.cc: Incorrect XMP marker size)", jfn(b420), edit=E(lambda d: d['app'][0].update(type=3, len1=5)))
-mk("jbrd_exif_without_box", "jbrd declares an Exif APP marker but the container has no Exif box (reconstruction cannot be completed)", jfn(b420), edit=E(lambda d: d['app'][0].update(type=2, len1=30)))
-mk("jbrd_xmp_without_box", "jbrd declares an XMP APP marker but the container has no xml box", jfn(b420), edit=E(lambda d: d['app'][0].update(type=3, len1=60)))
-mk("jbrd_icc_without_icc", "jbrd declares an ICC APP marker but the codestream has no ICC profile (sRGB enum): ICC injection is missing", jfn(b420), edit=E(lambda d: d['app'][0].update(type=1, len1=40)))
+mk("jbrd_exif_without_box", "jbrd declares an Exif APP marker but the container has no Exif box: reconstruction waits for the box and the input ends prematurely (decode.cc JbrdNeedMoreBoxes)", jfn(b420), edit=E(lambda d: (d["app"][0].update(type=2, len1=30), d["app_raw"].__setitem__(0, None))[0] and None))
+mk("jbrd_xmp_without_box", "jbrd declares an XMP APP marker but the container has no xml box: reconstruction waits for the box and the input ends prematurely (decode.cc JbrdNeedMoreBoxes)", jfn(b420), edit=E(lambda d: (d["app"][0].update(type=3, len1=60), d["app_raw"].__setitem__(0, None))[0] and None))
+mk("jbrd_icc_without_icc", "jbrd declares an ICC APP marker (40 bytes) but the codestream has no ICC profile (sRGB enum): the synthesized profile does not fit (jpeg_data.cc: ICC length is more than APP markers)", jfn(b420), edit=E(lambda d: (d["app"][0].update(type=1, len1=40), d["app_raw"].__setitem__(0, None))[0] and None))
 mk("jbrd_exif_size_mismatch", "jbrd Exif marker size does not match the Exif box size (SetExif: size mismatch)", jfn(lambda: ins(b420, 0xe0, [app(1, EXIF)])()), edit=E(lambda d: d['app'][1].update(len1=d['app'][1]['len1'] + 5)))
 def _icc_mismatch(d): d['app'][1]['len1'] += 3
 mk("jbrd_icc_size_mismatch", "jbrd ICC marker size does not match the ICC profile length (jpeg_data.cc: ICC length is less than APP markers)", jfn(lambda: ins(b420, 0xe0, icc_markers(1))()), edit=E(_icc_mismatch))
@@ -770,7 +770,7 @@ def run_all(only):
             print("FAIL", name, e)
 
 TB = "size_8x8"
-UNFREEZE1 = {"cs_quant_huge"}
+UNFREEZE1 = set()
 UNFREEZE = {"cs_coeff_range", "cs_nzeros_big", "cs_nzeros_left"}
 txtcase("cs_cfl_base_x", "jbrd with a codestream whose chroma-from-luma base_correlation_x is non-zero (dec_group.cc: The CfL map is not JPEG-compatible)", TB, [("base_correlation_x: F16 0.0", "base_correlation_x: F16 0.25")])
 txtcase("cs_cfl_base_b", "jbrd with base_correlation_b non-zero (CfL map not JPEG-compatible)", TB, [("base_correlation_b: F16 0.0", "base_correlation_b: F16 0.5")])
@@ -779,14 +779,83 @@ txtcase("cs_cfl_dc_b", "jbrd with b_factor_lf != 128 (CfL map not JPEG-compatibl
 txtcase("cs_cfl_colour_factor", "jbrd with a non-default CfL colour_factor (CfL map not JPEG-compatible)", TB, [("colour_factor: U32[84 | 256 | u8+2 | u16+258] 84", "colour_factor: U32[84 | 256 | u8+2 | u16+258] 256")])
 txtcase("cs_quant_den", "jbrd with a raw quant table whose qtable_den is not 1/(8*255) (dec_group.cc: Quantization table is not a JPEG quantization table)", TB, [("qtable_den: F16 0.0004901885986328125", "qtable_den: F16 0.0009765625")])
 txtcase("cs_quant_library", "jbrd with quant table 0 coded as the library default instead of RAW (dec_frame.cc/dec_group.cc: not a JPEG quantization table)", TB, [], regex=[(r"mode: u3 7 <RAW>.*?\n          \}\n(?=          @[0-9.]+ QuantEncoding <table=1>)", "mode: u3 0 <Library>\n          }\n")])
-txtcase("cs_quant_zero_den", "jbrd with a raw quant table containing a zero entry in channel 0 (rejected: zero quant table value)", TB, [("3:18 3:0 3:6 3:24 3:52", "3:0 3:0 3:6 3:24 3:52")])
-txtcase("cs_quant_zero_num", "jbrd with a raw quant table whose channel 1 starts with 0 (rejected: zero quant table value)", TB, [("3:16 3:3 3:2 3:0", "3:0 3:3 3:2 3:0")])
-txtcase("cs_quant_huge", "jbrd with a raw quant table entry >= 65536 (rejected: raw quant tables must hold JPEG-sized positive values)", TB, [("3:16 3:3 3:2 3:0", "3:300000 3:3 3:2 3:0")])
-txtcase("cs_acs_identity", "jbrd with a codestream whose only block uses the IDENTITY transform (dec_group.cc: Can only decode to JPEG if only DCT-8 is used)", TB, [("<Channel 2 1x2>\n            0 0", "<Channel 2 1x2>\n            1 0")])
-txtcase("cs_acs_dct16", "jbrd whose block is announced as DCT16x16 (non-DCT8 strategy cannot be written as JPEG)", TB, [("<Channel 2 1x2>\n            0 0", "<Channel 2 1x2>\n            4 0")])
+txtcase("cs_acs_identity", "jbrd with a codestream whose only block uses the IDENTITY transform (dec_group.cc: Can only decode to JPEG if only DCT-8 is used)", TB, [("<Channel 2 1x2>\n            0 0", "<Channel 2 1x2>\n            2 0")])
+txtcase("cs_acs_dct2x2", "jbrd whose block uses raw AC strategy 2 (DCT2X2; DCT16x16 would not fit the 8x8 image): dec_group.cc: Can only decode to JPEG if only DCT-8 is used", TB, [("<Channel 2 1x2>\n            0 0", "<Channel 2 1x2>\n            4 0")])
 txtcase("cs_coeff_range", "jbrd with an AC coefficient far beyond the JPEG range (dec_group.cc: JPEG DCT coefficients out of range)", TB, [("443:15", "443:60000")])
 txtcase("cs_nzeros_big", "codestream whose per-block non-zero count exceeds the block (dec_group.cc: Invalid AC: nzeros too large)", TB, [("<nz c1 b0,0> 40:31", "<nz c1 b0,0> 40:99")])
 txtcase("cs_nzeros_left", "codestream whose per-block non-zero count is larger than the coded coefficients (dec_group.cc: nzeros at end of block should be 0)", TB, [("<nz c0 b0,0> 41:7", "<nz c0 b0,0> 41:40")])
+
+# Raw quant tables in size_8x8 are modular channels (gradient predictor); the context of each sample depends on the
+# gradient of its neighbours (tree property 9 > 49: ctx 2, else ctx 3), so edited samples must be re-encoded.
+def _qparse(block):
+    chans = []
+    for m in re.finditer(r"<Channel (\d+) 8x8>\n(.*?)(?=\n\s*<Channel|\n\s*\}|\Z)", block, re.S):
+        toks = []
+        for t in m.group(2).split():
+            c, v = t.split(":"); n = 1
+            if "*" in v: v, n = v.split("*"); n = int(n)
+            toks += [(int(c), int(v))] * n
+        chans.append(toks)
+    return chans
+def _qneigh(px, x, y):
+    L = px[y][x-1] if x > 0 else (px[y-1][x] if y > 0 else 0)
+    T = px[y-1][x] if y > 0 else L
+    TL = px[y-1][x-1] if x > 0 and y > 0 else L
+    return L, T, TL
+def _qpred(L, T, TL): return max(min(L, T), min(max(L, T), L + T - TL))
+def _qdecode(toks):
+    px = [[0] * 8 for _ in range(8)]
+    for i, (c, v) in enumerate(toks):
+        y, x = divmod(i, 8); px[y][x] = _qpred(*_qneigh(px, x, y)) + (-((v + 1) // 2) if v & 1 else v // 2)
+    return px
+def _qencode(px):
+    out = []; tmp = [[0] * 8 for _ in range(8)]
+    for y in range(8):
+        for x in range(8):
+            L, T, TL = _qneigh(tmp, x, y); r = px[y][x] - _qpred(L, T, TL)
+            out.append((2 if L + T - TL > 49 else 3, -2 * r - 1 if r < 0 else 2 * r)); tmp[y][x] = px[y][x]
+    return out
+def _qfmt(toks):
+    s = []; i = 0
+    while i < len(toks):
+        j = i
+        while j < len(toks) and toks[j] == toks[i]: j += 1
+        s.append(f"{toks[i][0]}:{toks[i][1]}" + (f"*{j-i}" if j - i > 1 else "")); i = j
+    return " ".join(s)
+def _qcase(name, purpose, edits):
+    """size_8x8 with samples (channel, y, x, value) of its raw quant table replaced (unfrozen entropy code)"""
+    def f():
+        t = open(f"{OUT}/size_8x8.jxlt").read().split("\n", 2)[2]
+        i = t.index("mode: u3 7 <RAW>"); j = t.index("%symbols $e1 {", i); k = t.index("\n            }", j)
+        ch = [_qdecode(x) for x in _qparse(t[j:k])]
+        for c, y, x, v in edits: ch[c][y][x] = v
+        ind = " " * 14
+        body = "%symbols $e1 {\n" + "".join(f"{ind}<Channel {c} 8x8>\n{ind}{_qfmt(_qencode(p))}\n" for c, p in enumerate(ch))
+        t = t[:j] + body.rstrip("\n") + t[k:]
+        t = t.replace("%code frozen {", "%code {"); t = re.sub(r" hist(?:\.\w+|\[\d+\])*(?:\[\d+\])?=(?:\[[^\]]*\]|\S+)", "", t)
+        tmp = f"{W}/{name}.jxlt"; open(tmp, "w").write(t)
+        r = subprocess.run([JXLT, "fmt", tmp, "-o", tmp + ".fmt"], capture_output=True, text=True)
+        if r.returncode: raise RuntimeError(r.stderr[-300:])
+        open(f"{OUT}/{name}.jxlt", "w").write(f"# expect: pending\n# purpose: {purpose}\n" + open(tmp + ".fmt").read())
+    CASES.append((name, purpose, f))
+_qcase("cs_quant_zero_den", "jbrd with a raw quant table whose channel 0 starts with 0 (dec_modular.cc: Invalid raw quantization table, entry <= 0)", [(0, 0, 0, 0)])
+_qcase("cs_quant_zero_num", "jbrd with a raw quant table whose channel 1 starts with 0 (dec_modular.cc: Invalid raw quantization table, entry <= 0)", [(1, 0, 0, 0)])
+_qcase("cs_quant_huge", "jbrd with a raw quant table entry 70000 >= 65536 (JPEG reconstruction only, dec_group.cc: Invalid JPEG quantization table)", [(1, 0, 0, 70000)])
+
+def _dims_case():
+    """size_8x8 as a 65600x8 frame with an all-zero TOC: the dimension check runs right after the TOC is read"""
+    t = open(f"{OUT}/size_8x8.jxlt").read().split("\n", 2)[2]
+    L = t.split("\n")
+    i = next(k for k, l in enumerate(L) if "$f0s0 All" in l)
+    j = next(k for k in range(i + 1, len(L)) if L[k] == "    }")
+    t = "\n".join(L[:i] + L[j + 1:])
+    t, c = re.subn(r"small: true\n    ysize_div8_minus_1: 0\n    ratio: 1 <1:1 xsize=8>", "small: false\n    ysize: 8\n    ratio: 0\n    xsize: 65600", t, count=1); assert c == 1
+    t, c = re.subn(r"      entry: =bytes\(\$f0s0\)\n", "      entry: 0\n" * (1 + 33 + 1 + 257), t, count=1); assert c == 1
+    tmp = f"{W}/cs_dims_too_large.jxlt"; open(tmp, "w").write(t)
+    r = subprocess.run([JXLT, "fmt", tmp, "-o", tmp + ".fmt"], capture_output=True, text=True)
+    if r.returncode: raise RuntimeError(r.stderr[-300:])
+    open(f"{OUT}/cs_dims_too_large.jxlt", "w").write("# expect: pending\n# purpose: jbrd with a 65600x8 frame and a matching all-zero TOC (JPEG reconstruction only, dec_frame.cc: Frame dimensions too large for JPEG reconstruction)\n" + open(tmp + ".fmt").read())
+CASES.append(("cs_dims_too_large", "", _dims_case))
 
 # ---------------------------------------------------------------- cases: synthetic content for rare Huffman paths
 import math, random
@@ -838,8 +907,6 @@ def unbounded_jbrd(jb, cs):
     # jbrd as last box with size field 0 ("extends to end of file")
     return SIG + FTYP + box(b"jxlc", cs) + struct.pack(">I4s", 0, b"jbrd") + jb
 mkbox("box_jbrd_unbounded", "jbrd as the last box with size 0 (box extends to the end of the file)", unbounded_jbrd)
-txtcase("cs_dims_too_large", "jbrd with a frame wider than 65535 pixels (dec_frame.cc: Frame dimensions too large for JPEG reconstruction); the data is absent, so the plain decode fails too", "base_444",
-        [], regex=[(r"small: true\n    ysize_div8_minus_1: 3\n    ratio: 6 <5:4 xsize=40>", "small: false\n    ysize: 32\n    ratio: 0\n    xsize: 65600")])
 
 # ---------------------------------------------------------------- cases: jbrd accepted by the parser but unwritable
 def _extra_dqt(d): d['marker_order'].insert(d['marker_order'].index(0xc0), 0xdb)

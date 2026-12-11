@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: ICC prefix-coded stream with enc_size one larger than the symbols present: reads into the following frame bits, then fails on the stream layout
+# purpose: ICC prefix-coded stream with enc_size one larger than the symbols present: one more symbol is read from the following frame bits (icc_codec.cc: Not all data used)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

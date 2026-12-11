@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: invalid: leaf predictor 15 (Variable)
+# purpose: invalid: leaf predictor 15 (Variable) (dec_ma.cc: Invalid predictor)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

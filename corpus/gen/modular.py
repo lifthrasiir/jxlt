@@ -673,9 +673,9 @@ rct_case("rct_on_alpha_offset", "RCT with begin_c=1 on a 4-channel image (RGB + 
 rct_case("rct_wide_group", "RCT inside a multi-group image (group-level decode, global transform moved to groups)", 6, W=140, H=2)
 rct_case("rct_noshift_vs_ec", "invalid: RCT over channels with different shapes (colour + subsampled extra channel)", 6, b=1, extras=[Extra(dim_shift=3)])
 rct_case("rct_bad_type42", "invalid: rct_type 42 (>= 42) is rejected: Invalid transform RCT type", 42)
-rct_case("rct_bad_begin", "invalid: RCT begin_c=2 on a 3-channel image: range 2..4 exceeds the channel count", 6, b=2)
+rct_case("rct_bad_begin", "invalid: RCT begin_c=2 on a 3-channel image: range 2..4 exceeds the channel count (transform.cc: Invalid channel range)", 6, b=2)
 rct_case("rct_bad_begin_far", "invalid: RCT begin_c=1000 far out of range", 6, b=1000)
-case("rct_gray", "invalid: RCT on a 1-channel image: needs 3 channels", Frame(6, 4, ncolor=1, ghdr=Hdr(transforms=[rct(0, 6)])))
+case("rct_gray", "invalid: RCT on a 1-channel image: needs 3 channels (transform.cc: Invalid channel range)", Frame(6, 4, ncolor=1, ghdr=Hdr(transforms=[rct(0, 6)])))
 case("rct_twice", "two RCTs chained (YCoCg then a permutation-only) on the same channels", Frame(6, 4, ghdr=Hdr(transforms=[rct(0, 6), rct(0, 14)])))
 
 # ------------------------------------------------------------ palette
@@ -720,12 +720,12 @@ case("pal_three_stage", "palette per channel (3 palettes) then one palette over 
 case("pal_with_rct", "RCT on 3 channels followed by palette on the first channel only", Frame(8, 6, tree=L(0), ghdr=Hdr(transforms=[rct(0, 6), pal(0, 1, 4)]), resid=pal_resid(4, 0, 5)))
 case("pal_with_alpha_pal", "palette on RGB, then a palette on the remaining alpha channel (begin_c=2 non-meta)",
      Frame(8, 6, tree=L(0), extras=[Extra()], ghdr=Hdr(transforms=[pal(0, 3, 4), pal(2, 1, 3)]), resid=pal_resid(15, 0, 4)))
-case("pal_bad_numc_overflow", "invalid: palette begin_c=1 num_c=3 on a 3-channel image: channel range 1..3 out of range", Frame(8, 6, tree=L(0), ghdr=Hdr(transforms=[pal(1, 3, 4)]), resid=pal_resid(12, 0, 3)))
-case("pal_bad_begin", "invalid: palette begin_c=40 beyond the channel count", Frame(8, 6, tree=L(0), ghdr=Hdr(transforms=[pal(40, 1, 4)]), resid=pal_resid(12, 0, 3)))
+case("pal_bad_numc_overflow", "invalid: palette begin_c=1 num_c=3 on a 3-channel image: channel range 1..3 out of range (transform.cc: Invalid channel range)", Frame(8, 6, tree=L(0), ghdr=Hdr(transforms=[pal(1, 3, 4)]), resid=pal_resid(12, 0, 3)))
+case("pal_bad_begin", "invalid: palette begin_c=40 beyond the channel count (transform.cc: Invalid channel range)", Frame(8, 6, tree=L(0), ghdr=Hdr(transforms=[pal(40, 1, 4)]), resid=pal_resid(12, 0, 3)))
 case("pal_bad_pred14", "invalid: palette d_pred=14 (Best, encoder only): Invalid predictor", Frame(8, 6, tree=L(0), sim=False, ghdr=Hdr(transforms=[pal(0, 3, 4, 0, 14)]), resid=pal_resid(12, 0, 3)))
 case("pal_bad_pred15", "invalid: palette d_pred=15 (Variable): Invalid predictor", Frame(8, 6, tree=L(0), sim=False, ghdr=Hdr(transforms=[pal(0, 3, 4, 0, 15)]), resid=pal_resid(12, 0, 3)))
 case("pal_bad_mixed_shapes", "invalid: palette over channels with different shapes (colour channel + subsampled extra channel)", Frame(8, 6, tree=L(0), extras=[Extra(dim_shift=3)], ghdr=Hdr(transforms=[pal(2, 2, 4)]), resid=pal_resid(8, 0, 3)))
-case("pal_bad_meta_nonmeta", "invalid: second palette spans the palette meta channel and a normal channel (begin_c=0 num_c=3 after a first palette)",
+case("pal_bad_meta_nonmeta", "invalid: second palette spans the palette meta channel and a normal channel (begin_c=0 num_c=3 after a first palette) (transform.cc: transforming mix of meta and nonmeta)",
      Frame(8, 6, tree=L(0), extras=[Extra()], ghdr=Hdr(transforms=[pal(0, 1, 4), pal(0, 3, 4)]), sim=False, resid=pal_resid(40, 0, 3)))
 case("pal_group_header", "palette declared in the group header of a multi-group image with its own tree (use_global_tree=false)",
      Frame(140, 2, no_global_tree=True, ghdr=Hdr(ugt=False, tree=L(0), transforms=[pal(0, 3, 6)]), resid=pal_resid(18, 0, 6)))
@@ -757,9 +757,9 @@ sq_case("sq_then_rct", "RCT before squeeze (RCT first in the list, squeeze appli
 sq_case("sq_after_palette", "palette then default squeeze: squeeze acts on the index channel; the palette meta channel is left alone", [pal(0, 3, 6), sq()], W=20, H=12, tree=L(0), resid=pal_resid(18, 0, 6))
 sq_case("sq_on_meta_in_place", "squeeze on the palette meta channel (begin_c 0 < nb_meta_channels) in place", [pal(0, 3, 16), sq((1, 1, 0, 1))], W=8, H=6, tree=L(0), resid=pal_resid(48, 0, 15))
 sq_case("sq_on_meta_not_in_place", "invalid: squeeze of a meta channel with in_place=0 (meta channels require in-place residuals)", [pal(0, 3, 16), sq((1, 0, 0, 1))], W=8, H=6, tree=L(0), resid=pal_resid(48, 0, 15))
-sq_case("sq_meta_nonmeta_mix", "invalid: squeeze spanning the meta channel and normal channels", [pal(0, 1, 8), sq((1, 1, 0, 3))], W=8, H=6, tree=L(0), resid=pal_resid(8, 0, 7))
-sq_case("sq_bad_begin", "invalid: squeeze begin_c=7 on a 3-channel image", [sq((1, 1, 7, 1))], W=9, H=9)
-sq_case("sq_bad_range", "invalid: squeeze begin_c=1 num_c=3 exceeds the 3 channels", [sq((1, 1, 1, 3))], W=9, H=9)
+sq_case("sq_meta_nonmeta_mix", "invalid: squeeze spanning the meta channel and normal channels (squeeze.cc: mix of meta and nonmeta channels)", [pal(0, 1, 8), sq((1, 1, 0, 3))], W=8, H=6, tree=L(0), resid=pal_resid(8, 0, 7))
+sq_case("sq_bad_begin", "invalid: squeeze begin_c=7 on a 3-channel image (squeeze.cc: Invalid channel range)", [sq((1, 1, 7, 1))], W=9, H=9)
+sq_case("sq_bad_range", "invalid: squeeze begin_c=1 num_c=3 exceeds the 3 channels (squeeze.cc: Invalid channel range)", [sq((1, 1, 1, 3))], W=9, H=9)
 sq_case("sq_empty_channel", "invalid: second squeeze covers the zero-width residual of the first (Squeezing empty channel)", [sq((1, 1, 0, 1), (1, 1, 0, 2))], W=1, H=4, ncolor=1)
 sq_case("sq_too_many", "invalid: 32 horizontal squeezes of one channel push the shift above 30 (Too many squeezes: shift > 30)", [sq(*[(1, 1, 0, 1)] * 32)], W=3, H=1, ncolor=1)
 sq_case("sq_many_ok", "30 horizontal squeezes of the same channel: the maximum legal shift", [sq(*[(1, 1, 0, 1)] * 30)], W=3, H=1, ncolor=1)
@@ -806,7 +806,7 @@ case("tree_bad_split_max", "invalid: split value INT32_MAX leaves an empty left 
 case("tree_bad_same_split_twice", "invalid: identical split repeated in the left child (range (5,max] vs value 5)", Frame(8, 6, tree=S(9, 5, S(9, 5, L(5), L(5)), L(5))))
 case("tree_bad_property", "invalid: property index 257 (> 256): Invalid tree property value", Frame(8, 6, tree=S(256, 0, L(5), L(5))))
 case("tree_bad_predictor14", "invalid: leaf predictor 14 (Best): Invalid predictor", Frame(8, 6, tree=L(14)))
-case("tree_bad_predictor15", "invalid: leaf predictor 15 (Variable)", Frame(8, 6, tree=L(15)))
+case("tree_bad_predictor15", "invalid: leaf predictor 15 (Variable) (dec_ma.cc: Invalid predictor)", Frame(8, 6, tree=L(15)))
 case("tree_bad_predictor_huge", "invalid: leaf predictor 1000", Frame(8, 6, tree=L(1000)))
 case("tree_bad_mul_log31", "invalid: multiplier log 31: Invalid multiplier logarithm", Frame(8, 6, tree=L(5, 0, 31, 0)))
 case("tree_bad_mul_bits", "invalid: mul_log 30 with mul_bits 1 (>= 2^(31-30)-1): Invalid multiplier", Frame(8, 6, tree=L(5, 0, 30, 1)))
@@ -815,13 +815,13 @@ case("tree_bad_infinite", "invalid: the property context is its own cluster with
      Frame(8, 6, tree=L(5), tree_override="MaTree {\n  $inf %code { ctxs=6 hybrid=(4,0,0) map=[0 1 0 0 0 0] }\n  %symbols $inf { 1:1 }\n}\n"))
 case("tree_ok_property_own_cluster", "single-leaf tree whose property context is its own single-symbol (0) cluster: degenerate but legal",
      Frame(8, 6, tree=L(5), tree_override="MaTree {\n  $pc %code { ctxs=6 hybrid=(4,0,0) map=[0 1 2 3 4 5] }\n  %symbols $pc { 1:0 2:5 3:0 4:0 5:0 }\n}\n"))
-case("tree_bad_truncated_tree", "invalid: tree symbols end while nodes are still pending (split nodes without children): the tree reader runs past its symbols into the following bits (fails there; exact reason not isolated)",
+case("tree_bad_truncated_tree", "invalid: tree symbols end while nodes are still pending (split nodes without children): the tree reader keeps reading tokens from the following bits and the next entropy code is misparsed (dec_ans.cc: Invalid HybridUintConfig)",
      Frame(8, 6, tree=L(5), tree_override="MaTree {\n  $tt %code { ctxs=6 hybrid=(4,0,0) map=[0*6] prefix }\n  %symbols $tt { 1:4 0:0 1:5 0:0 }\n}\n"))
 case("tr_bad_id3", "invalid: transform id 3 (Invalid transform ID)", Frame(6, 4, ghdr=Hdr(transforms=[("raw", "Transform { id: Val0123 3 }\n")])))
 case("tr_many_noop", "20 no-op RCT transforms (num_transforms selector 3: u8+18)", Frame(6, 4, ghdr=Hdr(transforms=[rct(0, 0)] * 20)))
-case("data_too_few_symbols", "invalid: the entropy stream holds 6 fewer residuals than the channel needs (reads past the section end / bad final state)",
+case("data_too_few_symbols", "invalid: the entropy stream holds 6 fewer residuals than the channel needs (encoding.cc: Truncated input)",
      Frame(8, 6, tree=L(5), resid=lambda n: residuals(n - 6)))
-case("data_too_many_symbols", "invalid: 4 residuals too many: the ANS final state check fails",
+case("data_too_many_symbols", "invalid: 4 residuals too many (encoding.cc: ANS decode final state failed)",
      Frame(8, 6, tree=L(5), resid=lambda n: residuals(n + 4)))
 
 # ------------------------------------------------------- bit depths

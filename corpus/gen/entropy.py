@@ -528,7 +528,7 @@ def _omit_then_rle(h):
     h.raw(LC[1], "logcount 1"); h.raw(LC[12], "logcount 12 (omitted)"); h.raw(LC[13], "RLE directly after the omitted symbol")
     varlen_u8(h, 0, "rle_length 0")
 fz_bad_ans("bad_ans_rle_after_omit",
-           "RLE token directly after the omitted position: dec_ans.cc rejects (logcounts[omit_pos + 1] == ANS_LOG_TAB_SIZE)",
+           "RLE token directly after the omitted position (dec_ans.cc: Invalid histogram, logcounts[omit_pos + 1] == ANS_LOG_TAB_SIZE)",
            _omit_then_rle)
 
 def _sum_over(h):
@@ -548,7 +548,7 @@ def _sum_over2(h):
     for lc in (12, 12, 12):
         h.raw(LC[lc], f"logcount {lc}")
 fz_bad_ans("bad_ans_counts_exceed_total_la8",
-           "general ANS histogram: omitted symbol would get a negative count because the explicit counts sum above 4096 (shift 0, 6 symbols)",
+           "general ANS histogram: explicit counts sum above 4096, so the omitted symbol's count would be <= 0 (dec_ans.cc: Invalid histogram count; shift 0, 6 symbols)",
            lambda h: (h.bit(0).bit(0), ans_shift(h, 0), varlen_u8(h, 3, "alphabet 6"),
                       [h.raw(LC[lc], f"logcount {lc}") for lc in (12, 12, 12, 12, 12, 12)]))
 # ---- prefix codes
@@ -790,19 +790,19 @@ pbad("bad_prefix_cl_oversubscribed",
      "code-length code lengths {1:1, 2:2, 3:1} over-subscribe the 5-bit code (space < 0) -> Invalid huffman tree",
      4, prefix_code_hdr([1, 2, 3, 3], 4, 0, {1: 1, 2: 2, 3: 1}))
 pbad("bad_prefix_repeat_past_alphabet",
-     "repeat code 16 whose run (10 symbols) goes past the alphabet of 4 (dec_huffman.cc symbol + repeat_delta > num_symbols)",
+     "repeat code 16 whose run (10 symbols) goes past the alphabet of 4 (dec_huffman.cc symbol + repeat_delta > num_symbols) (dec_ans.cc: Invalid huffman tree)",
      4, prefix_code_hdr([2, ("r16", 3)], 4, 0, {2: 1, 16: 1}))
 pbad("bad_prefix_repeat17_past_alphabet",
-     "repeat code 17 whose run of zeros goes past the alphabet",
+     "repeat code 17 whose run of zeros goes past the alphabet (dec_ans.cc: Invalid huffman tree)",
      5, prefix_code_hdr([1, ("r17", 7)], 5, 0, {1: 1, 17: 1}))
 pbad("bad_prefix_simple_symbol_out_of_range",
-     "simple prefix code naming symbol 6 in an alphabet of 5 (dec_huffman.cc ReadSimpleCode: symbol >= alphabet_size)",
+     "simple prefix code naming symbol 6 in an alphabet of 5 (dec_huffman.cc ReadSimpleCode: symbol >= alphabet_size) (dec_ans.cc: Invalid huffman tree)",
      5, prefix_simple_hdr([1, 6], 5))
 pbad("bad_prefix_simple_duplicate_symbols",
-     "simple prefix code with symbols 3 and 3 (ReadSimpleCode: duplicate symbol)",
+     "simple prefix code with symbols 3 and 3 (ReadSimpleCode: duplicate symbol) (dec_ans.cc: Invalid huffman tree)",
      8, prefix_simple_hdr([3, 3], 8))
 pbad("bad_prefix_simple_duplicate_in_four",
-     "simple prefix code with four symbols where the first and last are equal",
+     "simple prefix code with four symbols where the first and last are equal (dec_ans.cc: Invalid huffman tree)",
      8, prefix_simple_hdr([1, 2, 3, 1], 8, 0))
 
 def _too_big_alphabet():
@@ -824,7 +824,7 @@ def _trunc_full():
     h.ext(prefix_code_hdr([0, 3], 32768, 0, {0: 1, 3: 1}))
     return h
 add("bad_prefix_header_runs_out",
-    "complex prefix code over 32768 symbols whose code lengths (1 bit each) are not fully present: the reader runs out of bytes inside the code (Not enough bytes for huffman code)",
+    "complex prefix code over 32768 symbols whose code lengths (1 bit each) are not fully present: the reader runs out of bytes inside the code (decode.cc: frame out of bounds)",
     frozen_code("$d", "ctxs=1 hybrid=(4,1,0) prefix alphabet[0]=2 lengths[0]=[1 1]", _trunc_full()), syms([0] * 36))
 
 # simple prefix codes whose stored symbols are not in ascending order (the decoder sorts them)
@@ -916,16 +916,16 @@ lz_raw("lz77_copy_past_end",
        "LZ77 copy longer than the remaining values (6 literals + copy of 40 for 36 samples): the leftover copy is ignored, libjxl only checks the ANS state",
        "0:2 0:4 0:6 0:8 0:10 0:12 0:lz(40, 121)")
 lz_raw("bad_lz77_missing_values",
-       "stream with fewer symbols than the image has samples (LZ77 enabled, only 20 values coded): decoding runs past the end of the ANS data",
+       "stream with fewer symbols than the image has samples (LZ77 enabled, only 20 values coded): decoding runs past the end of the ANS data (encoding.cc: Truncated input)",
        "0:2 0:4 0:6 0:8 0:lz(16, 1)")
 lz_raw("bad_lz77_extra_value",
-       "stream that codes one more value than the image has samples: the ANS state is not 0x130000 after the last sample",
+       "stream that codes one more value than the image has samples: the ANS state is not 0x130000 after the last sample (encoding.cc: ANS decode final state failed)",
        "0:2 0:4 0:6 0:8 0:lz(32, 1) 0:4")
 lz_raw("bad_lz77_length_overflow",
-       "LZ77 copy length 2^32+2 (token for 2^32-1 plus min_length 3 wraps to 2 < min_length): libjxl ends the copy and marks the reader unhealthy; the trailing literals then cannot be read, so the stream is rejected",
+       "LZ77 copy length 2^32+2 (token for 2^32-1 plus min_length 3 wraps to 2 < min_length): libjxl ends the copy and marks the reader unhealthy; the trailing literals then cannot be read, so the stream is rejected (encoding.cc: Truncated input)",
        "0:2 0:4 0:6 0:lz(4294967298, 121) 0:2", prefix=True)
 lz_raw("bad_lz77_huff_rle_length_overflow",
-       "fjxl-style RLE fast track (prefix code, single distance symbol 1) with a run token for 2^32-1+3: addend + min_length - 1 wraps, ReadHybridUintClusteredHuffRleOnly marks the reader unhealthy",
+       "fjxl-style RLE fast track (prefix code, single distance symbol 1) with a run token for 2^32-1+3: addend + min_length - 1 wraps, ReadHybridUintClusteredHuffRleOnly marks the reader unhealthy (encoding.cc: Truncated input)",
        "0:2 0:lz(4294967298, 1) 0:4", extra="map=[0 1] hybrid[1]=(0,0,0)", prefix=True)
 
 lz_raw("lz77_prefix_rle_not_applicable",
@@ -1136,13 +1136,13 @@ def _xor_refill(t, which=1, x=0x1):
         return m.group(1) + "0x" + format(int(m.group(2), 16) ^ x, "x") if cnt[0] == which else m.group(0)
     return re.sub(r"(> u16 )0x([0-9a-f]+)", f, t)
 variant("bad_ans_final_state_initial",
-        "valid ANS-coded residuals but the initial 32-bit state has one bit flipped: decoding yields other symbols and the final state is not 0x130000 (CheckANSFinalState)",
+        "valid ANS-coded residuals but the initial 32-bit state has one bit flipped: decoding yields other symbols and the final state is not 0x130000 (encoding.cc: ANS decode final state failed)",
         "ans_hist_flat_100", _xor_state)
 variant("bad_ans_final_state_refill",
-        "valid ANS-coded residuals with one flipped bit in the second 16-bit refill word: the decoded symbols and the final state go wrong",
+        "valid ANS-coded residuals with one flipped bit in the second 16-bit refill word: the final state is wrong (encoding.cc: ANS decode final state failed)",
         "ans_hist_flat_100", lambda t: _xor_refill(t, 2, 0x100))
 variant("bad_ans_state_zero",
-        "ANS stream whose initial state is 0 (below the 2^16 normalization bound): symbols decode as garbage and the final state check rejects the stream",
+        "ANS stream whose initial state is 0 (below the 2^16 normalization bound): the refill reads run past the end of the section (encoding.cc: Truncated input)",
         "ans_hist_flat_100", lambda t: re.sub(r"(\n\s+ans_state: u32 )0x[0-9a-f]+", r"\g<1>0x0", t, count=1))
 variant("bad_ans_final_state_prefix_ok_control",
         "control: a prefix-coded stream has no ANS state, so the same single-bit corruption in the prefix data only changes symbols (decoded fine or fails on its own terms)",

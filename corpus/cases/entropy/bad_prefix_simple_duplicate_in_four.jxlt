@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: simple prefix code with four symbols where the first and last are equal
+# purpose: simple prefix code with four symbols where the first and last are equal (dec_ans.cc: Invalid huffman tree)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

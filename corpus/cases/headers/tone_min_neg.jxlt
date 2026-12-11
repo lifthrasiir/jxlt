@@ -1,5 +1,5 @@
 # expect: error header
-# purpose: min_nits negative: invalid min
+# purpose: min_nits negative (image_metadata.cc: invalid min)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

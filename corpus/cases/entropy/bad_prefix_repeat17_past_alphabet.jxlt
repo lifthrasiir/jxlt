@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: repeat code 17 whose run of zeros goes past the alphabet
+# purpose: repeat code 17 whose run of zeros goes past the alphabet (dec_ans.cc: Invalid huffman tree)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

@@ -1,5 +1,5 @@
 # expect: error header
-# purpose: custom white point y = 0: jxl_cms_internal.h Invalid white point (wy must be > 0)
+# purpose: custom white point y = 0 (jxl_cms_internal.h: Invalid WhitePoint, wy must be > 0)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

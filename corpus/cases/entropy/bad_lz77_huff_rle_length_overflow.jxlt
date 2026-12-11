@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: fjxl-style RLE fast track (prefix code, single distance symbol 1) with a run token for 2^32-1+3: addend + min_length - 1 wraps, ReadHybridUintClusteredHuffRleOnly marks the reader unhealthy
+# purpose: fjxl-style RLE fast track (prefix code, single distance symbol 1) with a run token for 2^32-1+3: addend + min_length - 1 wraps, ReadHybridUintClusteredHuffRleOnly marks the reader unhealthy (encoding.cc: Truncated input)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

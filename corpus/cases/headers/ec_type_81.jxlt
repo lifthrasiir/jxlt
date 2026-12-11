@@ -1,5 +1,5 @@
 # expect: error header
-# purpose: extra channel type 81 (largest selector 3 value): not a valid enum value
+# purpose: extra channel type 81, the largest selector 3 value (field_encodings.h: Value 81 too large for ExtraChannel)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

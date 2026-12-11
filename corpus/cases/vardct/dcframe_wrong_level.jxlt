@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: passes_state.cc: the preceding LF frame has dc_level 2, kUseDcFrame wants level 1
+# purpose: passes_state.cc: the preceding LF frame has dc_level 2, kUseDcFrame wants level 1 (no frame was decoded with level 1)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

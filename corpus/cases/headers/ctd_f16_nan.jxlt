@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: custom upsampling weight F16 NaN: F16 NaN not supported
+# purpose: custom upsampling weight F16 NaN (fields.cc: F16 infinity or NaN are not supported)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

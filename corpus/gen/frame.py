@@ -642,7 +642,7 @@ def build_types():
          "blending onto a reference saved before the color transform: stage_blending.cc: Trying to blend XYB reference frame and non-XYB frame",
          image(mx, frame(mx, last=False, save=0, save_before=True, seed=1), frame(mx, blend=(1, 0, False, 0), seed=2)))
     case("blend_before_ref_nonxyb_invalid",
-         "same as blend_xyb_before_ref_invalid in a non-XYB image (ib_is_in_xyb is just save_before_color_transform)",
+         "same as blend_xyb_before_ref_invalid in a non-XYB image (ib_is_in_xyb is just save_before_color_transform): stage_blending.cc: Trying to blend XYB reference frame 0 and non-XYB frame",
          image(Meta(8, 8), frame(Meta(8, 8), last=False, save=0, save_before=True, seed=1),
                frame(Meta(8, 8), blend=(1, 0, False, 0), seed=2)))
     # ---- preview frame
@@ -799,9 +799,9 @@ def build_filters():
          image(m, frame(m, lf=lf_block(epf=3, weights=[32, 4, 2, 0.5, 0.75]))))
     case("lf_epf_custom_sigma", "EPF with custom sigma scales and border SAD multiplier, sigma_for_modular 2",
          image(m, frame(m, lf=lf_block(epf=2, sigma=[0.5, 4, 0.5], sfm=2.0))))
-    case("lf_epf_custom_all", "gab custom + EPF weights + sigma custom + extension bits in the LoopFilter",
+    case("lf_epf_custom_all", "custom gaborish weights + EPF custom channel scales, zero-flush thresholds and sigma scales (valid; LoopFilter extensions are covered by ext_loopfilter_*)",
          image(m, frame(m, lf=lf_block(epf=1, gabw=[0.125, 0.0625, 0.125, 0.0625, 0.125, 0.0625],
-                                       weights=[40, 5, 3.5, 0.5, 0.5], sigma=[1, 8, 1], sfm=0.5, ext={1: 3, 7: 70}))))
+                                       weights=[40, 5, 3.5, 0.5, 0.5], sigma=[1, 8, 1], sfm=0.5))))
     case("lf_epf_sigma_tiny", "epf_sigma_for_modular tiny but above 1e-8 (0x0400 = 6.1e-5)",
          image(m, frame(m, lf=lf_block(epf=2, sfm="0x0400"))))
     mf = Meta(40, 33, ecs=[None])
@@ -811,7 +811,6 @@ def build_filters():
          image(Meta(130, 131), frame(Meta(130, 131), gss=0, lf="LoopFilter { all_default: true }", val=gv)))
     case("lf_epf_passes", "EPF over a 2-pass frame",
          image(m, frame(m, passes=dict(num=2), lf="LoopFilter { all_default: true }")))
-    case("lf_ext_only", "LoopFilter extensions bits only", image(m, frame(m, lf=lf_block(gab=False, epf=0, ext={0: 9, 5: 4}))))
     case("frame_ext_header", "frame header extensions (bits 0 and 6, with payload)", image(m, frame(m, ext={0: 8, 6: 33})))
     case("frame_ext_large", "frame header extension with a 40-bit payload", image(m, frame(m, ext={2: 40})))
 
@@ -939,9 +938,9 @@ def build_invalid():
     case("inv_epf_sigma_negative", "loop_filter.cc: EPF: sigma for modular is too small (negative)",
          image(mf, frame(mf, lf=lf_block(epf=1, sfm=-1.0))))
     # frame structure
-    case("inv_use_dc_frame_without_lf", "passes_state.cc: kUseDcFrame specified but no LF frame was decoded",
+    case("inv_use_dc_frame_without_lf", "kUseDcFrame but no LF frame was decoded (passes_state.cc: no frame was decoded with level 1)",
          image(mf, frame(mf, flags=32)))
-    case("inv_use_dc_frame_level_missing", "kUseDcFrame with only a level-2 LF frame decoded (needs level 1)",
+    case("inv_use_dc_frame_level_missing", "kUseDcFrame with only a level-2 LF frame decoded, level 1 needed (passes_state.cc: no frame was decoded with level 1)",
          image(Meta(64, 64), frame(Meta(64, 64), ft=1, dc_level=2), frame(Meta(64, 64), flags=32)))
     case("inv_lf_frame_only", "stream ends after an LF frame (is_last never set, no visible frame): truncated",
          image(Meta(64, 64), frame(Meta(64, 64), ft=1, dc_level=1)))
@@ -954,9 +953,9 @@ def build_invalid():
     f = frame(mf)
     case("toc_entry_beyond_end", "TOC entry larger than the remaining stream: truncated section",
          image(mf, f.replace("entry: =bytes($@all)", "entry: 100000")))
-    case("toc_entry_zero", "TOC entry 0 for a section that needs data: not enough bytes",
+    case("toc_entry_zero", "TOC entry 0 for a section that needs data (quant_weights.cc: EOS during DecodeDC)",
          image(mf, f.replace("entry: =bytes($@all)", "entry: 0")))
-    case("toc_entry_one_short", "TOC entry one byte smaller than the section's data",
+    case("toc_entry_one_short", "TOC entry one byte smaller than the section's data (encoding.cc: Truncated input)",
          image(mf, f.replace("entry: =bytes($@all)", "entry: =bytes($@all)-1")))
     case("toc_entry_big_selector", "TOC entry in the 14-bit U32 range but the section is that long (padded with zeros)",
          image(mf, at_end(f, "    x\"" + "00" * 1100 + "\"")))

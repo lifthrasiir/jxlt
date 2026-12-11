@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: general ANS histogram: omitted symbol would get a negative count because the explicit counts sum above 4096 (shift 0, 6 symbols)
+# purpose: general ANS histogram: explicit counts sum above 4096, so the omitted symbol's count would be <= 0 (dec_ans.cc: Invalid histogram count; shift 0, 6 symbols)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

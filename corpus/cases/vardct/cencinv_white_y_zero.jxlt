@@ -1,5 +1,5 @@
 # expect: error header
-# purpose: color_encoding_internal.cc: CreateICC fails while reading the header (custom white point with y = 0: Invalid white point)
+# purpose: color_encoding_internal.cc: CreateICC fails while reading the header (custom white point with y = 0; jxl_cms_internal.h: Invalid WhitePoint)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

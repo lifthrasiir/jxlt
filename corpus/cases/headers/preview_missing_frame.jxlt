@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: have_preview set but the stream goes straight to the main frame: preview frame is misparsed
+# purpose: have_preview set but the stream goes straight to the main frame: the preview frame is misparsed (encoding.cc: ANS decode final state failed)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

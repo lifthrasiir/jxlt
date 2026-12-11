@@ -1,5 +1,5 @@
 # expect: error header
-# purpose: custom primaries all identical: singular matrix, ICC creation fails
+# purpose: custom primaries all identical: singular matrix, ICC creation fails (matrix_ops.h: Matrix determinant is too close to 0)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

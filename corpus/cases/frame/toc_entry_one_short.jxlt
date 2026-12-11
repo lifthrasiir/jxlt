@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: TOC entry one byte smaller than the section's data
+# purpose: TOC entry one byte smaller than the section's data (encoding.cc: Truncated input)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

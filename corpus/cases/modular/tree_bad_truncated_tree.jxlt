@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: invalid: tree symbols end while nodes are still pending (split nodes without children): the tree reader runs past its symbols into the following bits (fails there; exact reason not isolated)
+# purpose: invalid: tree symbols end while nodes are still pending (split nodes without children): the tree reader keeps reading tokens from the following bits and the next entropy code is misparsed (dec_ans.cc: Invalid HybridUintConfig)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

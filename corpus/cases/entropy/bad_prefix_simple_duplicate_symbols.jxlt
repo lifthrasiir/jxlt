@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: simple prefix code with symbols 3 and 3 (ReadSimpleCode: duplicate symbol)
+# purpose: simple prefix code with symbols 3 and 3 (ReadSimpleCode: duplicate symbol) (dec_ans.cc: Invalid huffman tree)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

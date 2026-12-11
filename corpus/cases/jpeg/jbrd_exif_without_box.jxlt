@@ -1,5 +1,5 @@
 # expect: ok 32x24 frames=1 hash=1965be1c79ce6e17 pass3=decode
-# purpose: jbrd declares an Exif APP marker but the container has no Exif box (reconstruction cannot be completed)
+# purpose: jbrd declares an Exif APP marker but the container has no Exif box: reconstruction waits for the box and the input ends prematurely (decode.cc JbrdNeedMoreBoxes)
 %jxlt 1
 %prelude "jxl-2024"
 %output file
@@ -519,10 +519,12 @@
       has_zero_padding_bit: u1 false
       align
     }
-    x"0f0880e0 00104a46 49460001 01000001 00010000 03"
-    <!error "Excess data in compressed stream">
+    b"11111100"
+    <brotli decompressed=0>
+    %view brotli {
+    }
   }
-  @529 $box4 Box <type="jxlp"> {
+  @509 $box4 Box <type="jxlp"> {
     size: =bytes($box4)
     type: "jxlp"
     index: 0x80000001 <last>
@@ -555,8 +557,8 @@
     all_default: true
   }
   align
-  @5 Frame <file=@541> {
-    @5 FrameHeader <file=@541> {
+  @5 Frame <file=@521> {
+    @5 FrameHeader <file=@521> {
       all_default: false
       frame_type: 0 <Regular>
       is_modular: false
@@ -585,13 +587,13 @@
       }
       extensions: 0
     }
-    @9.7 TOC <file=@545.7> {
+    @9.7 TOC <file=@525.7> {
       permuted: false
       align
       entry: =bytes($f0s0)
       align
     }
-    @12 $f0s0 All <file=@548> {
+    @12 $f0s0 All <file=@528> {
       @12 LfGlobal {
         @12 LfChannelDequantization {
           all_default: u1 false

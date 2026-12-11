@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: stream with fewer symbols than the image has samples (LZ77 enabled, only 20 values coded): decoding runs past the end of the ANS data
+# purpose: stream with fewer symbols than the image has samples (LZ77 enabled, only 20 values coded): decoding runs past the end of the ANS data (encoding.cc: Truncated input)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

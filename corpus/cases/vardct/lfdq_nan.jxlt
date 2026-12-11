@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: F16 NaN is rejected by F16Coder::Read (m_lf_unscaled)
+# purpose: F16 NaN in m_lf_unscaled (fields.cc: F16 infinity or NaN are not supported)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

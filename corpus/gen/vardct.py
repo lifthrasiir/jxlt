@@ -753,7 +753,7 @@ def cases(out):
          Cfg(w=24, h=24, lfdq=["0.5", "0x0001", "2.0"]))
     emit("lfdq_small_ok", "valid: m_lf_unscaled = 2^-14 (/128 = 4.7e-7, just above the 1e-8 limit)",
          Cfg(w=24, h=24, lfdq=["0.5", "0x0400", "2.0"]))
-    emit("lfdq_nan", "F16 NaN is rejected by F16Coder::Read (m_lf_unscaled)", Cfg(w=24, h=24, lfdq=["0.5", "0x7e00", "2.0"]))
+    emit("lfdq_nan", "F16 NaN in m_lf_unscaled (fields.cc: F16 infinity or NaN are not supported)", Cfg(w=24, h=24, lfdq=["0.5", "0x7e00", "2.0"]))
     for k, v in [(0, 0), (1, 7)]:
         emit("qm_scale_x%d_b%d" % (v, k), "valid: x_qm_scale=%d b_qm_scale=%d" % (v, k),
              Cfg(w=24, h=24, x_qm=v, b_qm=k, nz=4, seed=21 + v))
@@ -941,7 +941,7 @@ def cases(out):
              nz=6, seed=132))
     emit("order_full_permutation", "valid: DCT8 order with the maximal perm_end (63 = size - skip) over a Lehmer code",
          Cfg(w=16, h=16, used_orders=[orders(0x1, 8, ends=63)], nz=6, seed=133))
-    emit("orderinv_end_too_large", "coeff_order.cc: Invalid lehmer code (perm_end 64 > size - skip for the DCT8 order)",
+    emit("orderinv_end_too_large", "coeff_order.cc: Invalid permutation size (perm_end 64 > size - skip for the DCT8 order)",
          Cfg(w=16, h=16, used_orders=[orders(0x1, 9, bad_end=0)]))
     emit("orderinv_lehmer_entry", "coeff_order.cc: Invalid lehmer code (first entry 63 >= size - skip - 0)",
          Cfg(w=16, h=16, used_orders=[orders(0x1, 10, bad_lehmer=0)]))
@@ -1026,11 +1026,11 @@ def cases(out):
              + "".join("      opsin_biases: F16 %s\n" % v for v in [-0.0038, -0.0037, -0.0036])
              + "".join("      quant_biases: F16 %s\n" % v for v in [0.945, 0.93, 0.95, 0.145])
              + "    }\n    custom_weights_mask: u3 0\n  }")
-    emit("cencinv_white_y_zero", "color_encoding_internal.cc: CreateICC fails while reading the header (custom white point with y = 0: Invalid white point)",
+    emit("cencinv_white_y_zero", "color_encoding_internal.cc: CreateICC fails while reading the header (custom white point with y = 0; jxl_cms_internal.h: Invalid WhitePoint)",
          Cfg(colorenc=cenc(wp=2, wpxy=(312700, 0)), seed=230, **cq))
-    emit("cencinv_white_x_range", "color_encoding_internal.cc: CreateICC fails while reading the header (custom white point x = 1.5 > 1)",
+    emit("cencinv_white_x_range", "color_encoding_internal.cc: CreateICC fails while reading the header (custom white point x = 1.5 > 1; jxl_cms_internal.h: Invalid white point)",
          Cfg(colorenc=cenc(wp=2, wpxy=(1500000, 329000)), seed=231, **cq))
-    emit("cencinv_primaries_degenerate", "color_encoding_internal.cc: CreateICC fails while reading the header (the three custom primaries coincide: singular matrix)",
+    emit("cencinv_primaries_degenerate", "color_encoding_internal.cc: CreateICC fails while reading the header (the three custom primaries coincide; matrix_ops.h: Matrix determinant is too close to 0)",
          Cfg(colorenc=cenc(pr=2, prxy=[(300000, 300000), (300000, 300000), (300000, 300000)]), seed=232, **cq))
     emit("opsin_custom_matrix", "valid: custom OpsinInverseMatrix (inverse matrix, opsin biases and quant biases) in CustomTransformData",
          Cfg(opsin=opsin, seed=213, **cq))
@@ -1048,7 +1048,7 @@ def cases(out):
              pre_frames=dc_frame_text(5, 3, 1, 2)))
     emit("dcframe_missing", "passes_state.cc: kUseDcFrame specified for dc_level 0, but no frame was decoded with level 1",
          Cfg(w=40, h=24, flags=32, lf_coef=False))
-    emit("dcframe_wrong_level", "passes_state.cc: the preceding LF frame has dc_level 2, kUseDcFrame wants level 1",
+    emit("dcframe_wrong_level", "passes_state.cc: the preceding LF frame has dc_level 2, kUseDcFrame wants level 1 (no frame was decoded with level 1)",
          Cfg(w=40, h=24, flags=32, lf_coef=False, pre_frames=dc_frame_text(5, 3, 2, 3, dims=(1, 1))))
     # ---------------------------------------------------------------- extra channels in VarDCT frames
     emit("ec_alpha", "valid: VarDCT frame with one alpha extra channel (coded as modular in GlobalModular)",

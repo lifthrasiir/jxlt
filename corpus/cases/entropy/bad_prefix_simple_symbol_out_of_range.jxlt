@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: simple prefix code naming symbol 6 in an alphabet of 5 (dec_huffman.cc ReadSimpleCode: symbol >= alphabet_size)
+# purpose: simple prefix code naming symbol 6 in an alphabet of 5 (dec_huffman.cc ReadSimpleCode: symbol >= alphabet_size) (dec_ans.cc: Invalid huffman tree)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

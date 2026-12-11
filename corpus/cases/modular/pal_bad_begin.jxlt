@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: invalid: palette begin_c=40 beyond the channel count
+# purpose: invalid: palette begin_c=40 beyond the channel count (transform.cc: Invalid channel range)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

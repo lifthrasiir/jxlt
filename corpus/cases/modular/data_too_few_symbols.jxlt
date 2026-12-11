@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: invalid: the entropy stream holds 6 fewer residuals than the channel needs (reads past the section end / bad final state)
+# purpose: invalid: the entropy stream holds 6 fewer residuals than the channel needs (encoding.cc: Truncated input)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: valid ANS-coded residuals but the initial 32-bit state has one bit flipped: decoding yields other symbols and the final state is not 0x130000 (CheckANSFinalState)
+# purpose: valid ANS-coded residuals but the initial 32-bit state has one bit flipped: decoding yields other symbols and the final state is not 0x130000 (encoding.cc: ANS decode final state failed)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

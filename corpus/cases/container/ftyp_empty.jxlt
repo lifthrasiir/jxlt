@@ -1,5 +1,5 @@
 # expect: error header
-# purpose: decode.cc kFtyp: ftyp box with no content
+# purpose: decode.cc kFtyp: ftyp box with no content (decode.cc: file type box too small)
 %jxlt 1
 %prelude "jxl-2024"
 %output file

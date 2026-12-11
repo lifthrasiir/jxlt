@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: ANS stream whose initial state is 0 (below the 2^16 normalization bound): symbols decode as garbage and the final state check rejects the stream
+# purpose: ANS stream whose initial state is 0 (below the 2^16 normalization bound): the refill reads run past the end of the section (encoding.cc: Truncated input)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

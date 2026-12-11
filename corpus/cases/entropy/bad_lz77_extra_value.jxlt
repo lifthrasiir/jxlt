@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: stream that codes one more value than the image has samples: the ANS state is not 0x130000 after the last sample
+# purpose: stream that codes one more value than the image has samples: the ANS state is not 0x130000 after the last sample (encoding.cc: ANS decode final state failed)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

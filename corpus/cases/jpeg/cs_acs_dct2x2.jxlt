@@ -1,5 +1,5 @@
 # expect: ok 8x8 frames=1 hash=9b54f78497a100b9 pass3=decode
-# purpose: jbrd whose block is announced as DCT16x16 (non-DCT8 strategy cannot be written as JPEG)
+# purpose: jbrd whose block uses raw AC strategy 2 (DCT2X2; DCT16x16 would not fit the 8x8 image): dec_group.cc: Can only decode to JPEG if only DCT-8 is used
 %jxlt 1
 %prelude "jxl-2024"
 %output file
@@ -23,7 +23,6 @@
   @49 $box3 Box <type="jbrd"> {
     size: =bytes($box3)
     type: "jbrd"
-    <!error "Can only decode to JPEG if only DCT-8 is used.">
     @57 JPEGData {
       is_gray: u1 false
       marker: u6 32 <0xe0 APP>
@@ -803,9 +802,9 @@
             <nz c1 b0,0> 40:31 434:19 437:7 439:6 441:57 443:15 445:29 447:22 449:10 451:25 453:1 455:12 401:11
             403:3 405:2 407:3 409:14 409:3 411:5 411:10 355:5 355:0 356:0 356:0 358:10 359:5 361:0 360:2 303:2
             303:0 304:2 305:1 307:2 245:0 244:0 244:1 247:0 246:2 185:0 184:1 125:0 124:0 124:0 124:0 126:1
-            <nz c0 b0,0> 40:7 260:2 263:8 265:10 205:0 206:6 209:0 210:3 151:2 91:0 92:0 94:0 96:1
-            <nz c2 b0,0> 40:11 320:8 323:1 325:33 267:0 268:19 271:0 272:0 274:1 277:2 279:0 280:2 221:6 223:2
-            163:0 164:0 166:0 166:0 168:0 168:0 170:2 109:0 110:0 110:2
+            <nz c0 b0,0> 41:7 718:2 721:8 723:10 663:0 664:6 667:0 668:3 609:2 549:0 550:0 552:0 554:1
+            <nz c2 b0,0> 41:11 778:8 781:1 783:33 725:0 726:19 729:0 730:0 732:1 735:2 737:0 738:2 679:6 681:2
+            621:0 622:0 624:0 624:0 626:0 626:0 628:2 567:0 568:0 568:2
           }
         }
       }

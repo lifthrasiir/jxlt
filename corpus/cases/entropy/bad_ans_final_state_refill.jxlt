@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: valid ANS-coded residuals with one flipped bit in the second 16-bit refill word: the decoded symbols and the final state go wrong
+# purpose: valid ANS-coded residuals with one flipped bit in the second 16-bit refill word: the final state is wrong (encoding.cc: ANS decode final state failed)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

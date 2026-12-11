@@ -1,5 +1,5 @@
 # expect: error header
-# purpose: color_encoding_internal.cc: CreateICC fails while reading the header (the three custom primaries coincide: singular matrix)
+# purpose: color_encoding_internal.cc: CreateICC fails while reading the header (the three custom primaries coincide; matrix_ops.h: Matrix determinant is too close to 0)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

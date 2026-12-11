@@ -1,5 +1,5 @@
 # expect: error header
-# purpose: color_space enum 4 is not valid
+# purpose: color_space enum 4 is not valid (field_encodings.h: Invalid value 4 for ColorSpace)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

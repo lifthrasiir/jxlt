@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: TOC entry 0 for a section that needs data: not enough bytes
+# purpose: TOC entry 0 for a section that needs data (quant_weights.cc: EOS during DecodeDC)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

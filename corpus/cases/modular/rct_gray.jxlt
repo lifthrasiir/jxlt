@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: invalid: RCT on a 1-channel image: needs 3 channels
+# purpose: invalid: RCT on a 1-channel image: needs 3 channels (transform.cc: Invalid channel range)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

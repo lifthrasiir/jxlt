@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: opsin inverse matrix entry F16 infinity
+# purpose: opsin inverse matrix entry F16 infinity (fields.cc: F16 infinity or NaN are not supported)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

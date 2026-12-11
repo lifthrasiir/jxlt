@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: invalid: 4 residuals too many: the ANS final state check fails
+# purpose: invalid: 4 residuals too many (encoding.cc: ANS decode final state failed)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

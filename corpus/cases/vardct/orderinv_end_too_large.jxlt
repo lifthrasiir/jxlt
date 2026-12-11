@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: coeff_order.cc: Invalid lehmer code (perm_end 64 > size - skip for the DCT8 order)
+# purpose: coeff_order.cc: Invalid permutation size (perm_end 64 > size - skip for the DCT8 order)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

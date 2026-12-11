@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: ICC tag command whose offset varint is cut off by the end of the command stream: truncated
+# purpose: ICC tag command whose offset varint is cut off by the end of the command stream: truncated (icc_codec.cc: DecodeVarInt: truncated input)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

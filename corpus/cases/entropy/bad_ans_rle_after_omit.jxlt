@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: RLE token directly after the omitted position: dec_ans.cc rejects (logcounts[omit_pos + 1] == ANS_LOG_TAB_SIZE)
+# purpose: RLE token directly after the omitted position (dec_ans.cc: Invalid histogram, logcounts[omit_pos + 1] == ANS_LOG_TAB_SIZE)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

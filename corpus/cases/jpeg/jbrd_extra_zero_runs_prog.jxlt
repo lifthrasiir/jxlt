@@ -1,5 +1,5 @@
 # expect: ok 32x24 frames=1 hash=c675ee92d1da4b54 pass3=decode
-# purpose: jbrd edit: extra zero runs in progressive AC scans
+# purpose: jbrd edit: extra zero runs in progressive AC scans; the writer rejects the reconstruction (dec_jpeg_data_writer.cc: JPEG serialization error)
 %jxlt 1
 %prelude "jxl-2024"
 %output file

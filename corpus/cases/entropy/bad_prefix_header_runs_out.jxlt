@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: complex prefix code over 32768 symbols whose code lengths (1 bit each) are not fully present: the reader runs out of bytes inside the code (Not enough bytes for huffman code)
+# purpose: complex prefix code over 32768 symbols whose code lengths (1 bit each) are not fully present: the reader runs out of bytes inside the code (decode.cc: frame out of bounds)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

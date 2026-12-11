@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: repeat code 16 whose run (10 symbols) goes past the alphabet of 4 (dec_huffman.cc symbol + repeat_delta > num_symbols)
+# purpose: repeat code 16 whose run (10 symbols) goes past the alphabet of 4 (dec_huffman.cc symbol + repeat_delta > num_symbols) (dec_ans.cc: Invalid huffman tree)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

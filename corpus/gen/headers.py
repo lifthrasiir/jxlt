@@ -156,7 +156,7 @@ case("size_noncanonical_sel2", doc("SizeHeader with non-canonical U32 selectors 
      size="SizeHeader { small: false ysize: Dim.2 3 ratio: 0 xsize: Dim.3 4 }", w=4, h=3))
 case("size_noncanonical_sel1", doc("SizeHeader with non-canonical U32 selector 1 (u13+1) for ysize and xsize",
      size="SizeHeader { small: false ysize: Dim.1 2 ratio: 0 xsize: Dim.1 2 }", w=2, h=2))
-case("size_u30_huge", doc("SizeHeader 2^30 x 2^30 (U32 selector 3): exceeds decoder size limits",
+case("size_u30_huge", doc("SizeHeader 2^30 x 2^30 (U32 selector 3): exceeds decoder size limits (size_constraints.h: Image too big)",
      size="SizeHeader { small: false ysize: 1073741824 ratio: 0 xsize: 1073741824 }", fr="", w=3, h=70000))
 # ---- orientation / intrinsic size / preview ----
 for o in range(1, 9):
@@ -290,10 +290,10 @@ case("ec_dim_shift3", ec_doc("alpha extra channel with dim_shift 3 (selector 1):
 case("ec_dim_shift4", ec_doc("dim_shift 4 (selector 2) -> 1<<4 > 8: image_metadata.cc dim_shift too large", [eci(0, dim_shift=4, tail="alpha_associated: false")], ec_shift=(4,)))
 case("ec_dim_shift8", ec_doc("dim_shift 8 (u3+1, selector 3): dim_shift too large", [eci(0, dim_shift=8, tail="alpha_associated: false")], ec_shift=(8,)))
 case("ec_type_unknown", ec_doc("extra channel type 15 (kUnknown): image_metadata.cc Unknown extra channel", [eci(15)]))
-case("ec_type_reserved", ec_doc("extra channel type 7 (reserved0): Unknown extra channel", [eci(7)]))
-case("ec_type_reserved14", ec_doc("extra channel type 14 (reserved7): Unknown extra channel", [eci(14)]))
-case("ec_type_17", ec_doc("extra channel type 17: not a valid enum value", [eci(17)]))
-case("ec_type_81", ec_doc("extra channel type 81 (largest selector 3 value): not a valid enum value", [eci(81)]))
+case("ec_type_reserved", ec_doc("extra channel type 7, reserved0 (field_encodings.h: Invalid value 7 for ExtraChannel)", [eci(7)]))
+case("ec_type_reserved14", ec_doc("extra channel type 14, reserved7 (field_encodings.h: Invalid value 14 for ExtraChannel)", [eci(14)]))
+case("ec_type_17", ec_doc("extra channel type 17 (field_encodings.h: Invalid value 17 for ExtraChannel)", [eci(17)]))
+case("ec_type_81", ec_doc("extra channel type 81, the largest selector 3 value (field_encodings.h: Value 81 too large for ExtraChannel)", [eci(81)]))
 case("ec_two", ec_doc("alpha + depth extra channels", [eci(0, tail="alpha_associated: false"), eci(1)]))
 case("ec_five", ec_doc("five extra channels of different types (num_extra_channels selector 2, u4+2)",
      [eci(0, tail="alpha_associated: false"), eci(1), eci(2, tail="spot_color: F16 0 spot_color: F16 1 spot_color: F16 0 spot_color: F16 1"), eci(3), eci(6)]))
@@ -341,7 +341,7 @@ case("color_white_custom_big", cdoc("custom white point x=2.0 (Customxy selector
      ce(wp=2, white_xy=xy(2000000, 2000000))))
 case("color_white_custom_sel2", cdoc("custom white point (0.7, 0.7) (Customxy selector 2): valid per range check wx,wy in [0,1]",
      ce(wp=2, white_xy=xy(700000, 700000))))
-case("color_white_custom_degenerate", cdoc("custom white point y = 0: jxl_cms_internal.h Invalid white point (wy must be > 0)",
+case("color_white_custom_degenerate", cdoc("custom white point y = 0 (jxl_cms_internal.h: Invalid WhitePoint, wy must be > 0)",
      ce(wp=2, white_xy=xy(312700, 0))))
 for name, prim in (("2100", 9), ("p3", 11)):
     case("color_prim_%s" % name, cdoc("primaries %d (%s)" % (prim, name), ce(prim=prim)))
@@ -351,16 +351,16 @@ case("color_prim_custom_neg", cdoc("custom primaries with a negative y (ACES AP0
      ce(prim=2, prim_xy=[xy(734700, 265300), xy(0, 1000000), xy(10000, -77000)])))
 case("color_prim_custom_sel3", cdoc("custom primaries with large coordinates (Customxy selector 3 for x=2.0)",
      ce(prim=2, prim_xy=[xy(2000000, 330000), xy(300000, 600000), xy(150000, 60000)])))
-case("color_prim_custom_degenerate", cdoc("custom primaries all identical: singular matrix, ICC creation fails",
+case("color_prim_custom_degenerate", cdoc("custom primaries all identical: singular matrix, ICC creation fails (matrix_ops.h: Matrix determinant is too close to 0)",
      ce(prim=2, prim_xy=[xy(640000, 330000)] * 3)))
 case("color_prim_custom_zero", cdoc("custom primaries with y=0 values",
      ce(prim=2, prim_xy=[xy(640000, 0), xy(300000, 0), xy(150000, 0)])))
-case("color_prim_invalid", cdoc("primaries enum 3 is not a valid Primaries value", ce(prim=3)))
-case("color_wp_invalid", cdoc("white_point enum 3 is not valid", ce(wp=3)))
+case("color_prim_invalid", cdoc("primaries enum 3 is not a valid Primaries value (field_encodings.h: Invalid value 3 for Primaries)", ce(prim=3)))
+case("color_wp_invalid", cdoc("white_point enum 3 is not valid (field_encodings.h: Invalid value 3 for WhitePoint)", ce(wp=3)))
 for name, tf in (("709", 1), ("linear", 8), ("pq", 16), ("dci", 17), ("hlg", 18)):
     case("color_tf_%s" % name, cdoc("transfer function %d (%s)" % (tf, name), ce(tf=tf)))
 case("color_tf_unknown", cdoc("transfer function kUnknown (2) without ICC: color_encoding_internal.cc 'No ICC but tf unknown'", ce(tf=2)))
-case("color_tf_invalid", cdoc("transfer function enum 3 is not valid", ce(tf=3)))
+case("color_tf_invalid", cdoc("transfer function enum 3 is not valid (field_encodings.h: Invalid value 3 for TransferFunction)", ce(tf=3)))
 for g in (10000000, 4545454, 1221):
     case("color_gamma_%d" % g, cdoc("custom gamma %d / 1e7" % g, ce(gamma=g)))
 case("color_gamma_zero", cdoc("custom gamma 0: Invalid gamma", ce(gamma=0)))
@@ -369,12 +369,12 @@ case("color_gamma_too_big", cdoc("custom gamma 10000001 (> 1e7): Invalid gamma",
 case("color_gamma_max24", cdoc("custom gamma 2^24-1: Invalid gamma", ce(gamma=16777215)))
 for i in (0, 2, 3):
     case("color_intent_%d" % i, cdoc("rendering intent %d" % i, ce(intent=i)))
-case("color_intent_invalid", cdoc("rendering_intent enum 4 is not valid", ce(intent=4)))
+case("color_intent_invalid", cdoc("rendering_intent enum 4 is not valid (field_encodings.h: Invalid value 4 for RenderingIntent)", ce(intent=4)))
 case("color_gray", cdoc("gray color space (no primaries), sRGB tf; 1 channel", ce(cs=1), nchan=1))
 case("color_gray_linear", cdoc("gray color space with linear tf and custom white point", ce(cs=1, tf=8, wp=2, white_xy=xy(333333, 333333)), nchan=1))
 case("color_gray_gamma", cdoc("gray with custom gamma, DCI white", ce(cs=1, gamma=4545454, wp=11, intent=3), nchan=1))
 case("color_space_unknown_noicc", cdoc("color_space kUnknown (3) without ICC: 'No ICC but cs'", ce(cs=3)))
-case("color_space_invalid", cdoc("color_space enum 4 is not valid", ce(cs=4)))
+case("color_space_invalid", cdoc("color_space enum 4 is not valid (field_encodings.h: Invalid value 4 for ColorSpace)", ce(cs=4)))
 case("color_space_xyb_perceptual", cdoc("color_space kXYB (2) in ColorEncoding with perceptual intent: implicit white point, no primaries, implicit gamma 1/3 transfer; builds an XYB ICC profile", ce(cs=2, intent=0)))
 case("color_space_xyb_no_xyb_encoded", cdoc("color_space kXYB (2) with relative rendering intent: jxl_cms_internal.h: Only perceptual rendering intent implemented for XYB; dumper accepts it", ce(cs=2)))
 case("color_xyb_cs_xyb", doc("xyb_encoded=true with ColorEncoding colour space kXYB and perceptual intent", md=meta(xyb=True, color=ce(cs=2, intent=0))))
@@ -417,7 +417,7 @@ case("tone_xyb_pq", doc("xyb_encoded PQ with intensity_target 4000", md=meta(ext
 case("tone_intensity_zero", tdoc("intensity_target 0: image_metadata.cc invalid intensity target", tm(0, 0)))
 case("tone_intensity_neg", tdoc("intensity_target negative (F16 sign bit): invalid intensity target", tm(-1, 0)))
 case("tone_min_gt_max", tdoc("min_nits 300 > intensity_target 255: invalid min vs max", tm(255, 300)))
-case("tone_min_neg", tdoc("min_nits negative: invalid min", tm(255, -1)))
+case("tone_min_neg", tdoc("min_nits negative (image_metadata.cc: invalid min)", tm(255, -1)))
 case("tone_lb_neg", tdoc("linear_below negative: invalid linear_below", tm(255, 0, False, -1)))
 case("tone_lb_rel_gt1", tdoc("relative_to_max_display with linear_below 2 (>1): invalid linear_below", tm(255, 0, True, 2)))
 case("tone_nan", tdoc("intensity_target F16 NaN: fields.cc F16 infinity or NaN are not supported", tm("0x7e00", 0)))
@@ -518,11 +518,11 @@ case("opsin_zero", doc("xyb_encoded with an all-zero inverse matrix",
      md=meta(xyb=True), ctd="CustomTransformData { all_default: false %s custom_weights_mask: 0 }" % opsin(inv=[0] * 9)))
 case("opsin_and_upsampling", doc("xyb_encoded with custom opsin matrix and 2x kernel, frame upsampling 2",
      md=meta(xyb=True), ctd=ctd_text(1, opsin(inv=[v * 1.1 for v in DEF_INV])), upsampling=2))
-case("opsin_not_xyb_misparse", doc("OpsinInverseMatrix fields written although xyb_encoded=false: they are not read (nested bundle is conditional), so the decoder misparses",
+case("opsin_not_xyb_misparse", doc("OpsinInverseMatrix fields written although xyb_encoded=false: they are not read (nested bundle is conditional), so the decoder misparses (dec_bit_reader.h: Non-zero padding bits)",
      ctd="CustomTransformData { all_default: false %s custom_weights_mask: 0 }" % opsin()))
-case("ctd_f16_nan", doc("custom upsampling weight F16 NaN: F16 NaN not supported",
+case("ctd_f16_nan", doc("custom upsampling weight F16 NaN (fields.cc: F16 infinity or NaN are not supported)",
      ctd="CustomTransformData { all_default: false custom_weights_mask: 1 " + " ".join("upsampling2_weights: F16 0x7e00" for _ in range(15)) + " }"))
-case("opsin_f16_inf", doc("opsin inverse matrix entry F16 infinity",
+case("opsin_f16_inf", doc("opsin inverse matrix entry F16 infinity (fields.cc: F16 infinity or NaN are not supported)",
      md=meta(xyb=True), ctd="CustomTransformData { all_default: false OpsinInverseMatrix { all_default: false " + " ".join("inverse_matrix: F16 0x7c00" for _ in range(9)) + " " + " ".join("opsin_biases: F16 0" for _ in range(3)) + " " + " ".join("quant_biases: F16 0" for _ in range(4)) + " } custom_weights_mask: 0 }"))
 
 
@@ -927,7 +927,7 @@ def raw(osize, cmds, data=b"", hdr=None, pad_to=None):
 def bad(name, purpose, enc, **kw):
     case(name, icc_doc(purpose, enc, **kw))
 
-bad("icc_empty", "ICC stream decoding to an empty profile (osize 0): color_encoding_internal.cc Empty ICC", bytes([0, 0]))
+bad("icc_empty", "ICC stream decoding to an empty profile (osize 0): decode.cc fails with JXL_DEC_ERROR when the decoded ICC is empty (no message)", bytes([0, 0]))
 bad("icc_header_only", "ICC profile of 100 bytes ending inside the 128-byte header prediction loop (valid end), but not a usable profile", varint(100) + varint(0) + bytes(100))
 bad("icc_header_128", "ICC profile of exactly 128 bytes (header only, no tag table)", varint(128) + varint(0) + bytes(128))
 bad("icc_trunc_varint_csize", "ICC stream (9 bytes) whose second varint is truncated: icc_codec.cc DecodeVarInt truncated input", bytes([5] + [0x80] * 8))
@@ -935,15 +935,15 @@ bad("icc_trunc_varint_10th", "ICC stream whose varint has 9 continuation bytes a
 bad("icc_varint_11bytes", "ICC stream with a varint whose 10th byte still has the continuation bit: DecodeVarInt varint exceeds 10 bytes", bytes([0x80] * 10))
 bad("icc_varint_over64", "ICC stream with a 10-byte varint whose last byte encodes bits above 2^64: DecodeVarInt value exceeds 2^64 - 1", bytes([0xff] * 9 + [0x02]))
 bad("icc_varint_2p63", "ICC stream with osize varint = 2^63 (valid varint, not 32-bit): CheckIs32Bit", bytes([0x80] * 9 + [0x01]))
-bad("icc_preamble_over64", "ICC stream longer than the 20-byte preamble with an over-long varint: CheckPreamble rejects it", bytes([0xff] * 9 + [0x02]) + bytes(14))
+bad("icc_preamble_over64", "ICC stream longer than the 20-byte preamble with an over-long varint (icc_codec.cc: DecodeVarInt: value exceeds 2^64 - 1)", bytes([0xff] * 9 + [0x02]) + bytes(14))
 bad("icc_preamble_2p63", "ICC stream longer than 20 bytes with osize = 2^63: CheckPreamble 32-bit check", bytes([0x80] * 9 + [0x01]) + bytes(14))
 bad("icc_preamble_csize_big", "ICC stream with commands size larger than the stream (CheckOutOfBounds in CheckPreamble)", varint(300) + varint(1000) + bytes(30))
-bad("icc_preamble_trunc", "ICC stream longer than 20 bytes where the second preamble varint runs into the end of the 21-byte buffer", bytes([1]) + bytes([0x80] * 20))
+bad("icc_preamble_trunc", "ICC stream longer than 20 bytes whose second preamble varint has 10 continuation bytes (icc_codec.cc: DecodeVarInt: varint exceeds 10 bytes)", bytes([1]) + bytes([0x80] * 20))
 bad("icc_too_large_output", "ICC stream announcing a 2^29-byte decoded profile: CheckPreamble Decoded ICC is too large", varint(1 << 29) + varint(0) + bytes(30))
 case("icc_enc_size_huge", doc("ICC enc_size 2^28+1: icc_codec.cc Init Too large encoded profile (rejected before the entropy code is read)",
      md=meta(color="ColorEncoding { all_default: false want_icc: true color_space: 0 }"),
      ctd="CustomTransformData { all_default: true }\n  ICC { enc_size: U64 268435457 }"))
-case("icc_enc_size_2p28", doc("ICC enc_size exactly 2^28 but no data follows: passes the size check and then runs out of input",
+case("icc_enc_size_2p28", doc("ICC enc_size exactly 2^28 (the largest accepted) but no ICC data follows: the entropy code is read from the following frame bits and fails (dec_context_map.cc: Invalid context map)",
      md=meta(color="ColorEncoding { all_default: false want_icc: true color_space: 0 }"),
      ctd="CustomTransformData { all_default: true }\n  ICC { enc_size: U64 268435456 }"))
 # command-level errors (header residuals all zero -> predicted header; osize 200)
@@ -969,7 +969,7 @@ bad("icc_numtags_overflow", "ICC tag count varint 2^32+2 (numtags-1 does not fit
 bad("icc_tag_offset_overflow", "ICC tag with an explicit offset of 2^33: CheckIs32Bit(tagstart)", raw(300, [2, 64 | 4] + list(varint(1 << 33))))
 bad("icc_tag_size_overflow", "ICC tag with an explicit size of 2^33: CheckIs32Bit(tagsize)", raw(300, [2, 128 | 4] + list(varint(1 << 33))))
 bad("icc_xyz_tags_overflow", "ICC kCommandTagXYZ with offset near 2^32 so that tagstart + 2*size overflows 32 bits", raw(400, [2, 64 | 128 | 3] + list(varint(0xFFFFFF00)) + list(varint(0x200))))
-bad("icc_cmds_end_in_varint", "ICC tag command whose offset varint is cut off by the end of the command stream: truncated", raw(300, [2, 64 | 4]))
+bad("icc_cmds_end_in_varint", "ICC tag command whose offset varint is cut off by the end of the command stream: truncated (icc_codec.cc: DecodeVarInt: truncated input)", raw(300, [2, 64 | 4]))
 bad("icc_data_missing_header", "ICC stream shorter than the 128-byte predicted header: Out of bounds", varint(300) + varint(1) + bytes([0]) + bytes(50))
 bad("icc_tag_loop_terminator", "ICC tag list of two tags (cprt, wtpt) closed by a zero command, followed by an insert command: main content after the tag list",
     raw(160, [3, 4, 5, 0, 1, 4], b"abcd"))
@@ -995,7 +995,7 @@ if _b is not None:
          _e, enc_size=len(_e) + 1))
     case("icc_enc_size_short", icc_doc("ICC enc_size smaller than the number of coded symbols: the ANS final state check fails (Corrupted ICC profile)",
          _e, enc_size=len(_e) - 1))
-    case("icc_prefix_extra_symbol", icc_doc("ICC prefix-coded stream with enc_size one larger than the symbols present: reads into the following frame bits, then fails on the stream layout",
+    case("icc_prefix_extra_symbol", icc_doc("ICC prefix-coded stream with enc_size one larger than the symbols present: one more symbol is read from the following frame bits (icc_codec.cc: Not all data used)",
          _e, enc_size=len(_e) + 1, extra="prefix"))
 
 
@@ -1022,7 +1022,7 @@ case("preview_animation", doc("preview, animation and intrinsic size all present
 case("preview_gray", doc("preview in a gray image (1 channel in the preview frame)",
      md=meta(extra="orientation_minus_1: 0 have_intrinsic_size: false have_preview: true PreviewHeader { div8: false ysize: 2 ratio: 1 } have_animation: false", color=ce(cs=1)),
      fr=frame(2, 2, 1, lab="p", last=False) + "  " + frame(4, 3, 1)))
-case("preview_missing_frame", doc("have_preview set but the stream goes straight to the main frame: preview frame is misparsed",
+case("preview_missing_frame", doc("have_preview set but the stream goes straight to the main frame: the preview frame is misparsed (encoding.cc: ANS decode final state failed)",
      md=meta(extra="orientation_minus_1: 0 have_intrinsic_size: false have_preview: true PreviewHeader { div8: false ysize: 2 ratio: 1 } have_animation: false")))
 case("preview_only", doc("have_preview with a preview frame and no main frame: truncated",
      md=meta(extra="orientation_minus_1: 0 have_intrinsic_size: false have_preview: true PreviewHeader { div8: false ysize: 2 ratio: 1 } have_animation: false"),

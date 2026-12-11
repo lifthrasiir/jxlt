@@ -8,8 +8,9 @@
 
 A case is a `.jxlt` file under corpus/cases; its first lines may hold
   # expect: ok WxH frames=N hash=H      or      # expect: error STAGE
-followed by ` passN=VERDICT` for each extra harness pass (1: non-coalesced,
-2: progressive, 3: boxes and JPEG reconstruction) that disagrees with it.
+followed by ` passN=VERDICT` for each extra harness pass that disagrees with
+it (1: non-coalesced, 2: progressive, 3: boxes and JPEG reconstruction,
+4/5: other output formats and color profiles).
   # purpose: free text
 Environment:
   JXLT          the jxlt binary (default: target/release/jxlt)
@@ -125,6 +126,14 @@ def cmd_bless(a):
     return 0
 
 
+def rejected(want):
+    """libjxl rejects the stream: the main pass fails, or one of passes 1-3
+    (non-coalesced, progressive, boxes/JPEG reconstruction) does. Passes 4
+    and 5 only change output options; their failures are API limits (e.g.
+    blending XYB frames into a non-original color space), not invalidity."""
+    return not want.startswith("ok ") or re.search(r" pass[123]=", want) is not None
+
+
 MARKER = re.compile(r"<!([\w-]+)([^>]*)>")
 
 
@@ -147,7 +156,7 @@ def cmd_agree(a):
         for case, marks in ex.map(dump_markers, cases(a.cases)):
             m = EXPECT.search(case.read_text())
             want = m.group(1).strip() if m else ""
-            rejects = not want.startswith("ok ") or " pass" in want
+            rejects = rejected(want)
             if marks is None:
                 rows.append(("crash", name_of(case), "jxlt dump failed"))
             elif rejects and not marks:
@@ -193,7 +202,7 @@ def cmd_coverage(a):
         sys.exit("no profiles")
     merged = OUT / "merged.profdata"
     subprocess.run([LLVM / "llvm-profdata", "merge", "-sparse", "-o", merged, *raws], check=True)
-    ignore = r"(third_party|harness|/enc_|_test|/cms/)"
+    ignore = r"(third_party|harness|/enc_|_test|/cms/|simple_render_pipeline)"
     base = [LLVM / "llvm-cov", "export", HARNESS, f"-instr-profile={merged}", f"-ignore-filename-regex={ignore}"]
     data = json.loads(subprocess.run(base + ["-summary-only"], capture_output=True, text=True, check=True).stdout)
     t = data["data"][0]["totals"]

@@ -1,4 +1,4 @@
-# expect: ok 32x32 frames=1 hash=44a039ff1a64fa1e
+# expect: ok 32x32 frames=1 hash=44a039ff1a64fa1e pass4=decode
 # purpose: dec_noise.cc: noise in a frame with custom origin (5,3): noise seeds depend on group position, not the origin
 %jxlt 1
 %prelude "jxl-2024"

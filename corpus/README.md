@@ -32,8 +32,12 @@ Areas: `headers`, `frame`, `modular`, `entropy`, `features`, `vardct`,
   frames=N hash=H` or `error STAGE` (`header`, `decode`, `truncated`, ...),
   followed by ` passN=VERDICT` for each extra harness pass that disagrees
   with it (1: non-coalesced, 2: progressive, 3: boxes and JPEG
-  reconstruction), e.g. `ok 4x3 frames=1 hash=... pass3=decode`. A case is
-  *valid* only if the verdict is `ok` with no `pass` suffix.
+  reconstruction; 4: float output through a callback, linear sRGB, tone
+  mapping; 5: 12-bit big-endian output, Rec.2100 PQ, spot colors not
+  rendered), e.g. `ok 4x3 frames=1 hash=... pass3=decode`. A case is
+  *valid* if the verdict is `ok` with no `pass1`-`pass3` suffix; passes 4
+  and 5 change only output options, so their failures are API limits
+  (blending XYB frames into another color space, say), not invalidity.
   Write it with `run.py bless`, then check it by reading: an invalid case must
   fail for the intended reason, not an accidental one.
 - `# purpose:` is mandatory. For an invalid stream, name the rule it breaks

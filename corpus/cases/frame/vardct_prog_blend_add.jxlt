@@ -1,4 +1,4 @@
-# expect: ok 64x64 frames=1 hash=659f94646e0e4ba3
+# expect: ok 64x64 frames=1 hash=659f94646e0e4ba3 pass4=decode
 # purpose: cjxl -p output (64x64, 2 passes, VarDCT) with the frame blended (add) onto an empty reference: progressive flush is refused while blending (FrameDecoder::Flush); HfGlobal collapsed
 %jxlt 1
 %prelude "jxl-2024"

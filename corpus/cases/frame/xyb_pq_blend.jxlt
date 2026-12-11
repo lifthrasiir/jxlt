@@ -1,4 +1,4 @@
-# expect: ok 8x8 frames=1 hash=625c390f8137fc08
+# expect: ok 8x8 frames=1 hash=625c390f8137fc08 pass4=decode
 # purpose: XYB modular frames blended (alpha) in a PQ image: blending happens before the color transform
 %jxlt 1
 %prelude "jxl-2024"

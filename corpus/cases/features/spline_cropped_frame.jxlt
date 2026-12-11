@@ -1,4 +1,4 @@
-# expect: ok 16x16 frames=1 hash=36fdd2c9d3539ebf
+# expect: ok 16x16 frames=1 hash=36fdd2c9d3539ebf pass4=decode
 # purpose: stage_splines.cc: splines in a frame with custom size/origin (spline coordinates are frame-relative)
 %jxlt 1
 %prelude "jxl-2024"

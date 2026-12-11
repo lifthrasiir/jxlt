@@ -33,7 +33,8 @@ fn name(p: &Path) -> String {
 /// "missed", "strict" or None; same rules as `run.py agree`.
 fn verdict(src: &str, dump: &str) -> Option<&'static str> {
     let want = src.lines().find_map(|l| l.strip_prefix("# expect: ")).unwrap_or("");
-    let rejects = !want.starts_with("ok ") || want.contains(" pass");
+    // Passes 4 and 5 only change output options (see run.py `rejected`).
+    let rejects = !want.starts_with("ok ") || [" pass1=", " pass2=", " pass3="].iter().any(|p| want.contains(p));
     let marked = dump.contains("<!");
     match (rejects, marked) {
         (true, false) => Some("missed"),

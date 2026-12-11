@@ -1,4 +1,4 @@
-# expect: ok 8x8 frames=1 hash=06d30b4abafdb819
+# expect: ok 8x8 frames=1 hash=06d30b4abafdb819 pass4=decode
 # purpose: XYB modular frame saved to slot 3 after the color transform, then blended (add) by a regular frame
 %jxlt 1
 %prelude "jxl-2024"

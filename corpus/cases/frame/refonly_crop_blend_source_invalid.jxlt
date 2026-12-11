@@ -1,4 +1,4 @@
-# expect: error decode pass1=ok
+# expect: error decode pass1=ok pass5=ok
 # purpose: blending onto a 4x4 reference-only crop (saved before the color transform, so also an XYB-like reference): stage_blending.cc: Trying to blend XYB reference frame and non-XYB frame
 %jxlt 1
 %prelude "jxl-2024"

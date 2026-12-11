@@ -1,4 +1,4 @@
-# expect: error decode pass1=ok
+# expect: error decode pass1=ok pass5=ok
 # purpose: same as blend_xyb_before_ref_invalid in a non-XYB image (ib_is_in_xyb is just save_before_color_transform)
 %jxlt 1
 %prelude "jxl-2024"

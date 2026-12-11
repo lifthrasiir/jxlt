@@ -1,4 +1,4 @@
-# expect: error decode pass1=ok
+# expect: error decode pass1=ok pass5=ok
 # purpose: stage_blending.cc: Trying to use a 4x4 crop as a background (alpha channel source is a cropped reference-only frame)
 %jxlt 1
 %prelude "jxl-2024"

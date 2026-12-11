@@ -1,4 +1,4 @@
-# expect: ok 16x16 frames=1 hash=2f6d8543f5d52084
+# expect: ok 16x16 frames=1 hash=2f6d8543f5d52084 pass4=decode
 # purpose: XYB frames with alpha and a second extra channel, add-blended over slot 1
 %jxlt 1
 %prelude "jxl-2024"

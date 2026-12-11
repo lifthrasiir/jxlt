@@ -10,9 +10,11 @@
  * the same build, not across decoders.
  *
  * Further passes (non-coalesced frames, 8-bit output, progressive flushes,
- * boxes, JPEG reconstruction) only exist to reach more decoder code; their
- * outcomes are printed on later lines prefixed with "#".
+ * boxes, JPEG reconstruction, other output formats and color profiles) only
+ * exist to reach more decoder code; their outcomes are printed on later
+ * lines prefixed with "#".
  */
+#include <jxl/cms.h>
 #include <jxl/decode.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -31,7 +33,30 @@ typedef struct {
   int progressive;
   int boxes;
   int jpeg;
+  /* 0: buffers in the requested format; 1: float RGB through a callback,
+   * linear sRGB via the CMS, tone mapping; 2: big-endian 12-bit in 16-bit
+   * samples, aligned rows, Rec.2100 PQ via the CMS, spot colors not
+   * rendered. */
+  int output;
 } Mode;
+
+static void out_callback(void *opaque, size_t x, size_t y, size_t n, const void *pixels) {
+  uint64_t *h = opaque;
+  *h = fnv(*h, &x, sizeof x);
+  *h = fnv(*h, &y, sizeof y);
+  *h = fnv(*h, pixels, n * 3 * sizeof(float));
+}
+
+static void set_output_profile(JxlDecoder *dec, int gray, int pq) {
+  JxlColorEncoding ce;
+  memset(&ce, 0, sizeof ce);
+  ce.color_space = gray ? JXL_COLOR_SPACE_GRAY : JXL_COLOR_SPACE_RGB;
+  ce.white_point = JXL_WHITE_POINT_D65;
+  ce.primaries = pq ? JXL_PRIMARIES_2100 : JXL_PRIMARIES_SRGB;
+  ce.transfer_function = pq ? JXL_TRANSFER_FUNCTION_PQ : JXL_TRANSFER_FUNCTION_LINEAR;
+  ce.rendering_intent = JXL_RENDERING_INTENT_RELATIVE;
+  JxlDecoderSetOutputColorProfile(dec, &ce, NULL, 0);
+}
 
 typedef struct {
   const char *error;
@@ -55,6 +80,12 @@ static Result run(const uint8_t *data, size_t size, Mode m) {
   JxlDecoderSetCoalescing(dec, m.coalesce ? JXL_TRUE : JXL_FALSE);
   if (m.boxes) JxlDecoderSetDecompressBoxes(dec, JXL_TRUE);
   if (m.progressive) JxlDecoderSetProgressiveDetail(dec, kPasses);
+  if (m.output) JxlDecoderSetCms(dec, *JxlGetDefaultCms());
+  if (m.output == 1) {
+    JxlDecoderSetKeepOrientation(dec, JXL_TRUE);
+    JxlDecoderSetUnpremultiplyAlpha(dec, JXL_TRUE);
+  }
+  if (m.output == 2) JxlDecoderSetRenderSpotcolors(dec, JXL_FALSE);
   JxlDecoderSetInput(dec, data, size);
   JxlDecoderCloseInput(dec);
 
@@ -62,6 +93,15 @@ static Result run(const uint8_t *data, size_t size, Mode m) {
   memset(&info, 0, sizeof info);
   JxlPixelFormat fmt = {4, m.uint8 ? JXL_TYPE_UINT8 : JXL_TYPE_UINT16, JXL_NATIVE_ENDIAN, 0};
   JxlPixelFormat ecfmt = {1, m.uint8 ? JXL_TYPE_UINT8 : JXL_TYPE_UINT16, JXL_NATIVE_ENDIAN, 0};
+  if (m.output == 1) {
+    JxlPixelFormat f1 = {3, JXL_TYPE_FLOAT, JXL_LITTLE_ENDIAN, 0};
+    JxlPixelFormat e1 = {1, JXL_TYPE_FLOAT16, JXL_NATIVE_ENDIAN, 0};
+    fmt = f1;
+    ecfmt = e1;
+  } else if (m.output == 2) {
+    JxlPixelFormat f2 = {4, JXL_TYPE_UINT16, JXL_BIG_ENDIAN, 64};
+    fmt = f2;
+  }
   uint8_t *pix = NULL, *prev = NULL, *jpeg = NULL, *box = NULL;
   uint8_t **ec = NULL;
   size_t pixsize = 0, ecsize = 0, jpegcap = 0, boxcap = 0;
@@ -89,6 +129,8 @@ static Result run(const uint8_t *data, size_t size, Mode m) {
           goto done_bufs;
         }
         ec = calloc(info.num_extra_channels + 1, sizeof *ec);
+        /* Gray output (with alpha) only exists for gray images. */
+        if (m.output == 2 && info.num_color_channels == 1) fmt.num_channels = 2;
         break;
       case JXL_DEC_COLOR_ENCODING: {
         JxlColorEncoding ce;
@@ -104,6 +146,10 @@ static Result run(const uint8_t *data, size_t size, Mode m) {
           uint8_t *p = malloc(icc);
           JxlDecoderGetColorAsICCProfile(dec, JXL_COLOR_PROFILE_TARGET_DATA, p, icc);
           free(p);
+        }
+        if (m.output) {
+          JxlDecoderSetDesiredIntensityTarget(dec, m.output == 1 ? 80.f : 1000.f);
+          set_output_profile(dec, info.num_color_channels == 1, m.output == 2);
         }
         break;
       }
@@ -147,7 +193,15 @@ static Result run(const uint8_t *data, size_t size, Mode m) {
           pix = calloc(1, n);
           pixsize = n;
         }
-        JxlDecoderSetImageOutBuffer(dec, &fmt, pix, n);
+        if (m.output == 1) {
+          JxlDecoderSetImageOutCallback(dec, &fmt, out_callback, &res.hash);
+        } else {
+          JxlDecoderSetImageOutBuffer(dec, &fmt, pix, n);
+        }
+        if (m.output == 2) {
+          JxlBitDepth bd = {JXL_BIT_DEPTH_CUSTOM, 12, 0};
+          JxlDecoderSetImageOutBitDepth(dec, &bd);
+        }
         for (uint32_t i = 0; i < info.num_extra_channels; i++) {
           size_t en;
           JxlExtraChannelInfo ei;
@@ -259,7 +313,7 @@ int main(int argc, char **argv) {
   fclose(f);
 
   JxlSignature sig = JxlSignatureCheck(data, size);
-  Mode main_mode = {1, 0, 0, 0, 0};
+  Mode main_mode = {1, 0, 0, 0, 0, 0};
   Result r = run(data, size, main_mode);
   if (r.error)
     printf("error %s\n", r.error);
@@ -268,9 +322,11 @@ int main(int argc, char **argv) {
   printf("# signature %d\n", (int)sig);
 
   Mode extra[] = {
-      {0, 1, 0, 0, 0}, /* layers, 8-bit */
-      {1, 0, 1, 0, 0}, /* progressive flushes */
-      {1, 1, 0, 1, 1}, /* boxes and JPEG reconstruction */
+      {0, 1, 0, 0, 0, 0}, /* layers, 8-bit */
+      {1, 0, 1, 0, 0, 0}, /* progressive flushes */
+      {1, 1, 0, 1, 1, 0}, /* boxes and JPEG reconstruction */
+      {1, 0, 0, 0, 0, 1}, /* float callback, linear sRGB, tone mapping */
+      {0, 0, 0, 0, 0, 2}, /* layers, 12-bit big endian, PQ, no spot colors */
   };
   for (size_t i = 0; i < sizeof extra / sizeof *extra; i++) {
     Result e = run(data, size, extra[i]);

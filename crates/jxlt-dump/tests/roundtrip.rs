@@ -249,3 +249,16 @@ fn fmt_is_identity_on_dumps_and_fixes_edits() {
         jxlt_asm::assemble("t", &edited, &loose).unwrap()
     );
 }
+
+#[test]
+fn brob_view_checked_by_lint() {
+    let data = std::fs::read(data_dir().join("brob_meta.jxl")).unwrap();
+    let text = jxlt_dump::dump(&data, &Default::default());
+    assert!(text.contains("%view brotli") && text.contains("<dc:title>jxlt brob test</dc:t"));
+    assert!(jxlt_dump::lint::lint("t", &text).unwrap().is_empty());
+    let edited = text.replacen("jxlt brob test</dc:t", "jxlt BROB test</dc:t", 1);
+    // Views are not emitted, so the bytes are unchanged; lint notices.
+    assert_eq!(jxlt_asm::assemble("t", &edited, &Default::default()).unwrap(), data);
+    let d = jxlt_dump::lint::lint("t", &edited).unwrap();
+    assert!(d[0].contains("%view brotli does not match"), "{d:?}");
+}

@@ -40,6 +40,13 @@ pub fn quote(s: &[u8]) -> String {
     o
 }
 
+/// Mostly printable ASCII or UTF-8 text with line breaks.
+fn is_text(s: &[u8]) -> bool {
+    !s.is_empty()
+        && std::str::from_utf8(s).is_ok()
+        && s.iter().all(|&b| b >= 0x20 || b == b'\n' || b == b'\r' || b == b'\t')
+}
+
 fn printable(s: &[u8]) -> bool {
     !s.is_empty() && s.iter().all(|&b| (0x20..0x7f).contains(&b))
 }
@@ -334,8 +341,17 @@ impl<'p> Printer<'p> {
                 }
                 Tok::View { name, bytes } => {
                     self.open(&format!("%view {name}"));
-                    for chunk in bytes.chunks(32) {
-                        self.line(&hex(chunk));
+                    if is_text(bytes) {
+                        // Text (XMP, …): one string per line, up to ~100 columns.
+                        for l in bytes.split_inclusive(|&b| b == b'\n') {
+                            for chunk in l.chunks(96) {
+                                self.line(&quote(chunk));
+                            }
+                        }
+                    } else {
+                        for chunk in bytes.chunks(32) {
+                            self.line(&hex(chunk));
+                        }
                     }
                     self.close();
                 }

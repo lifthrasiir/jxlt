@@ -116,9 +116,39 @@ fn one_box(
         r.end();
         return Ok(Some(t));
     }
+    if &ty == b"brob" && p >= 4 && !truncated {
+        r.bytes(4, "inner_type")?;
+        p -= 4;
+        let off = (r.pos() / 8) as usize;
+        let comp = &data[off..off + p as usize];
+        r.raw(8 * p)?;
+        match brotli_view(comp) {
+            Ok(v) => {
+                r.annot(format!("brotli decompressed={}", v.len()));
+                r.push(Tok::View { name: "brotli".into(), bytes: v });
+            }
+            Err(e) => r.annot(format!("!brotli-error {}", crate::print::quote(e.as_bytes()))),
+        }
+        r.end();
+        return Ok(None);
+    }
     r.raw(8 * p)?;
     r.end();
     Ok(None)
+}
+
+/// Upper bound on a decompressed `brob` payload shown as a view.
+const BROTLI_VIEW_LIMIT: u64 = 64 << 20;
+
+fn brotli_view(comp: &[u8]) -> Result<Vec<u8>, String> {
+    use std::io::Read;
+    let mut out = Vec::new();
+    let mut d = brotli_decompressor::Decompressor::new(comp, 4096).take(BROTLI_VIEW_LIMIT + 1);
+    d.read_to_end(&mut out).map_err(|e| e.to_string())?;
+    if out.len() as u64 > BROTLI_VIEW_LIMIT {
+        return Err(format!("more than {BROTLI_VIEW_LIMIT} bytes"));
+    }
+    Ok(out)
 }
 
 fn set_val(r: &mut Reader, v: Val) {

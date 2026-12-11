@@ -138,9 +138,18 @@ impl Scanner<'_> {
     }
 }
 
-fn fields(src: &str) -> Vec<Field> {
+/// A `%view` block: name, 1-based line, body text.
+#[derive(Debug, Clone)]
+struct View {
+    name: String,
+    line: usize,
+    body: String,
+}
+
+fn scan(src: &str) -> (Vec<Field>, Vec<View>) {
     let mut sc = Scanner { s: src.as_bytes(), i: 0, line: 1 };
     let mut out = Vec::new();
+    let mut views = Vec::new();
     let mut path: Vec<String> = Vec::new();
     let mut last_ident: Option<String> = None;
     loop {
@@ -163,7 +172,18 @@ fn fields(src: &str) -> Vec<Field> {
             b'%' => {
                 sc.bump();
                 let kw = sc.ident();
-                if matches!(kw.as_str(), "code" | "symbols" | "view") {
+                if kw == "view" {
+                    let line = sc.line;
+                    sc.skip_trivia();
+                    let name = sc.ident();
+                    sc.skip_trivia();
+                    if sc.peek() == Some(b'{') {
+                        let st = sc.i;
+                        sc.skip_group();
+                        let body = String::from_utf8_lossy(&sc.s[st + 1..sc.i.saturating_sub(1).max(st + 1)]).into_owned();
+                        views.push(View { name, line, body });
+                    }
+                } else if matches!(kw.as_str(), "code" | "symbols") {
                     // Skip up to and including the body (two groups for a
                     // frozen %code).
                     let mut groups = 1;
@@ -230,7 +250,7 @@ fn fields(src: &str) -> Vec<Field> {
             }
         }
     }
-    out
+    (out, views)
 }
 
 /// Anomaly annotations (`<!…>`, `<unsupported …>`) with their line.
@@ -265,8 +285,9 @@ pub fn lint(name: &str, src: &str) -> Result<Vec<String>, String> {
             diags.push(format!("re-dump line {l}: {a}"));
         }
     }
-    let a = fields(src);
-    let b = fields(&redump);
+    let (a, va) = scan(src);
+    let (b, vb) = scan(&redump);
+    check_views(name, &va, &vb, &mut diags);
     let n = a.len().min(b.len());
     if let Some(i) = (0..n).find(|&i| a[i].name != b[i].name) {
         diags.push(format!(
@@ -295,16 +316,52 @@ pub fn lint(name: &str, src: &str) -> Result<Vec<String>, String> {
     Ok(diags)
 }
 
+/// The bytes a view body denotes (it is ordinary JXLT data).
+fn view_bytes(body: &str) -> Result<Vec<u8>, String> {
+    jxlt_asm::assemble("view", &format!("%jxlt 1\n{body}\n"), &Default::default()).map_err(|e| e.to_string())
+}
+
+/// Each view of the text is compared with the view of the same name and
+/// occurrence in the re-dump, which the dumper derived from the data.
+fn check_views(name: &str, src: &[View], redump: &[View], diags: &mut Vec<String>) {
+    let mut seen: std::collections::HashMap<&str, usize> = Default::default();
+    for v in src {
+        let k = seen.entry(&v.name).or_default();
+        let nth = *k;
+        *k += 1;
+        let Some(r) = redump.iter().filter(|r| r.name == v.name).nth(nth) else {
+            diags.push(format!("{name}:{}: %view {} has no counterpart in the data", v.line, v.name));
+            continue;
+        };
+        let (Ok(x), Ok(y)) = (view_bytes(&v.body), view_bytes(&r.body)) else {
+            diags.push(format!("{name}:{}: %view {} is not plain data", v.line, v.name));
+            continue;
+        };
+        if x != y {
+            let at = x.iter().zip(&y).position(|(p, q)| p != q).unwrap_or(x.len().min(y.len()));
+            diags.push(format!(
+                "{name}:{}: %view {} does not match the data: differs at byte {at} ({} vs {} bytes; re-dump line {})",
+                v.line,
+                v.name,
+                x.len(),
+                y.len(),
+                r.line
+            ));
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn scans_fields() {
-        let f = fields(
+        let (f, v) = scan(
             "%jxlt 1\nA <x: 1> { a: u1 1 b: \"s:\" x\"00\" }\n$c %code frozen { k=1 } { q: u1 0 }\n%symbols $c { 0:1 }\nB { c: 2 }\n",
         );
         let names: Vec<_> = f.iter().map(|x| (x.name.as_str(), x.path.as_str())).collect();
         assert_eq!(names, vec![("a", "A"), ("b", "A"), ("c", "B")]);
+        assert!(v.is_empty());
     }
 }

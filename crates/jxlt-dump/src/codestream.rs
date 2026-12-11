@@ -66,6 +66,7 @@ pub fn dump_codestream(r: &mut Reader, opts: &Options) {
     }
     let mut index = 0;
     let mut preview_pending = info.have_preview;
+    let mut refs = [None; 4];
     loop {
         if r.remaining() == 0 {
             r.annot("!truncated \"no last frame\"");
@@ -73,7 +74,7 @@ pub fn dump_codestream(r: &mut Reader, opts: &Options) {
         }
         let is_preview = std::mem::take(&mut preview_pending);
         let cp = r.checkpoint();
-        match frame(r, &info, is_preview, index, opts) {
+        match frame(r, &info, is_preview, index, opts, &mut refs) {
             Ok(FrameEnd::Last) if !is_preview => break,
             Ok(FrameEnd::Last | FrameEnd::More) => {}
             Ok(FrameEnd::Truncated) => return,
@@ -98,7 +99,14 @@ enum FrameEnd {
     Truncated,
 }
 
-fn frame(r: &mut Reader, info: &ImageInfo, is_preview: bool, index: usize, opts: &Options) -> R<FrameEnd> {
+fn frame(
+    r: &mut Reader,
+    info: &ImageInfo,
+    is_preview: bool,
+    index: usize,
+    opts: &Options,
+    refs: &mut [Option<crate::sections::RefFrame>; 4],
+) -> R<FrameEnd> {
     r.begin("Frame");
     if is_preview {
         r.note("preview");
@@ -143,7 +151,7 @@ fn frame(r: &mut Reader, info: &ImageInfo, is_preview: bool, index: usize, opts:
         phys_of[l as usize] = phys;
     }
     // Parse in logical order, collecting each section's tokens.
-    let mut st = FrameState::new(info, &f);
+    let mut st = FrameState::new(info, &f, *refs);
     let mut parsed: Vec<Option<Vec<Tok>>> = vec![None; n as usize];
     for (l, &phys) in phys_of.iter().enumerate() {
         let (s, size) = (offsets[phys], entries[phys].1);
@@ -207,6 +215,15 @@ fn frame(r: &mut Reader, info: &ImageInfo, is_preview: bool, index: usize, opts:
     }
     r.end();
     r.seek(frame_end);
+    // The preview is decoded on its own and saves nothing.
+    if f.can_be_referenced && !is_preview {
+        // A frame saved before the color transform keeps its own size;
+        // otherwise it is saved after blending, at the image size.
+        let (xsize, ysize) =
+            if f.save_before_ct { (f.xsize_upsampled, f.ysize_upsampled) } else { (info.xsize, info.ysize) };
+        refs[f.save_as_reference as usize] =
+            Some(crate::sections::RefFrame { xsize, ysize, before_ct: f.save_before_ct });
+    }
     if truncated {
         return Ok(FrameEnd::Truncated);
     }

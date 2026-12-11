@@ -7,6 +7,7 @@
 //! map, quantized LF values, AC strategies, quantization field, coefficient
 //! orders, histograms) is kept in [`GlobalState`].
 
+use crate::quant::{DctParams, QuantParams};
 use crate::entropy::{self, Code, Stream};
 use crate::frame::{FLAG_USE_DC_FRAME, FrameInfo};
 use crate::modular::{self, Channel, Image};
@@ -428,77 +429,83 @@ pub fn hf_metadata(r: &mut Reader, st: &mut FrameState, group: u64) -> R<()> {
 
 // ---------------------------------------------------------------- HfGlobal
 
-fn dct_params(r: &mut Reader, what: &str) -> R<()> {
+fn dct_params(r: &mut Reader, what: &str) -> R<DctParams> {
     r.begin(what);
     let n = r.bits_dec(4, "num_distance_bands_minus_1")? as usize + 1;
-    for _ in 0..3 {
+    let mut p = DctParams::default();
+    for bands in &mut p.bands {
         for i in 0..n {
             let v = f16(r, "distance_band")?;
             if i == 0 && v < ALMOST_ZERO {
                 return r.invalid("Distance band seed is too small");
             }
+            bands.push(if i == 0 { v * 64.0 } else { v });
         }
     }
     r.end();
-    Ok(())
+    Ok(p)
 }
 
-fn quant_encoding(r: &mut Reader, st: &FrameState, idx: usize) -> R<()> {
+fn quant_encoding(r: &mut Reader, st: &FrameState, idx: usize) -> R<QuantParams> {
     r.begin("QuantEncoding");
     r.note(format!("table={idx}"));
     let single = QUANT_TABLE_X[idx] * QUANT_TABLE_Y[idx] == 1;
     let mode = r.bits_dec(3, "mode")? as usize;
     r.note(QUANT_MODES[mode]);
-    let nonzero = |r: &mut Reader, n: usize, name: &str, msg: &str| -> R<()> {
-        for _ in 0..n {
-            if f16(r, name)?.abs() < ALMOST_ZERO {
+    if (1..=5).contains(&mode) && !single {
+        return r.invalid("Invalid mode");
+    }
+    // Reads n F16 values that must not be (nearly) zero, scaled by `scale`.
+    let nonzero = |r: &mut Reader, out: &mut [f32], name: &str, msg: &str, scale: f32| -> R<()> {
+        for o in out {
+            let v = f16(r, name)?;
+            if v.abs() < ALMOST_ZERO {
                 return r.invalid(msg.to_string());
             }
+            *o = v * scale;
         }
         Ok(())
     };
-    match mode {
+    let p = match mode {
         // The predefined table index takes ceil(log2(1)) = 0 bits.
-        0 => {}
+        0 => QuantParams::Library,
         1 => {
-            if !single {
-                return r.invalid("Invalid mode");
+            let mut w = [[0f32; 3]; 3];
+            for c in &mut w {
+                nonzero(r, c, "idweight", "ID Quantizer is too small", 64.0)?;
             }
-            nonzero(r, 9, "idweight", "ID Quantizer is too small")?;
+            QuantParams::Id(w)
         }
         2 => {
-            if !single {
-                return r.invalid("Invalid mode");
+            let mut w = [[0f32; 6]; 3];
+            for c in &mut w {
+                nonzero(r, c, "dct2weight", "Quantizer is too small", 64.0)?;
             }
-            nonzero(r, 18, "dct2weight", "Quantizer is too small")?;
+            QuantParams::Dct2(w)
         }
         3 => {
-            if !single {
-                return r.invalid("Invalid mode");
+            let mut m = [[0f32; 2]; 3];
+            for c in &mut m {
+                nonzero(r, c, "dct4multiplier", "DCT4 multiplier is too small", 1.0)?;
             }
-            nonzero(r, 6, "dct4multiplier", "DCT4 multiplier is too small")?;
-            dct_params(r, "DctParams")?;
+            QuantParams::Dct4 { mult: m, dct: dct_params(r, "DctParams")? }
         }
         4 => {
-            if !single {
-                return r.invalid("Invalid mode");
-            }
-            nonzero(r, 3, "dct4x8multiplier", "DCT4X8 multiplier is too small")?;
-            dct_params(r, "DctParams")?;
+            let mut m = [0f32; 3];
+            nonzero(r, &mut m, "dct4x8multiplier", "DCT4X8 multiplier is too small", 1.0)?;
+            QuantParams::Dct4x8 { mult: m, dct: dct_params(r, "DctParams")? }
         }
         5 => {
-            if !single {
-                return r.invalid("Invalid mode");
-            }
-            for _ in 0..3 {
-                for _ in 0..9 {
-                    f16(r, "afv_weight")?;
+            let mut w = [[0f32; 9]; 3];
+            for c in &mut w {
+                for (i, o) in c.iter_mut().enumerate() {
+                    *o = f16(r, "afv_weight")? * if i < 6 { 64.0 } else { 1.0 };
                 }
             }
-            dct_params(r, "DctParams")?;
-            dct_params(r, "DctParamsAfv4x4")?;
+            let dct = dct_params(r, "DctParams")?;
+            QuantParams::Afv { weights: w, dct, dct4x4: dct_params(r, "DctParamsAfv4x4")? }
         }
-        6 => dct_params(r, "DctParams")?,
+        6 => QuantParams::Dct(dct_params(r, "DctParams")?),
         _ => {
             let den = f16(r, "qtable_den")?;
             if den < ALMOST_ZERO {
@@ -512,10 +519,12 @@ fn quant_encoding(r: &mut Reader, st: &FrameState, idx: usize) -> R<()> {
             if img.channels.iter().any(|ch| ch.data.iter().any(|&v| v <= 0)) {
                 return r.invalid("Invalid raw quantization table");
             }
+            let table = img.channels.iter().flat_map(|ch| ch.data.iter().copied()).collect();
+            QuantParams::Raw { den, table }
         }
-    }
+    };
     r.end();
-    Ok(())
+    Ok(p)
 }
 
 /// Reads the coefficient orders of one pass (`DecodeCoeffOrders`). Only the
@@ -557,8 +566,17 @@ pub fn hf_global(r: &mut Reader, st: &mut FrameState) -> R<()> {
     }
     r.begin("DequantMatrices");
     if !r.bool("all_default")? {
+        let mut params = Vec::new();
         for idx in 0..NUM_QUANT_TABLES as usize {
-            quant_encoding(r, st, idx)?;
+            params.push(quant_encoding(r, st, idx)?);
+        }
+        // `EnsureComputed`: only the tables of used AC strategies.
+        for (acs, &table) in crate::quant::ACS_TO_TABLE.iter().enumerate() {
+            if st.vardct.used_acs & (1 << acs) != 0
+                && let Err(e) = crate::quant::check(&params[table], table)
+            {
+                return r.invalid(format!("{e} (table {table})"));
+            }
         }
     }
     r.end();

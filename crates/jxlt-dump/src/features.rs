@@ -44,8 +44,11 @@ pub fn patches(r: &mut Reader, st: &mut FrameState) -> R<()> {
     for id in 0..num_ref {
         let rf = s.read(r, REFERENCE_FRAME)?;
         r.note_sym(&format!("ref{id}.ref"));
-        if rf >= 4 {
+        let Some(rfr) = st.refs.get(rf as usize).copied().flatten() else {
             return r.invalid("invalid reference frame ID");
+        };
+        if !rfr.before_ct {
+            return r.invalid("patches cannot use frames saved post color transforms");
         }
         let x0 = s.read(r, PATCH_REF_POSITION)? as u64;
         r.note_sym(&format!("ref{id}.x0"));
@@ -55,8 +58,9 @@ pub fn patches(r: &mut Reader, st: &mut FrameState) -> R<()> {
         r.note_sym(&format!("ref{id}.xsize-1"));
         let ph = s.read(r, PATCH_SIZE)? as u64 + 1;
         r.note_sym(&format!("ref{id}.ysize-1"));
-        // The reference frame's own size is not tracked, so only the
-        // checks that need the current frame can be done here.
+        if pw > rfr.xsize || ph > rfr.ysize || x0 > rfr.xsize - pw || y0 > rfr.ysize - ph {
+            return r.invalid("invalid position specified in reference frame");
+        }
         let count = s.read(r, PATCH_COUNT)? as u64;
         r.note_sym(&format!("ref{id}.count-1"));
         if count > max_patches {

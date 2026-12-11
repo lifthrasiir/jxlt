@@ -19,6 +19,7 @@ Test inputs encoded with `cjxl` (libjxl 0.11) from small synthetic images:
 | jpeg_422.jxl | same picture as 4:2:2 JPEG | `cjxl in.jpg` |
 | alpha_wide_lossy.jxl | 300×197 RGBA (alpha wider than a group: empty global modular stream with trailing ANS state) | `-d 1` |
 | noise_lossy.jxl | 700×600 RGB | `-d 3 --photon_noise_iso=3200` |
-| patches_lossy.jxl | 700×600 RGB | `-d 2 --patches=1 -e 8` |
+| patches_lossy.jxl | 700×600 RGB (no patches found by the encoder) | `-d 2 --patches=1 -e 8` |
 | brob_meta.jxl | 8×8 RGB PNG with `eXIf` and XMP `iTXt` chunks (stdlib-only Python) | `-d 0 --compress_boxes=1` (Exif and XMP in `brob` boxes) |
+| patches_ref.jxl | 256×160 RGB, repeated 7×9 glyphs on a flat background (stdlib-only Python) | `-d 1 -e 7 --patches=1` (reference-only frame in slot 3 + patches) |
 | dc_frame.jxl | 900×700 RGB (LF frame + `kUseDcFrame` frame) | `-d 2 --progressive_dc=2` |

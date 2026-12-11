@@ -11,9 +11,20 @@ use crate::trace::{R, Reader};
 use crate::vardct;
 
 /// State carried between the sections of one frame.
+/// A frame saved for referencing (`reference_frames[i]`).
+#[derive(Debug, Clone, Copy)]
+pub struct RefFrame {
+    pub xsize: u64,
+    pub ysize: u64,
+    /// Saved before the color transform (`ib_is_in_xyb`); only such frames
+    /// can be used by patches.
+    pub before_ct: bool,
+}
+
 pub struct FrameState<'a> {
     pub img: &'a ImageInfo,
     pub f: &'a FrameInfo,
+    pub refs: [Option<RefFrame>; 4],
     /// Set when LfGlobal could not be parsed: nothing else can be.
     pub lf_global_failed: bool,
     pub modular: modular::GlobalState,
@@ -21,8 +32,8 @@ pub struct FrameState<'a> {
 }
 
 impl<'a> FrameState<'a> {
-    pub fn new(img: &'a ImageInfo, f: &'a FrameInfo) -> Self {
-        FrameState { img, f, lf_global_failed: false, modular: Default::default(), vardct: Default::default() }
+    pub fn new(img: &'a ImageInfo, f: &'a FrameInfo, refs: [Option<RefFrame>; 4]) -> Self {
+        FrameState { img, f, refs, lf_global_failed: false, modular: Default::default(), vardct: Default::default() }
     }
 }
 

@@ -11,6 +11,7 @@ pub mod lint;
 pub mod live;
 pub mod modular;
 pub mod print;
+pub mod quant;
 pub mod sections;
 pub mod trace;
 pub mod vardct;

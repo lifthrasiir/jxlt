@@ -36,6 +36,9 @@ pub struct FrameInfo {
     pub frame_ysize: u64,
     pub is_last: bool,
     pub save_before_ct: bool,
+    /// `CanBeReferenced()`: the frame is saved in slot `save_as_reference`.
+    pub can_be_referenced: bool,
+    pub save_as_reference: u32,
     pub epf_iters: u32,
     pub gab: bool,
     // Derived dimensions.
@@ -212,8 +215,10 @@ pub fn frame_header(r: &mut Reader, img: &ImageInfo, is_preview: bool) -> R<Fram
         if f.frame_type != 1 && !f.is_last {
             save_as_reference = r.u32([c(0), c(1), c(2), c(3)], "save_as_reference")?;
         }
+        f.save_as_reference = save_as_reference;
+        f.can_be_referenced = f.frame_type != 1 && !f.is_last && (duration == 0 || save_as_reference != 0);
         if f.frame_type != 1 {
-            let can_be_referenced = !f.is_last && (duration == 0 || save_as_reference != 0);
+            let can_be_referenced = f.can_be_referenced;
             let regular = can_be_referenced && blend_mode == 0 && !partial && (f.frame_type == 0 || f.frame_type == 3);
             if regular || f.frame_type == 2 {
                 f.save_before_ct = r.bool("save_before_color_transform")?;

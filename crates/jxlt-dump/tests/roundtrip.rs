@@ -262,3 +262,34 @@ fn brob_view_checked_by_lint() {
     let d = jxlt_dump::lint::lint("t", &edited).unwrap();
     assert!(d[0].contains("%view brotli does not match"), "{d:?}");
 }
+
+/// Patches must name a slot that an earlier frame saved (before the color
+/// transform) and fit inside it.
+#[test]
+fn patches_check_reference_slot() {
+    let data = std::fs::read(data_dir().join("patches_ref.jxl")).unwrap();
+    let text = jxlt_dump::dump(&data, &jxlt_dump::Options { no_prelude: true, ..Default::default() });
+    let from = "save_as_reference: U32[0 | 1 | 2 | 3] 3";
+    assert!(text.contains(from));
+    let edited = text.replacen(from, "save_as_reference: U32[0 | 1 | 2 | 3] 2", 1);
+    let bytes = jxlt_asm::assemble("t", &edited, &Default::default()).unwrap();
+    let redump = jxlt_dump::dump(&bytes, &Default::default());
+    assert!(redump.contains("invalid reference frame ID"), "slot change not detected");
+}
+
+/// Quantization tables pass the decode-time checks but have weights out of
+/// range once computed (`EnsureComputed`): the frame must be flagged.
+#[test]
+fn quant_tables_checked_when_computed() {
+    let data = std::fs::read(data_dir().join("vardct_grad.jxl")).unwrap();
+    let text = jxlt_dump::dump(&data, &jxlt_dump::Options { pos: PosMode::None, no_prelude: true, ..Default::default() });
+    let band = "num_distance_bands_minus_1: u4 1 ".to_string() + &"distance_band: F16 65504 distance_band: F16 65504 ".repeat(3);
+    let table = format!("QuantEncoding {{ mode: u3 6 DctParams {{ {band} }} }}\n");
+    let custom = format!("DequantMatrices {{ all_default: u1 false\n{} }}", table.repeat(17));
+    let at = text.find("DequantMatrices {").unwrap();
+    let end = at + text[at..].find('}').unwrap() + 1;
+    let edited = format!("{}{custom}{}", &text[..at], &text[end..]);
+    let bytes = jxlt_asm::assemble("t", &edited, &Default::default()).unwrap();
+    let redump = jxlt_dump::dump(&bytes, &Default::default());
+    assert!(redump.contains("Invalid quantization table"), "out-of-range weights not detected");
+}

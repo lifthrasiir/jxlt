@@ -100,6 +100,9 @@ fn clean_annot(s: &str) -> String {
     s.replace(['<', '>'], "").replace(['{', '}'], "")
 }
 
+/// Shortest run of identical symbols written with `*N`.
+const MIN_RUN: usize = 4;
+
 /// Renders a `%symbols` body; returns (default context, lines).
 fn render(els: &[El]) -> (Option<u32>, Vec<String>) {
     let mut ctxs = els.iter().filter_map(|e| if let El::Sym { ctx, .. } = e { Some(*ctx) } else { None });
@@ -116,7 +119,10 @@ fn render(els: &[El]) -> (Option<u32>, Vec<String>) {
         }
         cur.push_str(s);
     };
-    for e in els {
+    let mut i = 0;
+    while i < els.len() {
+        let e = &els[i];
+        i += 1;
         match e {
             El::Annot(a) => {
                 if !cur.is_empty() {
@@ -139,6 +145,15 @@ fn render(els: &[El]) -> (Option<u32>, Vec<String>) {
                 match val {
                     LiveSym::Val(v) => write!(s, "{v}").unwrap(),
                     LiveSym::Lz(l, d) => write!(s, "lz({l}, {d})").unwrap(),
+                }
+                // A run of identical unlabeled symbols is written `value*N`.
+                if label.is_empty() {
+                    let same = |e: &El| matches!(e, El::Sym { ctx: c, val: v, label: l } if c == ctx && v == val && l.is_empty());
+                    let n = 1 + els[i..].iter().take_while(|e| same(e)).count();
+                    if n >= MIN_RUN {
+                        write!(s, "*{n}").unwrap();
+                        i += n - 1;
+                    }
                 }
                 push(&mut cur, &mut lines, &s);
             }

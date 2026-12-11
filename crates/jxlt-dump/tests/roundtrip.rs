@@ -317,3 +317,28 @@ fn lint_checks_frozen_header_keys() {
     let err = jxlt_dump::lint::lint("t", &edited).unwrap_err();
     assert!(err.contains("hybrid[0]: keys say `(4,0,0)`, header says `(4,1,2)`"), "{err}");
 }
+
+/// A prelude `%def` named like a block would make `Name <...> {` parse as a
+/// field encoding.
+#[test]
+fn prelude_defs_are_not_block_names() {
+    let defs = jxlt_asm::prelude_tables("jxl-2024").unwrap().defs;
+    let corpus = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../corpus/cases");
+    let mut texts: Vec<String> = fixtures().iter().map(|(_, d)| jxlt_dump::dump(d, &Default::default())).collect();
+    for area in std::fs::read_dir(corpus).unwrap() {
+        for f in std::fs::read_dir(area.unwrap().path()).unwrap() {
+            texts.push(std::fs::read_to_string(f.unwrap().path()).unwrap());
+        }
+    }
+    for t in &texts {
+        for l in t.lines() {
+            let l = l.trim();
+            if !l.ends_with('{') {
+                continue;
+            }
+            for w in l.split_whitespace().filter(|w| !w.starts_with(['@', '$'])).take(1) {
+                assert!(!defs.contains_key(w), "block `{w}` is also a prelude %def: {l}");
+            }
+        }
+    }
+}

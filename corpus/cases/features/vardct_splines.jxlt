@@ -142,54 +142,7 @@
         }
         HfPass <pass=0> {
           used_orders: U32[95 | 19 | 0 | u13] 0x0
-          $e3 %code frozen { ctxs=7425 hybrid=(4,2,0) map=[0*7425] log_alpha=7 hist[0]=[1696 512 256 64 256 128*4 64 32 64 32*3 64 128 32 64 32 64 64 32 32 0 32] } {
-            EntropyCode <ctxs=7425> {
-              lz77_enabled: false
-              ContextMap {
-                is_simple: true
-                nbits: 0 <map=[0*7425]>
-              }
-              use_prefix_code: false
-              log_alpha_size_minus_5: 2
-              HybridUintConfig {
-                split_exponent: u3 4
-                msb_in_token: u3 2
-                lsb_in_token: u2 0
-              }
-              AnsHistogram {
-                is_simple: false
-                is_flat: false
-                shift: b"0" <0>
-                alphabet_size_minus_3: b"10011110" <23>
-                logcount: b"000" <10>
-                logcount: b"000" <10>
-                logcount: b"011" <9>
-                logcount: b"010" <7>
-                logcount: b"011" <9>
-                logcount: b"101" <8>
-                logcount: b"101" <8>
-                logcount: b"101" <8>
-                logcount: b"101" <8>
-                logcount: b"010" <7>
-                logcount: b"001" <6>
-                logcount: b"010" <7>
-                logcount: b"001" <6>
-                logcount: b"001" <6>
-                logcount: b"001" <6>
-                logcount: b"010" <7>
-                logcount: b"101" <8>
-                logcount: b"001" <6>
-                logcount: b"010" <7>
-                logcount: b"001" <6>
-                logcount: b"010" <7>
-                logcount: b"010" <7>
-                logcount: b"001" <6>
-                logcount: b"001" <6>
-                logcount: b"10001" <0>
-                logcount: b"001" <6> <dist=[1696 512 256 64 256 128*4 64 32 64 32*3 64 128 32 64 32 64 64 32 32 0 32]>
-              }
-            }
-          }
+          $e3 %code { ctxs=7425 hybrid=(4,2,0) map=[0*7425] log_alpha=7 hist[0]=[1696 512 256 64 256 128*4 64 32 64 32*3 64 128 32 64 32 64 64 32 32 0 32] hist.rule=libjxl_0_7 hist[0].method=general hist[0].shift=0 hist[0].omit=0 map.method=simple }
         }
       }
       PassGroup <pass=0 group=0> {

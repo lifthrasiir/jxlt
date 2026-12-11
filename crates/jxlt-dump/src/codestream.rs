@@ -334,7 +334,10 @@ fn icc_byte_kind2(b: u8) -> u32 {
 }
 
 fn icc(r: &mut Reader) -> R<()> {
+    let begin = r.toks.len();
     r.begin("ICC");
+    // libjxl counts the bits from enc_size on for its decode-rate check.
+    let base = r.pos();
     let enc_size = r.u64("enc_size")?;
     if enc_size > 1 << 28 {
         return r.invalid("encoded ICC profile too large");
@@ -342,7 +345,19 @@ fn icc(r: &mut Reader) -> R<()> {
     let code = Code::parse(r, 41)?;
     let mut s = Stream::begin(&code, r)?;
     let mut bytes: Vec<u8> = Vec::with_capacity(enc_size as usize);
+    // Problems libjxl finds after the entropy decoding are flagged without
+    // stopping the dump.
+    let mut problem: Option<String> = None;
     for i in 0..enc_size as usize {
+        if i == 20 && crate::icc::needs_preamble_check(enc_size) && problem.is_none() {
+            problem = crate::icc::check_preamble(&bytes, enc_size).err();
+        }
+        if i > 0 && i & 0xffff == 0 && problem.is_none() {
+            let used_bytes = (r.pos() - base) as f32 / 8.0;
+            if i as f32 > used_bytes * 256.0 {
+                problem = Some(format!("Corrupted stream ({i} bytes from {used_bytes} encoded bytes)"));
+            }
+        }
         let ctx = if i <= 128 {
             0
         } else {
@@ -352,7 +367,21 @@ fn icc(r: &mut Reader) -> R<()> {
         bytes.push(v as u8);
     }
     s.finish(r)?;
+    if problem.is_none() {
+        match crate::icc::unpredict(&bytes) {
+            Ok(p) if p.is_empty() => problem = Some("Empty ICC".into()),
+            Ok(p) => {
+                if let Some(Tok::Begin { annots, .. }) = r.toks.get_mut(begin) {
+                    annots.push(format!("profile={} bytes", p.len()));
+                }
+            }
+            Err(e) => problem = Some(e),
+        }
+    }
     r.push(Tok::View { name: "icc_stream".into(), bytes });
+    if let Some(e) = problem {
+        r.annot(format!("!error {}", crate::print::quote(format!("ICC: {e}").as_bytes())));
+    }
     r.end();
     Ok(())
 }

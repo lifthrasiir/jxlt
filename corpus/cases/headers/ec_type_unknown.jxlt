@@ -1,5 +1,5 @@
 # expect: error header
-# purpose: extra channel type 15 (kUnknown): image_metadata.cc Unknown extra channel
+# purpose: extra channel type 15 (kNonOptional in ISO/IEC 18181-1:2024 Table D.9, which a decoder may refuse to interpret): image_metadata.cc Unknown extra channel
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

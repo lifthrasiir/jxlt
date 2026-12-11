@@ -1,5 +1,5 @@
 # expect: ok 24x24 frames=1 hash=b5e23a2edd00d0d6
-# purpose: valid: num_downsample equal to num_passes (3 of 3), via the u1+3 distribution value 3
+# purpose: num_downsample equal to num_passes (3 of 3), via the u1+3 distribution value 3: non-conforming (F.2 Table F.6: num_ds < num_passes), but libjxl accepts it (jxl-rs rejects)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

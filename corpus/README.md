@@ -14,10 +14,13 @@ corpus/
   harness/build.sh           builds the harness with coverage instrumentation
   harness/oxide/main.rs      jxl-oxide decode harness (same output format)
   harness/build-oxide.sh     builds it with coverage instrumentation
+  harness/jxlrs/main.rs      jxl-rs decode harness (same output format)
+  harness/build-jxlrs.sh     builds it with coverage instrumentation
   run.py                     check / bless / coverage / agree
   regen.py                   re-dump plain-dump cases after dumper changes
   known-disagreements.txt    cases where jxlt dump and libjxl disagree, for now
   known-oxide-disagreements.txt  cases where jxl-oxide and libjxl disagree
+  known-jxlrs-disagreements.txt  cases where jxl-rs and libjxl disagree
 ```
 
 Areas: `headers`, `frame`, `modular`, `entropy`, `features`, `vardct`,
@@ -100,9 +103,28 @@ Some jxl-oxide results vary from run to run (races between frame renders);
 entries whose reason says `nondeterministic` are not reported when they
 happen to agree.
 
+### jxl-rs
+
+[jxl-rs](https://github.com/libjxl/jxl-rs) is measured the same way with
+`--jxlrs` and `JXL_RS_HARNESS`; known differences are in
+`known-jxlrs-disagreements.txt`. Like libjxl's, the main pass allows level
+10 limits only when a `jxll` box declares them, but unlike libjxl, jxl-rs
+enforces the level 5 limits otherwise. The other passes feed the input byte
+by byte or in chunks with partial renders, crop and downsample, read boxes,
+request other pixel formats and output options, and seek between frames
+(see `harness/jxlrs/main.rs`). jxl-rs has no JPEG reconstruction, so the
+cases whose libjxl verdict comes from reconstruction all differ.
+
+```
+corpus/harness/build-jxlrs.sh /path/to/jxl-rs /path/to/out   # prints the harness path
+export JXL_RS_HARNESS=/path/to/out/jxl_rs_decode
+corpus/run.py --jxlrs coverage --table 30
+corpus/run.py --jxlrs check
+```
+
 `CORPUS_OUT` sets the scratch directory (default `target/corpus`); use a
-separate one per concurrent run (`--oxide` defaults to
-`target/corpus-oxide`).
+separate one per concurrent run (`--oxide` and `--jxlrs` default to
+`target/corpus-oxide` and `target/corpus-jxlrs`).
 
 ## After dumper changes
 

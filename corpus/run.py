@@ -6,7 +6,7 @@
   run.py coverage  [--extra FILE...] [--uncovered PATH_SUBSTR] [CASE...]
   run.py agree     [--all] [CASE...]       dumper markers vs `# expect:`
   run.py --oxide check|coverage ...         the same against jxl-oxide
-
+  run.py --jxlrs check|coverage ...         the same against jxl-rs
 
 A case is a `.jxlt` file under corpus/cases; its first lines may hold
   # expect: ok WxH frames=N hash=H      or      # expect: error STAGE
@@ -19,6 +19,7 @@ Environment:
   JXL_HARNESS   the harness binary (built from corpus/harness/jxl_decode.c)
   JXL_SRC       libjxl source root (for coverage reports)
   JXL_OXIDE_HARNESS  the jxl-oxide harness (corpus/harness/build-oxide.sh)
+  JXL_RS_HARNESS     the jxl-rs harness (corpus/harness/build-jxlrs.sh)
   CORPUS_OUT    scratch directory (default: target/corpus)
 """
 
@@ -38,7 +39,20 @@ JXLT = Path(os.environ.get("JXLT", ROOT / "target" / "release" / "jxlt"))
 HARNESS = os.environ.get("JXL_HARNESS")
 OUT = Path(os.environ.get("CORPUS_OUT", ROOT / "target" / "corpus"))
 LLVM = Path(os.environ.get("LLVM_BIN", "/opt/homebrew/opt/llvm/bin"))
-OXIDE = False
+# Other decoders, measured against the recorded libjxl verdicts.
+ALTS = {
+    "oxide": dict(
+        label="jxl-oxide", env="JXL_OXIDE_HARNESS", out="corpus-oxide",
+        known="known-oxide-disagreements.txt",
+        ignore=r"(/\.cargo/|^/rustc/|/proj/src/|jxl-oxide-(cli|tests|fuzz|wasm)/|/tests?/|/benches/)",
+    ),
+    "jxlrs": dict(
+        label="jxl-rs", env="JXL_RS_HARNESS", out="corpus-jxlrs",
+        known="known-jxlrs-disagreements.txt",
+        ignore=r"(/\.cargo/|^/rustc/|/proj/src/|/(jxl_cli|jxl_cms|jxl-gainmap|jxl-image-rs-integration|fuzz)/|/src/tests/|/tests?/|/benches/)",
+    ),
+}
+ALT = None  # one of ALTS, when running another decoder
 EXPECT = re.compile(r"^# expect:[ \t]*(.*)$", re.M)
 
 
@@ -68,10 +82,10 @@ def decode(jxl, profile=None):
     env = dict(os.environ)
     env["LLVM_PROFILE_FILE"] = profile or "/dev/null"
     try:
-        # jxl-oxide decodes every case in a few seconds, except when it
-        # deadlocks (see known-oxide-disagreements.txt).
+        # jxl-oxide and jxl-rs decode every case in a few seconds, except
+        # when they hang (see known-*-disagreements.txt).
         p = subprocess.run([HARNESS, jxl], capture_output=True, text=True, env=env,
-                           timeout=30 if OXIDE else 120)
+                           timeout=30 if ALT else 120)
     except subprocess.TimeoutExpired:
         return "timeout"
     lines = p.stdout.splitlines()
@@ -101,11 +115,11 @@ def one(case, profile=None):
 
 def need_harness():
     if not HARNESS:
-        sys.exit(f"set {'JXL_OXIDE_HARNESS' if OXIDE else 'JXL_HARNESS'} to the decode harness (see corpus/README.md)")
+        sys.exit(f"set {ALT['env'] if ALT else 'JXL_HARNESS'} to the decode harness (see corpus/README.md)")
 
 
-def oxide_class(v):
-    """What jxl-oxide and libjxl verdicts are compared on: accept/reject
+def alt_class(v):
+    """What another decoder's and libjxl's verdicts are compared on: accept/reject
     (main pass and passes 1-3), size and frame count. Error stages, hashes
     and passes 4 and up (output options) differ between decoders by design."""
     v = re.sub(r" pass([4-9]|\d\d+)=\S+", "", strip_hash(v))
@@ -116,8 +130,8 @@ def oxide_class(v):
 
 def cmd_check(a):
     need_harness()
-    if OXIDE:
-        return cmd_check_oxide(a)
+    if ALT:
+        return cmd_check_alt(a)
     bad = 0
     todo = cases(a.cases)
     with cf.ThreadPoolExecutor(os.cpu_count()) as ex:
@@ -132,18 +146,18 @@ def cmd_check(a):
     return 1 if bad else 0
 
 
-def cmd_check_oxide(a):
-    """Lists cases where jxl-oxide disagrees with the recorded libjxl verdict."""
+def cmd_check_alt(a):
+    """Lists cases where another decoder disagrees with the recorded libjxl verdict."""
     rows = []
     todo = cases(a.cases)
     with cf.ThreadPoolExecutor(os.cpu_count()) as ex:
         for case, _, got in ex.map(one, todo):
             m = EXPECT.search(case.read_text())
             want = m.group(1).strip() if m else ""
-            if oxide_class(got) != oxide_class(want) or re.search(r"panic|timeout|crash", got):
+            if alt_class(got) != alt_class(want) or re.search(r"panic|timeout|crash", got):
                 rows.append((name_of(case), want, got))
     known, flaky = set(), set()
-    kf = ROOT / "corpus" / "known-oxide-disagreements.txt"
+    kf = ROOT / "corpus" / ALT["known"]
     if kf.exists():
         for l in kf.read_text().splitlines():
             name, _, why = l.partition("#")
@@ -155,7 +169,7 @@ def cmd_check_oxide(a):
     for name, want, got in sorted(rows):
         tag = "" if name in known else "  NEW"
         new += bool(tag)
-        print(f"{name}{tag}\n  libjxl: {want}\n  oxide:  {got}")
+        print(f"{name}{tag}\n  libjxl: {want}\n  {ALT['label'] + ':':8}{got}")
     fixed = (known & {name_of(c) for c in todo}) - {r[0] for r in rows} - flaky
     for name in sorted(fixed):
         print(f"{name}  agrees now (listed in {kf.name})")
@@ -165,8 +179,8 @@ def cmd_check_oxide(a):
 
 def cmd_bless(a):
     need_harness()
-    if OXIDE:
-        sys.exit("verdicts are libjxl's; bless without --oxide")
+    if ALT:
+        sys.exit(f"verdicts are libjxl's; bless without --{next(k for k, v in ALTS.items() if v is ALT)}")
     todo = cases(a.cases)
     with cf.ThreadPoolExecutor(os.cpu_count()) as ex:
         for case, _, got in ex.map(one, todo):
@@ -257,8 +271,8 @@ def cmd_coverage(a):
         sys.exit("no profiles")
     merged = OUT / "merged.profdata"
     subprocess.run([LLVM / "llvm-profdata", "merge", "-sparse", "-o", merged, *raws], check=True)
-    if OXIDE:
-        ignore = r"(/\.cargo/|^/rustc/|/proj/src/|jxl-oxide-(cli|tests|fuzz|wasm)/|/tests?/|/benches/)"
+    if ALT:
+        ignore = ALT["ignore"]
     else:
         ignore = r"(third_party|harness|/enc_|_test|/cms/|simple_render_pipeline)"
     base = [LLVM / "llvm-cov", "export", HARNESS, f"-instr-profile={merged}", f"-ignore-filename-regex={ignore}"]
@@ -275,7 +289,7 @@ def cmd_coverage(a):
     rows.sort(reverse=True)
     if a.table:
         for miss, cov, cnt, fn in rows[: a.table]:
-            short = fn.split("/lib/jxl/")[-1] if "/lib/jxl/" in fn else fn.split("/crates/")[-1]
+            short = fn.split("/lib/jxl/")[-1] if "/lib/jxl/" in fn else re.sub(r"^.*/(crates|jxl-rs)/", "", fn)
             print(f"  {miss:6d} missed  {cov:6d}/{cnt:<6d} {short}")
     if a.uncovered:
         # Uncovered line ranges of matching files, for gap hunting.
@@ -291,9 +305,10 @@ def cmd_coverage(a):
 
 
 def main():
-    global HARNESS, OXIDE, OUT
+    global HARNESS, ALT, OUT
     ap = argparse.ArgumentParser()
-    ap.add_argument("--oxide", action="store_true", help="run jxl-oxide's harness ($JXL_OXIDE_HARNESS)")
+    for k, v in ALTS.items():
+        ap.add_argument(f"--{k}", action="store_true", help=f"run {v['label']}'s harness (${v['env']})")
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("check")
     c.add_argument("--no-hash", action="store_true")
@@ -310,11 +325,14 @@ def main():
     v.add_argument("--uncovered", help="write annotated source of files matching this substring")
     v.add_argument("cases", nargs="*")
     a = ap.parse_args()
-    if a.oxide:
-        OXIDE = True
-        HARNESS = os.environ.get("JXL_OXIDE_HARNESS")
+    chosen = [k for k in ALTS if getattr(a, k)]
+    if len(chosen) > 1:
+        sys.exit("choose one of " + ", ".join(f"--{k}" for k in ALTS))
+    if chosen:
+        ALT = ALTS[chosen[0]]
+        HARNESS = os.environ.get(ALT["env"])
         if "CORPUS_OUT" not in os.environ:
-            OUT = ROOT / "target" / "corpus-oxide"
+            OUT = ROOT / "target" / ALT["out"]
     return {"check": cmd_check, "bless": cmd_bless, "coverage": cmd_coverage, "agree": cmd_agree}[a.cmd](a)
 
 

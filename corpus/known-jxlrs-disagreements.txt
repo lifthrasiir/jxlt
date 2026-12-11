@@ -1,0 +1,176 @@
+# Cases where jxl-rs and libjxl's recorded verdict disagree
+# (run.py --jxlrs check): accept/reject, size or frame count, or a panic or
+# timeout. Measured against jxl-rs git 7fae9ff (jxl 0.8.0).
+# Format: CASE  # reason. --jxlrs check fails on new entries and on fixed
+# ones, except those whose reason says nondeterministic.
+
+# jxl-rs bugs (conforming streams rejected)
+entropy/ans_hist_rle_two_runs.jxlt                      # ans.rs: an RLE run starting where the previous one ends decodes the RLE marker as logcount 13 (C.2.5 allows it)
+entropy/lz77_copy_at_start.jxlt                         # LZ77 copy before any literal rejected; C.1/C.3.3 initialize the window to zeroes
+entropy/lz77_only_copies_zero_predictor.jxlt            # LZ77 copy before any literal rejected (UnexpectedLz77Repeat); C.1/C.3.3 initialize the window to zeroes
+entropy/prefix_alphabet_32768.jxlt                      # huffman.rs rejects count == 1 << 15 (`max >= 1 << HUFFMAN_MAX_BITS`); C.2.1 allows count up to 1 << 15
+frame/anim_loops3.jxlt                                  # rejects frame durations under 1/120 s; Table M.1 only lets the decoder treat them as 1/120 s
+frame/anim_loops_huge.jxlt                              # rejects frame durations under 1/120 s; Table M.1 only lets the decoder treat them as 1/120 s
+frame/anim_timecodes.jxlt                               # rejects frame durations under 1/120 s; Table M.1 only lets the decoder treat them as 1/120 s
+headers/color_space_xyb_perceptual.jxlt                 # ColorEncoding with colour_space kXYB rejected (no ICC and unknown TF / ColorSpace)
+headers/color_xyb_cs_xyb.jxlt                           # ColorEncoding with colour_space kXYB rejected (no ICC and unknown TF / ColorSpace)
+headers/preview_animation.jxlt                          # preview frame with is_last=false: jxl-rs reads the next frame as another preview (Table A.1: exactly one preview_frame)
+headers/preview_div8.jxlt                               # preview frame with is_last=false: jxl-rs reads the next frame as another preview (Table A.1: exactly one preview_frame)
+headers/preview_div8_ratio.jxlt                         # preview frame with is_last=false: jxl-rs reads the next frame as another preview (Table A.1: exactly one preview_frame)
+headers/preview_div8_sel0.jxlt                          # preview frame with is_last=false: jxl-rs reads the next frame as another preview (Table A.1: exactly one preview_frame)
+headers/preview_div8_sel1.jxlt                          # preview frame with is_last=false: jxl-rs reads the next frame as another preview (Table A.1: exactly one preview_frame)
+headers/preview_div8_sel3.jxlt                          # preview frame with is_last=false: jxl-rs reads the next frame as another preview (Table A.1: exactly one preview_frame)
+headers/preview_div8_xsel0.jxlt                         # preview frame with is_last=false: jxl-rs reads the next frame as another preview (Table A.1: exactly one preview_frame)
+headers/preview_gray.jxlt                               # preview frame with is_last=false: jxl-rs reads the next frame as another preview (Table A.1: exactly one preview_frame)
+headers/preview_nondiv8_ratio.jxlt                      # preview frame with is_last=false: jxl-rs reads the next frame as another preview (Table A.1: exactly one preview_frame)
+headers/preview_nondiv8_xsize.jxlt                      # preview frame with is_last=false: jxl-rs reads the next frame as another preview (Table A.1: exactly one preview_frame)
+headers/preview_orientation6.jxlt                       # preview frame with is_last=false: jxl-rs reads the next frame as another preview (Table A.1: exactly one preview_frame)
+headers/preview_xsize_sel1.jxlt                         # preview frame with is_last=false: jxl-rs reads the next frame as another preview (Table A.1: exactly one preview_frame)
+headers/preview_xsize_sel2.jxlt                         # preview frame with is_last=false: jxl-rs reads the next frame as another preview (Table A.1: exactly one preview_frame)
+headers/preview_ysize_sel1.jxlt                         # preview frame with is_last=false: jxl-rs reads the next frame as another preview (Table A.1: exactly one preview_frame)
+headers/preview_ysize_sel2.jxlt                         # preview frame with is_last=false: jxl-rs reads the next frame as another preview (Table A.1: exactly one preview_frame)
+
+# Level 5 limits (Table M.1) without a jxll box: libjxl does not enforce them
+entropy/ctxmap_entropy_256_clusters.jxlt                # max_tree_depth 65 > 64
+entropy/ctxmap_entropy_256_clusters_mtf.jxlt            # max_tree_depth 65 > 64
+features/spline_huge_area_warning.jxlt                  # total_estimated_area_reached above 8 * fwidth * fheight + (1 << 25)
+headers/ec_five.jxlt                                    # num_extra 5 > 4
+modular/ec_many.jxlt                                    # num_extra 5 > 4
+modular/sq_too_many_channels.jxlt                       # num_extra 16 > 4
+modular/tree_depth_2047_level10.jxlt                    # libjxl bug: depth 2047 is within the Level 10 limit; jxl-rs accepts
+
+# libjxl accepts, jxl-rs rejects: non-conforming per 18181-2
+container/brob_inner_brob.jxlt                          # brob payload type brob (18181-2 9.7); only with boxes requested (pass 3)
+container/jxll_level_other.jxlt                         # jxll level 7: Invalid ISOBMMF container
+container/jxll_wrong_size.jxlt                          # jxll content is one u8 (18181-2 Table 5): Invalid ISOBMMF container
+container/jxlp_no_last_flag.jxlt                        # no jxlp has an index >= 2^31 (18181-2 9.10): jxl-rs waits for more parts
+container/jxlp_ooo_v1.jxlt                              # ftyp must be the fixed 20 bytes and jxlp boxes in increasing index order (18181-2 9.2, 9.10)
+container/jxlp_ooo_v1_three.jxlt                        # ftyp must be the fixed 20 bytes and jxlp boxes in increasing index order (18181-2 9.2, 9.10)
+container/jxlp_then_jxlc.jxlt                           # jxlc and jxlp in one file (18181-2 9.10)
+container/meta_naked_after.jxlt                         # trailing bytes that are not a box; only with boxes requested (pass 3)
+container/meta_second_container.jxlt                    # second signature box; only with boxes requested (pass 3)
+entropy/ans_hist_rle_past_alphabet_end.jxlt             # jxl-rs stricter than C.2.5, where the run simply ends at alphabet_size
+headers/icc_symbol_ge256_late.jxlt                      # invalid per E.4.1 (bytes in [0,255]); libjxl truncates the value to 8 bits
+headers/icc_tag_beyond_profile.jxlt                     # Invalid ICC stream (jxl-rs checks the tag table against the profile)
+headers/icc_tag_loop_terminator.jxlt                    # Invalid ICC stream (jxl-rs checks the tag table against the profile)
+jpeg/box_jbrd_brob.jxlt                                 # brob payload type jbrd (18181-2 9.7)
+vardct/pass_downsample_count_max.jxlt                   # num_ds 3 with num_passes 3; F.2 Table F.6 requires num_ds < num_passes
+vardct/quant_afv_bad_unused.jxlt                        # invalid distance bands of an unused quant table, checked eagerly
+vardct/quant_bands_underflow_unused.jxlt                # invalid distance bands of an unused quant table, checked eagerly
+
+# libjxl rejects, jxl-rs accepts (a check jxl-rs lacks, or a libjxl bug)
+container/brob_trailing_after_brotli.jxlt               # garbage after the end of a brob's Brotli stream ignored
+entropy/bad_ans_no_omit_position.jxlt                   # all-zero logcounts: per C.2.5 omit_pos = 0 (0 > -1), so jxl-rs follows the spec
+entropy/bad_ans_only_rle.jxlt                           # histogram of a single RLE token, no omit position
+entropy/bad_lz77_huff_rle_length_overflow.jxlt          # LZ77 length overflowing 32 bits
+features/patch_bad_ans_final_state.jxlt                 # no ANS final state check for the patch dictionary stream
+features/spline_bad_weird_number_dct.jxlt               # no check for INT_MIN in spline DCT coefficients
+frame/inv_preview_blend.jxlt                            # no check that the preview frame is self-contained (Table A.1)
+frame/inv_preview_crop.jxlt                             # no check that the preview frame is self-contained (Table A.1)
+frame/inv_preview_skip_progressive.jxlt                 # no check that the preview frame is kRegularFrame (Table A.1)
+headers/ec_type_unknown.jxlt                            # type 15 is kNonOptional in Table D.9; libjxl rejects it
+headers/ext_loopfilter_and_frame_unknown.jxlt           # libjxl bug: fields.cc extension state of LoopFilter leaks into FrameHeader (B.3, Annex N)
+headers/ext_loopfilter_unknown.jxlt                     # libjxl bug: fields.cc extension state of LoopFilter leaks into FrameHeader (B.3, Annex N)
+headers/icc_empty.jxlt                                  # empty ICC profile accepted
+headers/icc_not_all_commands.jxlt                       # ICC commands left over accepted
+modular/tree_bad_mul_bits.jxlt                          # no check of mul_bits <= (1 << (31 - mul_log)) - 2 (H.4.2)
+
+# libjxl fails JPEG reconstruction (pass 3); jxl-rs has none
+container/jbrd_before.jxlt                              # no JPEG reconstruction
+container/jpeg_recon_no_exif.jxlt                       # no JPEG reconstruction
+container/jpeg_recon_no_xml.jxlt                        # no JPEG reconstruction
+container/jpeg_recon_two_jbrd.jxlt                      # no JPEG reconstruction
+jpeg/box_jbrd_twice.jxlt                                # no JPEG reconstruction
+jpeg/cs_acs_dct2x2.jxlt                                 # no JPEG reconstruction
+jpeg/cs_acs_identity.jxlt                               # no JPEG reconstruction
+jpeg/cs_cfl_base_b.jxlt                                 # no JPEG reconstruction
+jpeg/cs_cfl_base_x.jxlt                                 # no JPEG reconstruction
+jpeg/cs_cfl_colour_factor.jxlt                          # no JPEG reconstruction
+jpeg/cs_cfl_dc_b.jxlt                                   # no JPEG reconstruction
+jpeg/cs_cfl_dc_x.jxlt                                   # no JPEG reconstruction
+jpeg/cs_coeff_range.jxlt                                # no JPEG reconstruction
+jpeg/cs_quant_den.jxlt                                  # no JPEG reconstruction
+jpeg/cs_quant_huge.jxlt                                 # no JPEG reconstruction
+jpeg/cs_quant_library.jxlt                              # no JPEG reconstruction
+jpeg/jbrd_ac_table_undefined.jxlt                       # no JPEG reconstruction
+jpeg/jbrd_app_tiny.jxlt                                 # no JPEG reconstruction
+jpeg/jbrd_app_type_4.jxlt                               # no JPEG reconstruction
+jpeg/jbrd_app_type_7.jxlt                               # no JPEG reconstruction
+jpeg/jbrd_bad_app_size.jxlt                             # no JPEG reconstruction
+jpeg/jbrd_bad_brotli.jxlt                               # no JPEG reconstruction
+jpeg/jbrd_bad_com_size.jxlt                             # no JPEG reconstruction
+jpeg/jbrd_com_tiny.jxlt                                 # no JPEG reconstruction
+jpeg/jbrd_custom_four_comps.jxlt                        # no JPEG reconstruction
+jpeg/jbrd_custom_two_comps.jxlt                         # no JPEG reconstruction
+jpeg/jbrd_dc_table_undefined.jxlt                       # no JPEG reconstruction
+jpeg/jbrd_empty.jxlt                                    # no JPEG reconstruction
+jpeg/jbrd_empty_payload.jxlt                            # no JPEG reconstruction
+jpeg/jbrd_empty_payload_bad_stream.jxlt                 # no JPEG reconstruction
+jpeg/jbrd_empty_payload_no_stream.jxlt                  # no JPEG reconstruction
+jpeg/jbrd_excess_decompressed.jxlt                      # no JPEG reconstruction
+jpeg/jbrd_exif_size_mismatch.jxlt                       # no JPEG reconstruction
+jpeg/jbrd_exif_type_short.jxlt                          # no JPEG reconstruction
+jpeg/jbrd_exif_without_box.jxlt                         # no JPEG reconstruction
+jpeg/jbrd_extra_after_brotli.jxlt                       # no JPEG reconstruction
+jpeg/jbrd_extra_dht_marker.jxlt                         # no JPEG reconstruction
+jpeg/jbrd_extra_dqt_marker.jxlt                         # no JPEG reconstruction
+jpeg/jbrd_extra_zero_block_huge.jxlt                    # no JPEG reconstruction
+jpeg/jbrd_extra_zero_runs_5.jxlt                        # no JPEG reconstruction
+jpeg/jbrd_extra_zero_runs_prog.jxlt                     # no JPEG reconstruction
+jpeg/jbrd_first_quant_unused.jxlt                       # no JPEG reconstruction
+jpeg/jbrd_four_quant.jxlt                               # no JPEG reconstruction
+jpeg/jbrd_garbage_box.jxlt                              # no JPEG reconstruction
+jpeg/jbrd_huff_ac_empty.jxlt                            # no JPEG reconstruction
+jpeg/jbrd_huff_all_empty.jxlt                           # no JPEG reconstruction
+jpeg/jbrd_huff_dc_range.jxlt                            # no JPEG reconstruction
+jpeg/jbrd_huff_dup_symbol.jxlt                          # no JPEG reconstruction
+jpeg/jbrd_huff_no_eoi.jxlt                              # no JPEG reconstruction
+jpeg/jbrd_huff_oversubscribed.jxlt                      # no JPEG reconstruction
+jpeg/jbrd_huff_too_large.jxlt                           # no JPEG reconstruction
+jpeg/jbrd_icc_extra_marker.jxlt                         # no JPEG reconstruction
+jpeg/jbrd_icc_marker_short.jxlt                         # no JPEG reconstruction
+jpeg/jbrd_icc_size_mismatch.jxlt                        # no JPEG reconstruction
+jpeg/jbrd_icc_type_short.jxlt                           # no JPEG reconstruction
+jpeg/jbrd_icc_without_icc.jxlt                          # no JPEG reconstruction
+jpeg/jbrd_no_brotli.jxlt                                # no JPEG reconstruction
+jpeg/jbrd_no_scans.jxlt                                 # no JPEG reconstruction
+jpeg/jbrd_one_byte.jxlt                                 # no JPEG reconstruction
+jpeg/jbrd_pad_huge_count.jxlt                           # no JPEG reconstruction
+jpeg/jbrd_pad_one_extra.jxlt                            # no JPEG reconstruction
+jpeg/jbrd_pad_too_few.jxlt                              # no JPEG reconstruction
+jpeg/jbrd_pad_too_many.jxlt                             # no JPEG reconstruction
+jpeg/jbrd_pad_way_too_many.jxlt                         # no JPEG reconstruction
+jpeg/jbrd_quant_idx_oob.jxlt                            # no JPEG reconstruction
+jpeg/jbrd_refine_ac_table_undefined.jxlt                # no JPEG reconstruction
+jpeg/jbrd_reset_point_huge.jxlt                         # no JPEG reconstruction
+jpeg/jbrd_restart_pad_exhausted.jxlt                    # no JPEG reconstruction
+jpeg/jbrd_restart_pad_surplus.jxlt                      # no JPEG reconstruction
+jpeg/jbrd_scan_comp_oob.jxlt                            # no JPEG reconstruction
+jpeg/jbrd_scan_comp_oob_gray.jxlt                       # no JPEG reconstruction
+jpeg/jbrd_scan_four_components.jxlt                     # no JPEG reconstruction
+jpeg/jbrd_short_decompressed.jxlt                       # no JPEG reconstruction
+jpeg/jbrd_tail_not_in_payload.jxlt                      # no JPEG reconstruction
+jpeg/jbrd_too_many_markers.jxlt                         # no JPEG reconstruction
+jpeg/jbrd_trunc_brotli.jxlt                             # no JPEG reconstruction
+jpeg/jbrd_trunc_header.jxlt                             # no JPEG reconstruction
+jpeg/jbrd_unknown_marker.jxlt                           # no JPEG reconstruction
+jpeg/jbrd_xmp_size_mismatch.jxlt                        # no JPEG reconstruction
+jpeg/jbrd_xmp_type_short.jxlt                           # no JPEG reconstruction
+jpeg/jbrd_xmp_without_box.jxlt                          # no JPEG reconstruction
+jpeg/jbrd_zeros_box.jxlt                                # no JPEG reconstruction
+jpeg/mismatch_gray_xyb_cs.jxlt                          # no JPEG reconstruction
+jpeg/mismatch_modular_cs.jxlt                           # no JPEG reconstruction
+jpeg/mismatch_prog_jbrd_seq_cs.jxlt                     # no JPEG reconstruction
+jpeg/mismatch_xyb_cs.jxlt                               # no JPEG reconstruction
+
+# Pixel-level differences (not checked: hashes are not comparable in
+# general). Verified by hand against ISO/IEC 18181-1:2024 H.6.4:
+# - jxl-rs palette.rs, Zero-predictor fast path: `palette.get(index.max(0))`
+#   maps negative indices to colour 0 instead of the delta palette.
+#   modular/pal_rgb_implicit pixel (0,0) has index -35: the spec and libjxl
+#   give (0,24,24), jxl-rs (143,240,43). Also pal_zero_colors,
+#   pal_four_channels, sq_after_palette, mg_pal_groups.
+# - libjxl palette.cc, single-channel path (nb == 1): clamps the index to
+#   [0, nb_colors-1] before the lookup, so indices >= nb_colors do not get the
+#   implicit colours; jxl-rs follows the spec. modular/pal_gray_single,
+#   pal_huge_nb_colors.

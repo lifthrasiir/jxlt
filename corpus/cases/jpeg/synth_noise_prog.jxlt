@@ -23,16 +23,594 @@
   @49 $box3 Box <type="jbrd"> {
     size: =bytes($box3)
     type: "jbrd"
-    x"c06d1308 42233442 23344223 348dd008 8dd03220 00428d12 90c20800 002018b0"
-    x"e87f0553 02000040 8e22f83f c1843002 0000e420 d52d5386 ff1744c6 a894100a"
-    x"004293d5 41e29061 c03d66a0 83e4a18e 1a6e91c1 0e3bae1e 39f2ff05 91314638"
-    x"65040084 26ab83c4 21c3c031 031d3494 2b2f72d4 808f0c76 d871c30d 79e4d0ff"
-    x"27648452 464a0500 846caa83 803bcc40 870c35d8 7071cc80 8b2c73d0 42830e7b"
-    x"d461430e 3cf4efc7 1d38fcff 4985a912 0040e620 30cc4043 0d36dc90 03febf54"
-    x"55020080 cc416098 81861aee ffa5aa4a 0000640e 02c30c34 d46003fe 9f545502"
-    x"00804c18 6498a106 1aec7f01 20008824 080a0100 823fc080 e00f28c0 f8050008"
-    x"fe100001 00020804 087e0803 821fa280 e0870000 00000000 000b0880 e000104a"
-    x"46494600 01010000 01000100 0003"
+    @57 JPEGData {
+      is_gray: u1 false
+      marker: u6 32 <0xe0 APP>
+      marker: u6 27 <0xdb DQT>
+      marker: u6 27 <0xdb DQT>
+      marker: u6 2 <0xc2 SOF2>
+      marker: u6 4 <0xc4 DHT>
+      marker: u6 4 <0xc4 DHT>
+      marker: u6 26 <0xda SOS>
+      marker: u6 4 <0xc4 DHT>
+      marker: u6 26 <0xda SOS>
+      marker: u6 4 <0xc4 DHT>
+      marker: u6 26 <0xda SOS>
+      marker: u6 4 <0xc4 DHT>
+      marker: u6 26 <0xda SOS>
+      marker: u6 4 <0xc4 DHT>
+      marker: u6 26 <0xda SOS>
+      marker: u6 4 <0xc4 DHT>
+      marker: u6 26 <0xda SOS>
+      marker: u6 26 <0xda SOS>
+      marker: u6 4 <0xc4 DHT>
+      marker: u6 26 <0xda SOS>
+      marker: u6 4 <0xc4 DHT>
+      marker: u6 26 <0xda SOS>
+      marker: u6 4 <0xc4 DHT>
+      marker: u6 26 <0xda SOS>
+      marker: u6 25 <0xd9 EOI>
+      app_marker_type: U32[0 | 1 | u1+2 | u2+4] 0 <unknown>
+      len: u16 16
+      num_quant_tables: U32[1 | 2 | 3 | 4] 2
+      @78.3 QuantTable {
+        precision: u1 0
+        index: u2 0
+        is_last: u1 true
+      }
+      @78.7 QuantTable {
+        precision: u1 0
+        index: u2 1
+        is_last: u1 true
+      }
+      component_type: u2 1 <ycbcr>
+      quant_idx: u2 0
+      quant_idx: u2 1
+      quant_idx: u2 1
+      num_huffman_codes: U32[4 | u3+2 | u4+10 | u6+26] 10
+      @81.1 HuffmanCode {
+        is_ac: u1 false
+        id: u2 0
+        is_last: u1 true
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 3
+        count: U32[0 | 1 | u3+2 | u8] 2
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 4
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 3
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 0
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 2
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 5
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 1
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 256
+      }
+      @90.7 HuffmanCode {
+        is_ac: u1 false
+        id: u2 1
+        is_last: u1 true
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 3
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 2
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 2
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 3
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 4
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 5
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 1
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 0
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 256
+      }
+      @100.5 HuffmanCode {
+        is_ac: u1 true
+        id: u2 0
+        is_last: u1 true
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 3
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 2
+        count: U32[0 | 1 | u3+2 | u8] 3
+        count: U32[0 | 1 | u3+2 | u8] 2
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 2
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 3
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 4
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 1
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 18
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 19
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 5
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 17
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 20
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 0
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 256
+      }
+      @114.1 HuffmanCode {
+        is_ac: u1 true
+        id: u2 1
+        is_last: u1 true
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 2
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 3
+        count: U32[0 | 1 | u3+2 | u8] 3
+        count: U32[0 | 1 | u3+2 | u8] 4
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 4
+        count: U32[0 | 1 | u3+2 | u8] 2
+        count: U32[0 | 1 | u3+2 | u8] 2
+        count: U32[0 | 1 | u3+2 | u8] 4
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 1
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 2
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 17
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 3
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 18
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 33
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 4
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 34
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 49
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 0
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 19
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 50
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 65
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 66
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 20
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 81
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 82
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 113
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 35
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 97
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 98
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 114
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 5
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 36
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 146
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 256
+      }
+      @147.7 HuffmanCode {
+        is_ac: u1 true
+        id: u2 1
+        is_last: u1 true
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 2
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 3
+        count: U32[0 | 1 | u3+2 | u8] 3
+        count: U32[0 | 1 | u3+2 | u8] 3
+        count: U32[0 | 1 | u3+2 | u8] 2
+        count: U32[0 | 1 | u3+2 | u8] 5
+        count: U32[0 | 1 | u3+2 | u8] 4
+        count: U32[0 | 1 | u3+2 | u8] 3
+        count: U32[0 | 1 | u3+2 | u8] 2
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 1
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 2
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 17
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 3
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 18
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 33
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 4
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 34
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 49
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 0
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 50
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 65
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 66
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 81
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 19
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 20
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 35
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 82
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 129
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 36
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 97
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 98
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 114
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 113
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 145
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 146
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 209
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 256
+      }
+      @185.2 HuffmanCode {
+        is_ac: u1 true
+        id: u2 0
+        is_last: u1 true
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 3
+        count: U32[0 | 1 | u3+2 | u8] 2
+        count: U32[0 | 1 | u3+2 | u8] 4
+        count: U32[0 | 1 | u3+2 | u8] 4
+        count: U32[0 | 1 | u3+2 | u8] 3
+        count: U32[0 | 1 | u3+2 | u8] 6
+        count: U32[0 | 1 | u3+2 | u8] 6
+        count: U32[0 | 1 | u3+2 | u8] 4
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 1
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 2
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 3
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 17
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 18
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 33
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 0
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 19
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 49
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 65
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 34
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 81
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 97
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 113
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 4
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 50
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 129
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 35
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 51
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 66
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 67
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 161
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 177
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 82
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 98
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 145
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 193
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 209
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 240
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 114
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 130
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 241
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 256
+      }
+      @229 HuffmanCode {
+        is_ac: u1 true
+        id: u2 0
+        is_last: u1 true
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 3
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 2
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 1
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 17
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 33
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 0
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 49
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 65
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 81
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 97
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 113
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 145
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 129
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 256
+      }
+      @247.4 HuffmanCode {
+        is_ac: u1 true
+        id: u2 1
+        is_last: u1 true
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 2
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 1
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 17
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 33
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 0
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 49
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 65
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 81
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 113
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 256
+      }
+      @261.7 HuffmanCode {
+        is_ac: u1 true
+        id: u2 1
+        is_last: u1 true
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 2
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 1
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 17
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 33
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 0
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 49
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 65
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 81
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 97
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 129
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 256
+      }
+      @277.4 HuffmanCode {
+        is_ac: u1 true
+        id: u2 0
+        is_last: u1 true
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 2
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 1
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 17
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 0
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 33
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 49
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 81
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 65
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 97
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 256
+      }
+      @291.7 Scan {
+        num_components: U32[1 | 2 | 3 | 4] 3
+        Ss: u6 0
+        Se: u6 0
+        Al: u4 1
+        Ah: u4 0
+        comp_idx: u2 0
+        ac_tbl_idx: u2 0
+        dc_tbl_idx: u2 0
+        comp_idx: u2 1
+        ac_tbl_idx: u2 0
+        dc_tbl_idx: u2 1
+        comp_idx: u2 2
+        ac_tbl_idx: u2 0
+        dc_tbl_idx: u2 1
+        last_needed_pass: U32[0 | 1 | 2 | u3+3] 0
+      }
+      @297.1 Scan {
+        num_components: U32[1 | 2 | 3 | 4] 1
+        Ss: u6 1
+        Se: u6 5
+        Al: u4 2
+        Ah: u4 0
+        comp_idx: u2 0
+        ac_tbl_idx: u2 0
+        dc_tbl_idx: u2 0
+        last_needed_pass: U32[0 | 1 | 2 | u3+3] 0
+      }
+      @300.7 Scan {
+        num_components: U32[1 | 2 | 3 | 4] 1
+        Ss: u6 1
+        Se: u6 63
+        Al: u4 1
+        Ah: u4 0
+        comp_idx: u2 2
+        ac_tbl_idx: u2 1
+        dc_tbl_idx: u2 0
+        last_needed_pass: U32[0 | 1 | 2 | u3+3] 0
+      }
+      @304.5 Scan {
+        num_components: U32[1 | 2 | 3 | 4] 1
+        Ss: u6 1
+        Se: u6 63
+        Al: u4 1
+        Ah: u4 0
+        comp_idx: u2 1
+        ac_tbl_idx: u2 1
+        dc_tbl_idx: u2 0
+        last_needed_pass: U32[0 | 1 | 2 | u3+3] 0
+      }
+      @308.3 Scan {
+        num_components: U32[1 | 2 | 3 | 4] 1
+        Ss: u6 6
+        Se: u6 63
+        Al: u4 2
+        Ah: u4 0
+        comp_idx: u2 0
+        ac_tbl_idx: u2 0
+        dc_tbl_idx: u2 0
+        last_needed_pass: U32[0 | 1 | 2 | u3+3] 0
+      }
+      @312.1 Scan {
+        num_components: U32[1 | 2 | 3 | 4] 1
+        Ss: u6 1
+        Se: u6 63
+        Al: u4 1
+        Ah: u4 2
+        comp_idx: u2 0
+        ac_tbl_idx: u2 0
+        dc_tbl_idx: u2 0
+        last_needed_pass: U32[0 | 1 | 2 | u3+3] 0
+      }
+      @315.7 Scan {
+        num_components: U32[1 | 2 | 3 | 4] 3
+        Ss: u6 0
+        Se: u6 0
+        Al: u4 0
+        Ah: u4 1
+        comp_idx: u2 0
+        ac_tbl_idx: u2 0
+        dc_tbl_idx: u2 0
+        comp_idx: u2 1
+        ac_tbl_idx: u2 0
+        dc_tbl_idx: u2 0
+        comp_idx: u2 2
+        ac_tbl_idx: u2 0
+        dc_tbl_idx: u2 0
+        last_needed_pass: U32[0 | 1 | 2 | u3+3] 0
+      }
+      @321.1 Scan {
+        num_components: U32[1 | 2 | 3 | 4] 1
+        Ss: u6 1
+        Se: u6 63
+        Al: u4 0
+        Ah: u4 1
+        comp_idx: u2 2
+        ac_tbl_idx: u2 1
+        dc_tbl_idx: u2 0
+        last_needed_pass: U32[0 | 1 | 2 | u3+3] 0
+      }
+      @324.7 Scan {
+        num_components: U32[1 | 2 | 3 | 4] 1
+        Ss: u6 1
+        Se: u6 63
+        Al: u4 0
+        Ah: u4 1
+        comp_idx: u2 1
+        ac_tbl_idx: u2 1
+        dc_tbl_idx: u2 0
+        last_needed_pass: U32[0 | 1 | 2 | u3+3] 0
+      }
+      @328.5 Scan {
+        num_components: U32[1 | 2 | 3 | 4] 1
+        Ss: u6 1
+        Se: u6 63
+        Al: u4 0
+        Ah: u4 1
+        comp_idx: u2 0
+        ac_tbl_idx: u2 0
+        dc_tbl_idx: u2 0
+        last_needed_pass: U32[0 | 1 | 2 | u3+3] 0
+      }
+      @332.3 ScanData {
+        num_reset_points: U32[0 | u2+1 | u4+4 | u16+20] 0
+        num_extra_zero_runs: U32[0 | u2+1 | u4+4 | u16+20] 0
+      }
+      @332.7 ScanData {
+        num_reset_points: U32[0 | u2+1 | u4+4 | u16+20] 0
+        num_extra_zero_runs: U32[0 | u2+1 | u4+4 | u16+20] 0
+      }
+      @333.3 ScanData {
+        num_reset_points: U32[0 | u2+1 | u4+4 | u16+20] 0
+        num_extra_zero_runs: U32[0 | u2+1 | u4+4 | u16+20] 0
+      }
+      @333.7 ScanData {
+        num_reset_points: U32[0 | u2+1 | u4+4 | u16+20] 0
+        num_extra_zero_runs: U32[0 | u2+1 | u4+4 | u16+20] 0
+      }
+      @334.3 ScanData {
+        num_reset_points: U32[0 | u2+1 | u4+4 | u16+20] 0
+        num_extra_zero_runs: U32[0 | u2+1 | u4+4 | u16+20] 0
+      }
+      @334.7 ScanData {
+        num_reset_points: U32[0 | u2+1 | u4+4 | u16+20] 0
+        num_extra_zero_runs: U32[0 | u2+1 | u4+4 | u16+20] 0
+      }
+      @335.3 ScanData {
+        num_reset_points: U32[0 | u2+1 | u4+4 | u16+20] 0
+        num_extra_zero_runs: U32[0 | u2+1 | u4+4 | u16+20] 0
+      }
+      @335.7 ScanData {
+        num_reset_points: U32[0 | u2+1 | u4+4 | u16+20] 0
+        num_extra_zero_runs: U32[0 | u2+1 | u4+4 | u16+20] 0
+      }
+      @336.3 ScanData {
+        num_reset_points: U32[0 | u2+1 | u4+4 | u16+20] 0
+        num_extra_zero_runs: U32[0 | u2+1 | u4+4 | u16+20] 0
+      }
+      @336.7 ScanData {
+        num_reset_points: U32[0 | u2+1 | u4+4 | u16+20] 0
+        num_extra_zero_runs: U32[0 | u2+1 | u4+4 | u16+20] 0
+      }
+      tail_data_len: U32[0 | u8+1 | u16+257 | u22+65793] 0
+      has_zero_padding_bit: u1 false
+      align
+    }
+    x"0b0880e0 00104a46 49460001 01000001 00010000 03"
+    <brotli decompressed=17>
+    %view brotli {
+      x"e000104a 46494600 01010000 01000100 00"
+    }
   }
   @359 $box4 Box <type="jxlp"> {
     size: =bytes($box4)

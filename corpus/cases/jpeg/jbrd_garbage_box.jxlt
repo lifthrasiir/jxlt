@@ -23,8 +23,96 @@
   @49 $box3 Box <type="jbrd"> {
     size: =bytes($box3)
     type: "jbrd"
-    x"a5a5a5a5 a5a5a5a5 a5a5a5a5 a5a5a5a5 a5a5a5a5 a5a5a5a5 a5a5a5a5 a5a5a5a5"
-    x"a5a5a5a5 a5a5a5a5 a5a5a5a5 a5a5a5a5 a5a5a5a5 a5a5a5a5 a5a5a5a5 a5a5a5a5"
+    @57 JPEGData {
+      is_gray: u1 true
+      marker: u6 18 <0xd2 RST>
+      marker: u6 11 <0xcb>
+      marker: u6 45 <0xed APP>
+      marker: u6 52 <0xf4>
+      marker: u6 18 <0xd2 RST>
+      marker: u6 11 <0xcb>
+      marker: u6 45 <0xed APP>
+      marker: u6 52 <0xf4>
+      marker: u6 18 <0xd2 RST>
+      marker: u6 11 <0xcb>
+      marker: u6 45 <0xed APP>
+      marker: u6 52 <0xf4>
+      marker: u6 18 <0xd2 RST>
+      marker: u6 11 <0xcb>
+      marker: u6 45 <0xed APP>
+      marker: u6 52 <0xf4>
+      marker: u6 18 <0xd2 RST>
+      marker: u6 11 <0xcb>
+      marker: u6 45 <0xed APP>
+      marker: u6 52 <0xf4>
+      marker: u6 18 <0xd2 RST>
+      marker: u6 11 <0xcb>
+      marker: u6 45 <0xed APP>
+      marker: u6 52 <0xf4>
+      marker: u6 18 <0xd2 RST>
+      marker: u6 11 <0xcb>
+      marker: u6 45 <0xed APP>
+      marker: u6 52 <0xf4>
+      marker: u6 18 <0xd2 RST>
+      marker: u6 11 <0xcb>
+      marker: u6 45 <0xed APP>
+      marker: u6 52 <0xf4>
+      marker: u6 18 <0xd2 RST>
+      marker: u6 11 <0xcb>
+      marker: u6 45 <0xed APP>
+      marker: u6 52 <0xf4>
+      marker: u6 18 <0xd2 RST>
+      marker: u6 11 <0xcb>
+      marker: u6 45 <0xed APP>
+      marker: u6 52 <0xf4>
+      marker: u6 18 <0xd2 RST>
+      marker: u6 11 <0xcb>
+      marker: u6 45 <0xed APP>
+      marker: u6 52 <0xf4>
+      marker: u6 18 <0xd2 RST>
+      marker: u6 11 <0xcb>
+      marker: u6 45 <0xed APP>
+      marker: u6 52 <0xf4>
+      marker: u6 18 <0xd2 RST>
+      marker: u6 11 <0xcb>
+      marker: u6 45 <0xed APP>
+      marker: u6 52 <0xf4>
+      marker: u6 18 <0xd2 RST>
+      marker: u6 11 <0xcb>
+      marker: u6 45 <0xed APP>
+      marker: u6 52 <0xf4>
+      marker: u6 18 <0xd2 RST>
+      marker: u6 11 <0xcb>
+      marker: u6 45 <0xed APP>
+      marker: u6 52 <0xf4>
+      marker: u6 18 <0xd2 RST>
+      marker: u6 11 <0xcb>
+      marker: u6 45 <0xed APP>
+      marker: u6 52 <0xf4>
+      marker: u6 18 <0xd2 RST>
+      marker: u6 11 <0xcb>
+      marker: u6 45 <0xed APP>
+      marker: u6 52 <0xf4>
+      marker: u6 18 <0xd2 RST>
+      marker: u6 11 <0xcb>
+      marker: u6 45 <0xed APP>
+      marker: u6 52 <0xf4>
+      marker: u6 18 <0xd2 RST>
+      marker: u6 11 <0xcb>
+      marker: u6 45 <0xed APP>
+      marker: u6 52 <0xf4>
+      marker: u6 18 <0xd2 RST>
+      marker: u6 11 <0xcb>
+      marker: u6 45 <0xed APP>
+      marker: u6 52 <0xf4>
+      marker: u6 18 <0xd2 RST>
+      marker: u6 11 <0xcb>
+      marker: u6 45 <0xed APP>
+      marker: u6 52 <0xf4>
+      marker: u6 18 <0xd2 RST>
+      <!error "Not enough bytes for header (read of 6 bits at @120.7 runs past the end at @121)">
+      b"1"
+    }
   }
   @121 $box4 Box <type="jxlp"> {
     size: =bytes($box4)

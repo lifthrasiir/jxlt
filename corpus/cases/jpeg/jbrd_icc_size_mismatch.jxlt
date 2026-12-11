@@ -23,21 +23,510 @@
   @638 $box3 Box <type="jbrd"> {
     size: =bytes($box3)
     type: "jbrd"
-    x"4071db00 8220082d 0302a02d 8650a340 c8552500 0020e4a8 6cc1509c ff1344c6"
-    x"08659c53 0ada8f90 21cc5207 1966a074 871aac0f 194e3e66 c0210715 163968d8"
-    x"81eda386 fefd9165 0e3bee40 43d1fd2f c6386392 4b36f964 94539e99 e69a6dbe"
-    x"19e79c85 1e9ae8a2 8d3e1ae9 a4a59e9a eaaaadbe 1aebacc5 1e9becb2 cd3e1bed"
-    x"b4e59e9b eebaedbe 1befbc05 1f9cf0c2 0d3f1cf1 c423977c 72ca2bb7 fc72cc33"
-    x"0f5df4d1 492fddf4 d3514f3d 76d967a7 bd76db6f c73df7e0 851f9ef8 e28d3f1e"
-    x"f9e4a397 7e7aeaab b7fe7aec b3073f7c f1c727bf 7cf3cf47 3f7df8e3 977f7efa"
-    x"ebb7ff7e fcf3ff57 30555502 0020e4a8 6cc1509c ff174442 29a3ac53 8ac47840"
-    x"c866d420 c3a43ad0 503dd870 ee21c70c 28c8070d 39e8b003 1b8b2c73 d4eff661"
-    x"c70dade8 8f3c33f8 24c3fb5f 8c71c625 9b7c32ca 29d35cb3 cd37e39c b3d04313"
-    x"5db4d147 239db4d4 53535db5 d557639d b5d86393 5db6d967 a39db6dc 73d35db7"
-    x"dd77e39d 77e0820f 4e78e186 1f8e78e2 914b3e39 e5955b7e 39e69987 2efae8a4"
-    x"976efae9 a8a71ebb ecb3d35e bbedb7e3 9e7bf0c2 0f4f7cf1 c61f8f7c f2d14b3f"
-    x"3df5d55b 7f3df6d9 872ffef8 e4976ffe f9e8a71f bffcf3d3 5fbffdf7 e39fffbf"
-    x"c00f0054 16000f08 80e00010 4a464946 00010100 00010001 000003"
+    <!error "ICC length is less than APP markers: requested 3147 more bytes, 3144 available">
+    @646 JPEGData {
+      is_gray: u1 false
+      marker: u6 32 <0xe0 APP>
+      marker: u6 34 <0xe2 APP>
+      marker: u6 27 <0xdb DQT>
+      marker: u6 27 <0xdb DQT>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 4 <0xc4 DHT>
+      marker: u6 4 <0xc4 DHT>
+      marker: u6 4 <0xc4 DHT>
+      marker: u6 4 <0xc4 DHT>
+      marker: u6 26 <0xda SOS>
+      marker: u6 25 <0xd9 EOI>
+      app_marker_type: U32[0 | 1 | u1+2 | u2+4] 0 <unknown>
+      len: u16 16
+      app_marker_type: U32[0 | 1 | u1+2 | u2+4] 1 <icc>
+      len: u16 3163
+      num_quant_tables: U32[1 | 2 | 3 | 4] 2
+      @659.1 QuantTable {
+        precision: u1 0
+        index: u2 0
+        is_last: u1 true
+      }
+      @659.5 QuantTable {
+        precision: u1 0
+        index: u2 1
+        is_last: u1 true
+      }
+      component_type: u2 1 <ycbcr>
+      quant_idx: u2 0
+      quant_idx: u2 1
+      quant_idx: u2 1
+      num_huffman_codes: U32[4 | u3+2 | u4+10 | u6+26] 4
+      @661.3 HuffmanCode {
+        is_ac: u1 false
+        id: u2 0
+        is_last: u1 true
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 5
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 2
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 0
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 1
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 2
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 3
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 4
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 5
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 6
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 7
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 8
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 9
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 10
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 11
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 256
+      }
+      @675.1 HuffmanCode {
+        is_ac: u1 true
+        id: u2 0
+        is_last: u1 true
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 2
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 3
+        count: U32[0 | 1 | u3+2 | u8] 3
+        count: U32[0 | 1 | u3+2 | u8] 2
+        count: U32[0 | 1 | u3+2 | u8] 4
+        count: U32[0 | 1 | u3+2 | u8] 3
+        count: U32[0 | 1 | u3+2 | u8] 5
+        count: U32[0 | 1 | u3+2 | u8] 5
+        count: U32[0 | 1 | u3+2 | u8] 4
+        count: U32[0 | 1 | u3+2 | u8] 4
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 126
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 1
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 2
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 3
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 0
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 4
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 17
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 5
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 18
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 33
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 49
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 65
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 6
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 19
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 81
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 97
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 7
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 34
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 113
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 20
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 50
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 129
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 145
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 161
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 8
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 35
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 66
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 177
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 193
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 21
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 82
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 209
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 240
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 36
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 51
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 98
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 114
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 130
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 9
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 10
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 22
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 23
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 24
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 25
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 26
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 37
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 38
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 39
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 40
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 41
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 42
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 52
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 53
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 54
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 55
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 56
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 57
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 58
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 67
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 68
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 69
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 70
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 71
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 72
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 73
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 74
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 83
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 84
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 85
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 86
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 87
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 88
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 89
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 90
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 99
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 100
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 101
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 102
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 103
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 104
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 105
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 106
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 115
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 116
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 117
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 118
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 119
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 120
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 121
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 122
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 131
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 132
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 133
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 134
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 135
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 136
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 137
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 138
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 146
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 147
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 148
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 149
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 150
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 151
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 152
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 153
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 154
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 162
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 163
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 164
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 165
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 166
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 167
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 168
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 169
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 170
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 178
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 179
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 180
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 181
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 182
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 183
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 184
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 185
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 186
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 194
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 195
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 196
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 197
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 198
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 199
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 200
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 201
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 202
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 210
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 211
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 212
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 213
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 214
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 215
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 216
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 217
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 218
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 225
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 226
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 227
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 228
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 229
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 230
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 231
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 232
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 233
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 234
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 241
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 242
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 243
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 244
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 245
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 246
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 247
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 248
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 249
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 250
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 256
+      }
+      @877.3 HuffmanCode {
+        is_ac: u1 false
+        id: u2 1
+        is_last: u1 true
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 3
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 2
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 0
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 1
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 2
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 3
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 4
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 5
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 6
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 7
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 8
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 9
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 10
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 11
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 256
+      }
+      @891.1 HuffmanCode {
+        is_ac: u1 true
+        id: u2 1
+        is_last: u1 true
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 2
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 2
+        count: U32[0 | 1 | u3+2 | u8] 4
+        count: U32[0 | 1 | u3+2 | u8] 4
+        count: U32[0 | 1 | u3+2 | u8] 3
+        count: U32[0 | 1 | u3+2 | u8] 4
+        count: U32[0 | 1 | u3+2 | u8] 7
+        count: U32[0 | 1 | u3+2 | u8] 5
+        count: U32[0 | 1 | u3+2 | u8] 4
+        count: U32[0 | 1 | u3+2 | u8] 4
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 2
+        count: U32[0 | 1 | u3+2 | u8] 120
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 0
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 1
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 2
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 3
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 17
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 4
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 5
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 33
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 49
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 6
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 18
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 65
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 81
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 7
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 97
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 113
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 19
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 34
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 50
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 129
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 8
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 20
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 66
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 145
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 161
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 177
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 193
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 9
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 35
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 51
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 82
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 240
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 21
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 98
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 114
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 209
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 10
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 22
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 36
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 52
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 225
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 37
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 241
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 23
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 24
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 25
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 26
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 38
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 39
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 40
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 41
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 42
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 53
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 54
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 55
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 56
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 57
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 58
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 67
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 68
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 69
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 70
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 71
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 72
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 73
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 74
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 83
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 84
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 85
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 86
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 87
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 88
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 89
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 90
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 99
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 100
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 101
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 102
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 103
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 104
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 105
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 106
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 115
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 116
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 117
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 118
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 119
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 120
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 121
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 122
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 130
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 131
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 132
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 133
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 134
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 135
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 136
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 137
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 138
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 146
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 147
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 148
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 149
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 150
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 151
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 152
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 153
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 154
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 162
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 163
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 164
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 165
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 166
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 167
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 168
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 169
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 170
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 178
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 179
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 180
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 181
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 182
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 183
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 184
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 185
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 186
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 194
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 195
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 196
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 197
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 198
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 199
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 200
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 201
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 202
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 210
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 211
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 212
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 213
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 214
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 215
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 216
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 217
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 218
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 226
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 227
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 228
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 229
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 230
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 231
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 232
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 233
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 234
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 242
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 243
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 244
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 245
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 246
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 247
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 248
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 249
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 250
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 256
+      }
+      @1093.6 Scan {
+        num_components: U32[1 | 2 | 3 | 4] 3
+        Ss: u6 0
+        Se: u6 63
+        Al: u4 0
+        Ah: u4 0
+        comp_idx: u2 0
+        ac_tbl_idx: u2 0
+        dc_tbl_idx: u2 0
+        comp_idx: u2 1
+        ac_tbl_idx: u2 1
+        dc_tbl_idx: u2 1
+        comp_idx: u2 2
+        ac_tbl_idx: u2 1
+        dc_tbl_idx: u2 1
+        last_needed_pass: U32[0 | 1 | 2 | u3+3] 0
+      }
+      @1099 ScanData {
+        num_reset_points: U32[0 | u2+1 | u4+4 | u16+20] 0
+        num_extra_zero_runs: U32[0 | u2+1 | u4+4 | u16+20] 0
+      }
+      tail_data_len: U32[0 | u8+1 | u16+257 | u22+65793] 0
+      has_zero_padding_bit: u1 false
+      align
+    }
+    x"0f0880e0 00104a46 49460001 01000001 00010000 03"
+    <brotli decompressed=17>
+    %view brotli {
+      x"e000104a 46494600 01010000 01000100 00"
+    }
   }
   @1121 $box4 Box <type="jxlp"> {
     size: =bytes($box4)

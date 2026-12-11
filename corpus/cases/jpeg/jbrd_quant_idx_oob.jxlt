@@ -23,21 +23,53 @@
   @49 $box3 Box <type="jbrd"> {
     size: =bytes($box3)
     type: "jbrd"
-    x"c06d0308 8220b40c 08805023 41c85525 000020e4 a86cc150 9cff1344 c608659c"
-    x"530ada8f 9021cc52 071966a0 74871aac 0f194e3e 66c02107 15163968 d881eda3"
-    x"86fefd91 650e3bee 4043d1fd 2fc63863 924b36f9 6494539e 99e69a6d be19e79c"
-    x"851e9ae8 a28d3e1a e9a4a59e 9aeaaaad be1aebac c51e9bec b2cd3e1b edb4e59e"
-    x"9beebaed be1befbc 051f9cf0 c20d3f1c f1c42397 7c72ca2b b7fc72cc 330f5df4"
-    x"d1492fdd f4d3514f 3d76d967 a7bd76db 6fc73df7 e0851f9e f8e28d3f 1ef9e4a3"
-    x"977e7aea abb7fe7a ecb3073f 7cf1c727 bf7cf3cf 473f7df8 e3977f7e faebb7ff"
-    x"7efcf3ff 57305555 020020e4 a86cc150 9cff1744 4229a3ac 538ac478 40c866d4"
-    x"20c3a43a d0503dd8 70ee21c7 0c28c807 0d39e8b0 031b8b2c 73d4eff6 61c70dad"
-    x"e88f3c33 f824c3fb 5f8c71c6 259b7c32 ca29d35c b3cd37e3 9cb3d043 135db4d1"
-    x"47239db4 d453535d b5d55763 9db5d863 935db6d9 67a39db6 dc73d35d b7dd77e3"
-    x"9d77e082 0f4e78e1 861f8e78 e2914b3e 39e5955b 7e39e699 872efae8 a4976efa"
-    x"e9a8a71e bbecb3d3 5ebbedb7 e39e7bf0 c20f4f7c f1c61f8f 7cf2d14b 3f3df5d5"
-    x"5b7f3df6 d9872ffe f8e4976f fef9e8a7 1fbffcf3 d35fbffd f7e39fff bfc00f00"
-    x"5416000f 0880e000 104a4649 46000101 00000100 01000003"
+    @57 JPEGData {
+      is_gray: u1 false
+      marker: u6 32 <0xe0 APP>
+      marker: u6 27 <0xdb DQT>
+      marker: u6 27 <0xdb DQT>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 4 <0xc4 DHT>
+      marker: u6 4 <0xc4 DHT>
+      marker: u6 4 <0xc4 DHT>
+      marker: u6 4 <0xc4 DHT>
+      marker: u6 26 <0xda SOS>
+      marker: u6 25 <0xd9 EOI>
+      app_marker_type: U32[0 | 1 | u1+2 | u2+4] 0 <unknown>
+      len: u16 16
+      num_quant_tables: U32[1 | 2 | 3 | 4] 2
+      @67.1 QuantTable {
+        precision: u1 0
+        index: u2 0
+        is_last: u1 true
+      }
+      @67.5 QuantTable {
+        precision: u1 0
+        index: u2 1
+        is_last: u1 true
+      }
+      component_type: u2 1 <ycbcr>
+      quant_idx: u2 0
+      quant_idx: u2 1
+      quant_idx: u2 2
+      <!error "Invalid quant table for component 2: 2 (at @69.1)">
+      b"0000010"
+      x"c8552500 0020e4a8 6cc1509c ff1344c6 08659c53 0ada8f90 21cc5207 1966a074"
+      x"871aac0f 194e3e66 c0210715 163968d8 81eda386 fefd9165 0e3bee40 43d1fd2f"
+      x"c6386392 4b36f964 94539e99 e69a6dbe 19e79c85 1e9ae8a2 8d3e1ae9 a4a59e9a"
+      x"eaaaadbe 1aebacc5 1e9becb2 cd3e1bed b4e59e9b eebaedbe 1befbc05 1f9cf0c2"
+      x"0d3f1cf1 c423977c 72ca2bb7 fc72cc33 0f5df4d1 492fddf4 d3514f3d 76d967a7"
+      x"bd76db6f c73df7e0 851f9ef8 e28d3f1e f9e4a397 7e7aeaab b7fe7aec b3073f7c"
+      x"f1c727bf 7cf3cf47 3f7df8e3 977f7efa ebb7ff7e fcf3ff57 30555502 0020e4a8"
+      x"6cc1509c ff174442 29a3ac53 8ac47840 c866d420 c3a43ad0 503dd870 ee21c70c"
+      x"28c8070d 39e8b003 1b8b2c73 d4eff661 c70dade8 8f3c33f8 24c3fb5f 8c71c625"
+      x"9b7c32ca 29d35cb3 cd37e39c b3d04313 5db4d147 239db4d4 53535db5 d557639d"
+      x"b5d86393 5db6d967 a39db6dc 73d35db7 dd77e39d 77e0820f 4e78e186 1f8e78e2"
+      x"914b3e39 e5955b7e 39e69987 2efae8a4 976efae9 a8a71ebb ecb3d35e bbedb7e3"
+      x"9e7bf0c2 0f4f7cf1 c61f8f7c f2d14b3f 3df5d55b 7f3df6d9 872ffef8 e4976ffe"
+      x"f9e8a71f bffcf3d3 5fbffdf7 e39fffbf c00f0054 16000f08 80e00010 4a464946"
+      x"00010100 00010001 000003"
+    }
   }
   @529 $box4 Box <type="jxlp"> {
     size: =bytes($box4)

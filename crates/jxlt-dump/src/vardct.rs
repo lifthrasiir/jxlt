@@ -133,6 +133,9 @@ pub struct GlobalState {
     /// Bit set of the AC strategies used anywhere in the frame.
     pub used_acs: u32,
     pub num_histograms: u32,
+    /// Quantization table 0 is a raw table with JPEG's denominator, as JPEG
+    /// reconstruction needs (known once the DequantMatrices are parsed).
+    pub quant_jpeg_ok: bool,
     /// One entropy code per pass for the AC coefficients.
     pub codes: Vec<Code>,
     pub hf_global_done: bool,
@@ -228,23 +231,26 @@ fn block_ctx_map(r: &mut Reader) -> R<BlockCtxMap> {
     Ok(m)
 }
 
-/// Returns (base_correlation_x, base_correlation_b).
-fn lf_channel_correlation(r: &mut Reader) -> R<(f32, f32)> {
+/// Returns (base_correlation_x, base_correlation_b) and whether the map is
+/// JPEG-compatible (`ColorCorrelation::IsJPEGCompatible`).
+fn lf_channel_correlation(r: &mut Reader) -> R<((f32, f32), bool)> {
     r.begin("LfChannelCorrelation");
     let mut base = [0.0, 1.0];
+    let mut jpeg_ok = false;
     if !r.bool("all_default")? {
-        r.u32([c(84), c(256), d(8, 2), d(16, 258)], "colour_factor")?;
+        let factor = r.u32([c(84), c(256), d(8, 2), d(16, 258)], "colour_factor")?;
         for (n, b) in ["base_correlation_x", "base_correlation_b"].into_iter().zip(&mut base) {
             *b = f16(r, n)?;
             if b.abs() > 4.0 {
                 return r.invalid("base correlation is out of range");
             }
         }
-        r.bits_dec(8, "x_factor_lf")?;
-        r.bits_dec(8, "b_factor_lf")?;
+        let x = r.bits_dec(8, "x_factor_lf")?;
+        let b = r.bits_dec(8, "b_factor_lf")?;
+        jpeg_ok = factor == 84 && base == [0.0, 0.0] && x == 128 && b == 128;
     }
     r.end();
-    Ok((base[0], base[1]))
+    Ok(((base[0], base[1]), jpeg_ok))
 }
 
 pub fn lf_global(r: &mut Reader, st: &mut FrameState) -> R<()> {
@@ -254,7 +260,7 @@ pub fn lf_global(r: &mut Reader, st: &mut FrameState) -> R<()> {
     let quant_lf = r.u32([c(16), d(5, 1), d(8, 1), d(16, 1)], "quant_lf")?;
     r.end();
     let bctx = block_ctx_map(r)?;
-    st.cfl_base = lf_channel_correlation(r)?;
+    (st.cfl_base, st.cfl_jpeg_ok) = lf_channel_correlation(r)?;
     let nblocks = f.xsize_blocks * f.ysize_blocks;
     if nblocks > MAX_BLOCKS {
         return r.unsupported("frame is too large");
@@ -562,6 +568,8 @@ pub fn hf_global(r: &mut Reader, st: &mut FrameState) -> R<()> {
         for idx in 0..NUM_QUANT_TABLES as usize {
             params.push(quant_encoding(r, st, idx)?);
         }
+        st.vardct.quant_jpeg_ok =
+            matches!(&params[0], QuantParams::Raw { den, .. } if (den - 1.0 / (8.0 * 255.0)).abs() <= 1e-8);
         // `EnsureComputed`: only the tables of used AC strategies.
         for (acs, &table) in crate::quant::ACS_TO_TABLE.iter().enumerate() {
             if st.vardct.used_acs & (1 << acs) != 0
@@ -629,6 +637,9 @@ pub fn pass_group(r: &mut Reader, st: &mut FrameState, pass: u32, group: u64) ->
     let (hs, vs): ([u32; 3], [u32; 3]) = (std::array::from_fn(|c| f.hshift(c)), std::array::from_fn(|c| f.vshift(c)));
     // Number of nonzero coefficients (per 8x8 block) of each channel.
     let (gw, gh) = (rect.w, rect.h);
+    // An AC coefficient of Y beyond the JPEG range (+-4095) cannot be written
+    // as JPEG; X and B can still be brought back by chroma-from-luma.
+    let mut overflow = false;
     let mut nzs = [vec![0i32; gw * gh], vec![0i32; gw * gh], vec![0i32; gw * gh]];
     let mut by = 0;
     while by < gh {
@@ -690,6 +701,7 @@ pub fn pass_group(r: &mut Reader, st: &mut FrameState, pass: u32, group: u64) ->
                 while k < size && nzeros != 0 {
                     let ctx = histo_offset + zero_density_context(nzeros, k, covered, log2, prev);
                     let u = s.read(r, ctx as u32)?;
+                    overflow |= ch == 1 && u.div_ceil(2) > 4095;
                     prev = (u != 0) as usize;
                     nzeros -= prev;
                     k += 1;
@@ -706,5 +718,6 @@ pub fn pass_group(r: &mut Reader, st: &mut FrameState, pass: u32, group: u64) ->
     }
     s.finish(r)?;
     r.end();
+    st.jpeg_coeff_overflow |= overflow;
     Ok(())
 }

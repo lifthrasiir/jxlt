@@ -495,22 +495,6 @@ fn check_frozen(name: &str, f: &Frozen, decls: &str, diags: &mut Vec<String>) {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn scans_fields() {
-        let (f, v, z) = scan(
-            "%jxlt 1\nA <x: 1> { a: u1 1 b: \"s:\" x\"00\" }\n$c %code frozen { k=1 } { q: u1 0 }\n%symbols $c { 0:1 }\nB { c: 2 }\n",
-        );
-        let names: Vec<_> = f.iter().map(|x| (x.name.as_str(), x.path.as_str())).collect();
-        assert_eq!(names, vec![("a", "A"), ("b", "A"), ("c", "B")]);
-        assert!(v.is_empty());
-        assert_eq!((z.len(), z[0].keys.trim(), z[0].header.trim()), (1, "k=1", "q: u1 0"));
-    }
-}
-
 /// Labels (or, for unlabeled blocks, kinds) of the blocks whose body starts
 /// with `<collapsed>`, as `jxlt dump --collapse=...` writes them.
 fn collapsed_sections(src: &str) -> Vec<String> {
@@ -531,4 +515,20 @@ fn collapsed_sections(src: &str) -> Vec<String> {
         }
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn scans_fields() {
+        let (f, v, z) = scan(
+            "%jxlt 1\nA <x: 1> { a: u1 1 b: \"s:\" x\"00\" }\n$c %code frozen { k=1 } { q: u1 0 }\n%symbols $c { 0:1 }\nB { c: 2 }\n",
+        );
+        let names: Vec<_> = f.iter().map(|x| (x.name.as_str(), x.path.as_str())).collect();
+        assert_eq!(names, vec![("a", "A"), ("b", "A"), ("c", "B")]);
+        assert!(v.is_empty());
+        assert_eq!((z.len(), z[0].keys.trim(), z[0].header.trim()), (1, "k=1", "q: u1 0"));
+    }
 }

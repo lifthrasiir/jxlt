@@ -327,7 +327,10 @@ fn prelude_defs_are_not_block_names() {
     let mut texts: Vec<String> = fixtures().iter().map(|(_, d)| jxlt_dump::dump(d, &Default::default())).collect();
     for area in std::fs::read_dir(corpus).unwrap() {
         for f in std::fs::read_dir(area.unwrap().path()).unwrap() {
-            texts.push(std::fs::read_to_string(f.unwrap().path()).unwrap());
+            let p = f.unwrap().path();
+            if p.extension().is_some_and(|e| e == "jxlt") {
+                texts.push(std::fs::read_to_string(p).unwrap());
+            }
         }
     }
     for t in &texts {

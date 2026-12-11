@@ -145,11 +145,15 @@ pub struct Reader<'a> {
     pub toks: Vec<Tok>,
     /// Every entropy code parsed, by id (see `Mark::CodeBegin`).
     pub codes: Vec<Option<crate::entropy::Code>>,
+    /// The `jbrd` box of a container, for checks that need the codestream.
+    pub jbrd: Option<crate::jbrd::Info>,
+    /// What the first frame says about JPEG reconstruction.
+    pub jpeg_frame: Option<crate::jbrd::FrameFacts>,
 }
 
 impl<'a> Reader<'a> {
     pub fn new(data: &'a [u8]) -> Self {
-        Reader { data, pos: 0, limit: 8 * data.len() as u64, toks: Vec::new(), codes: Vec::new() }
+        Reader { data, pos: 0, limit: 8 * data.len() as u64, toks: Vec::new(), codes: Vec::new(), jbrd: None, jpeg_frame: None }
     }
 
     pub fn data(&self) -> &'a [u8] {

@@ -35,6 +35,9 @@ struct Parts {
     last_seen: bool,
     version: Option<u32>,
     jbrd_seen: bool,
+    /// Content size of the first Exif / xml box (for JPEG reconstruction).
+    exif: Option<u64>,
+    xml: Option<u64>,
 }
 
 impl Parts {
@@ -97,6 +100,9 @@ pub fn dump_container(r: &mut Reader) -> (Vec<u8>, Vec<Segment>) {
     }
     if parts.pieces.is_empty() {
         r.annot("!error \"no jxlc or jxlp box: the file has no codestream\"");
+    }
+    if let Some(j) = &mut r.jbrd {
+        (j.exif, j.xml) = (parts.exif, parts.xml);
     }
     // Parts still waiting were never reached: a decoder stops at the gap.
     // They go last, so the codestream dump shows them as extra data.
@@ -213,8 +219,19 @@ fn one_box(
         b"jbrd" => {
             if parts.jbrd_seen {
                 complain(r, "multiple JPEG reconstruction boxes not supported");
+            } else if !truncated {
+                parts.jbrd_seen = true;
+                r.jbrd = Some(crate::jbrd::dump(r, p, label.clone(), parts.pieces.iter().map(|q| q.len).sum()));
+                r.end();
+                return Ok(());
             }
             parts.jbrd_seen = true;
+        }
+        b"Exif" if !truncated => {
+            parts.exif.get_or_insert(p);
+        }
+        b"xml " if !truncated => {
+            parts.xml.get_or_insert(p);
         }
         b"jxlc" => {
             if parts.last_seen {
@@ -261,13 +278,18 @@ fn one_box(
         return Ok(());
     }
     if &ty == b"brob" && p >= 4 && !truncated {
-        r.bytes(4, "inner_type")?;
+        let inner = r.bytes(4, "inner_type")?;
         p -= 4;
         let off = (r.pos() / 8) as usize;
         let comp = &data[off..off + p as usize];
         r.raw(8 * p)?;
         match brotli_view(comp) {
             Ok(v) => {
+                match inner.as_slice() {
+                    b"Exif" => _ = parts.exif.get_or_insert(v.len() as u64),
+                    b"xml " => _ = parts.xml.get_or_insert(v.len() as u64),
+                    _ => {}
+                }
                 r.annot(format!("brotli decompressed={}", v.len()));
                 r.push(Tok::View { name: "brotli".into(), bytes: v });
             }

@@ -8,6 +8,7 @@ pub mod entropy;
 pub mod features;
 pub mod headers;
 pub mod icc;
+pub mod jbrd;
 pub mod fmt;
 pub mod lint;
 pub mod live;
@@ -44,15 +45,23 @@ pub fn dump(data: &[u8], opts: &Options) -> String {
     if data.starts_with(&container::SIGNATURE) {
         let mut r = Reader::new(data);
         let (cs, segs) = container::dump_container(&mut r);
+        let mut cs_toks = None;
+        if !cs.is_empty() || r.toks.iter().any(|t| matches!(t, trace::Tok::Splice { .. })) {
+            let mut cr = Reader::new(&cs);
+            codestream::dump_codestream(&mut cr, &cs_opts);
+            if let Some(j) = r.jbrd.take() {
+                jbrd::finish(&mut r.toks, &j, cr.jpeg_frame.as_ref(), &cr.toks);
+            }
+            annotate_file_pos(&mut cr.toks, &segs);
+            cs_toks = Some(finish_toks(&cs, cr, opts));
+        } else if let Some(j) = r.jbrd.take() {
+            jbrd::finish(&mut r.toks, &j, None, &[]);
+        }
         p.line("%output file");
         p.open("%stream file");
         p.tokens(data, &r.toks);
         p.close();
-        if !cs.is_empty() || r.toks.iter().any(|t| matches!(t, trace::Tok::Splice { .. })) {
-            let mut cr = Reader::new(&cs);
-            codestream::dump_codestream(&mut cr, &cs_opts);
-            annotate_file_pos(&mut cr.toks, &segs);
-            let toks = finish_toks(&cs, cr, opts);
+        if let Some(toks) = cs_toks {
             p.open("%stream cs");
             p.tokens(&cs, &toks);
             p.close();

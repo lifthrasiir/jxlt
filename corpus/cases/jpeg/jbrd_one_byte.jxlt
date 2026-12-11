@@ -23,7 +23,12 @@
   @49 $box3 Box <type="jbrd"> {
     size: =bytes($box3)
     type: "jbrd"
-    b"00000011"
+    @57 JPEGData {
+      is_gray: u1 false
+      marker: u6 32 <0xe0 APP>
+      <!error "Not enough bytes for header (read of 6 bits at @57.7 runs past the end at @58)">
+      b"1"
+    }
   }
   @58 $box4 Box <type="jxlp"> {
     size: =bytes($box4)

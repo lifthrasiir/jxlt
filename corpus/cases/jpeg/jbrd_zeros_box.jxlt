@@ -23,10 +23,144 @@
   @49 $box3 Box <type="jbrd"> {
     size: =bytes($box3)
     type: "jbrd"
-    x"00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000"
-    x"00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000"
-    x"00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000"
-    x"00000000"
+    @57 JPEGData {
+      is_gray: u1 false
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 0 <0xc0 SOF0>
+      <!error "Not enough bytes for header (read of 6 bits at @156.7 runs past the end at @157)">
+      b"0"
+    }
   }
   @157 $box4 Box <type="jxlp"> {
     size: =bytes($box4)

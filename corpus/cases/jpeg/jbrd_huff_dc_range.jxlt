@@ -23,21 +23,88 @@
   @49 $box3 Box <type="jbrd"> {
     size: =bytes($box3)
     type: "jbrd"
-    x"c06d0308 8220b40c 088050a3 40c85525 00804f08 392a5b30 14e7ff04 91314219"
-    x"e79482f6 236408b3 d4418619 28dda106 eb438693 8f1970c8 4185450e 1a7660fb"
-    x"a8a17f7f 6499c38e 3bd05074 ff8b31ce 98e4924d 3e19e594 67a6b966 9b6fc639"
-    x"67a18726 ba68a38f 463a69a9 a7a6ba6a abafc63a 6bb1c726 bb6cb3cf 463b6db9"
-    x"e7a6bb6e bbefc63b 6fc10727 bc70c30f 473cf1c8 259f9cf2 ca2dbf1c f3cc4317"
-    x"7d74d24b 37fd74d4 538f5df6 d969afdd f6db71cf 3d78e187 27be78e3 8f473ef9"
-    x"e8a59f9e faeaadbf 1efbecc1 0f5ffcf1 c92fdffc f3d14f1f fef8e59f 9ffefaed"
-    x"bf1ffffc ff154c55 95000008 392a5b30 14e7ff05 9150ca28 eb942231 1e10b219"
-    x"35c830a9 0e34540f 369c7bc8 31030af2 41430e3a ecc0c622 cb1cf5bb 7dd87143"
-    x"2bfa23cf 0c3ec9f0 fe17639c 71c9269f 8c72ca34 d76cf3cd 38e72cf4 d044176d"
-    x"f4d14827 2df5d454 576df5d5 58672df6 d864976d f6d968a7 2df7dc74 d76df7dd"
-    x"78e71db8 e083135e b8e18723 9e78e492 4f4e79e5 965f8e79 e6a18b3e 3ae9a59b"
-    x"7e3aeaa9 c72efbec b4d76efb edb8e71e bcf0c313 5fbcf1c7 239f7cf4 d24f4f7d"
-    x"f5d65f8f 7df6e18b 3f3ef9e5 9b7f3efa e9c72fff fcf4d76f fffdf8e7 ff2ff003"
-    x"00950500 0f0880e0 00104a46 49460001 01000001 00010000 03"
+    @57 JPEGData {
+      is_gray: u1 false
+      marker: u6 32 <0xe0 APP>
+      marker: u6 27 <0xdb DQT>
+      marker: u6 27 <0xdb DQT>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 4 <0xc4 DHT>
+      marker: u6 4 <0xc4 DHT>
+      marker: u6 4 <0xc4 DHT>
+      marker: u6 4 <0xc4 DHT>
+      marker: u6 26 <0xda SOS>
+      marker: u6 25 <0xd9 EOI>
+      app_marker_type: U32[0 | 1 | u1+2 | u2+4] 0 <unknown>
+      len: u16 16
+      num_quant_tables: U32[1 | 2 | 3 | 4] 2
+      @67.1 QuantTable {
+        precision: u1 0
+        index: u2 0
+        is_last: u1 true
+      }
+      @67.5 QuantTable {
+        precision: u1 0
+        index: u2 1
+        is_last: u1 true
+      }
+      component_type: u2 1 <ycbcr>
+      quant_idx: u2 0
+      quant_idx: u2 1
+      quant_idx: u2 1
+      num_huffman_codes: U32[4 | u3+2 | u4+10 | u6+26] 4
+      @69.3 HuffmanCode {
+        is_ac: u1 false
+        id: u2 0
+        is_last: u1 true
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 5
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 1
+        count: U32[0 | 1 | u3+2 | u8] 2
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        count: U32[0 | 1 | u3+2 | u8] 0
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 40
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 1
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 2
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 3
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 4
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 5
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 6
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 7
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 8
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 9
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 10
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 11
+        value: U32[u2 | u2+4 | u4+8 | u8+1] 256
+        <!error "Huffman symbols out of DC range (at @83.7)">
+        b"1"
+        x"04913142 19e79482 f6236408 b3d44186 1928dda1 06eb4386 938f1970 c8418545"
+        x"0e1a7660 fba8a17f 7f6499c3 8e3bd050 74ff8b31 ce98e492 4d3e19e5 9467a6b9"
+        x"669b6fc6 3967a187 26ba68a3 8f463a69 a9a7a6ba 6aabafc6 3a6bb1c7 26bb6cb3"
+        x"cf463b6d b9e7a6bb 6ebbefc6 3b6fc107 27bc70c3 0f473cf1 c8259f9c f2ca2dbf"
+        x"1cf3cc43 177d74d2 4b37fd74 d4538f5d f6d969af ddf6db71 cf3d78e1 8727be78"
+        x"e38f473e f9e8a59f 9efaeaad bf1efbec c10f5ffc f1c92fdf fcf3d14f 1ffef8e5"
+        x"9f9ffefa edbf1fff fcff154c 55950000 08392a5b 3014e7ff 059150ca 28eb9422"
+        x"311e10b2 1935c830 a90e3454 0f369c7b c831030a f241430e 3aecc0c6 22cb1cf5"
+        x"bb7dd871 432bfa23 cf0c3ec9 f0fe1763 9c71c926 9f8c72ca 34d76cf3 cd38e72c"
+        x"f4d04417 6df4d148 272df5d4 54576df5 d558672d f6d86497 6df6d968 a72df7dc"
+        x"74d76df7 dd78e71d b8e08313 5eb8e187 239e78e4 924f4e79 e5965f8e 79e6a18b"
+        x"3e3ae9a5 9b7e3aea a9c72efb ecb4d76e fbedb8e7 1ebcf0c3 135fbcf1 c7239f7c"
+        x"f4d24f4f 7df5d65f 8f7df6e1 8b3f3ef9 e59b7f3e fae9c72f fffcf4d7 6ffffdf8"
+        x"e7ff2ff0 03009505 000f0880 e000104a 46494600 01010000 01000100 0003"
+      }
+    }
   }
   @530 $box4 Box <type="jxlp"> {
     size: =bytes($box4)

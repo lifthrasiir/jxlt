@@ -190,6 +190,9 @@ fn frame(
         parsed[phys] = Some(r.take_since(cp));
         r.set_limit(old);
     }
+    if !is_preview && r.jpeg_frame.is_none() {
+        r.jpeg_frame = Some(crate::jbrd::frame_facts(info, &f, &st));
+    }
     // Print in physical order.
     for (i, &(tok, size)) in entries.iter().enumerate() {
         let label = format!("f{index}s{i}");

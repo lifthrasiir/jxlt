@@ -34,6 +34,10 @@ pub struct FrameState<'a> {
     pub spline_area: Option<features::SplineArea>,
     /// LfChannelCorrelation's base_correlation_x/_b (the defaults if absent).
     pub cfl_base: (f32, f32),
+    /// The color correlation map is what JPEG reconstruction needs.
+    pub cfl_jpeg_ok: bool,
+    /// Some Y coefficient is out of the range JPEG can hold.
+    pub jpeg_coeff_overflow: bool,
     pub modular: modular::GlobalState,
     pub vardct: vardct::GlobalState,
 }
@@ -47,6 +51,8 @@ impl<'a> FrameState<'a> {
             lf_global_failed: false,
             spline_area: None,
             cfl_base: (0.0, 1.0),
+            cfl_jpeg_ok: false,
+            jpeg_coeff_overflow: false,
             modular: Default::default(),
             vardct: Default::default(),
         }

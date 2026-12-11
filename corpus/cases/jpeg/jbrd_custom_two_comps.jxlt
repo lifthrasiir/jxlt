@@ -23,21 +23,51 @@
   @49 $box3 Box <type="jbrd"> {
     size: =bytes($box3)
     type: "jbrd"
-    x"c06d0308 8220b40c 0880502f 408040c8 55250000 20e4a86c c1509cff 1344c608"
-    x"659c530a da8f9021 cc520719 66a07487 1aac0f19 4e3e66c0 21071516 3968d881"
-    x"eda386fe fd91650e 3bee4043 d1fd2fc6 3863924b 36f96494 539e99e6 9a6dbe19"
-    x"e79c851e 9ae8a28d 3e1ae9a4 a59e9aea aaadbe1a ebacc51e 9becb2cd 3e1bedb4"
-    x"e59e9bee baedbe1b efbc051f 9cf0c20d 3f1cf1c4 23977c72 ca2bb7fc 72cc330f"
-    x"5df4d149 2fddf4d3 514f3d76 d967a7bd 76db6fc7 3df7e085 1f9ef8e2 8d3f1ef9"
-    x"e4a3977e 7aeaabb7 fe7aecb3 073f7cf1 c727bf7c f3cf473f 7df8e397 7f7efaeb"
-    x"b7ff7efc f3ff5730 55550200 20e4a86c c1509cff 17444229 a3ac538a c47840c8"
-    x"66d420c3 a43ad050 3dd870ee 21c70c28 c8070d39 e8b0031b 8b2c73d4 eff661c7"
-    x"0dade88f 3c33f824 c3fb5f8c 71c6259b 7c32ca29 d35cb3cd 37e39cb3 d043135d"
-    x"b4d14723 9db4d453 535db5d5 57639db5 d863935d b6d967a3 9db6dc73 d35db7dd"
-    x"77e39d77 e0820f4e 78e1861f 8e78e291 4b3e39e5 955b7e39 e699872e fae8a497"
-    x"6efae9a8 a71ebbec b3d35ebb edb7e39e 7bf0c20f 4f7cf1c6 1f8f7cf2 d14b3f3d"
-    x"f5d55b7f 3df6d987 2ffef8e4 976ffef9 e8a71fbf fcf3d35f bffdf7e3 9fffbfc0"
-    x"0f005416 000f0880 e000104a 46494600 01010000 01000100 0003"
+    @57 JPEGData {
+      is_gray: u1 false
+      marker: u6 32 <0xe0 APP>
+      marker: u6 27 <0xdb DQT>
+      marker: u6 27 <0xdb DQT>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 4 <0xc4 DHT>
+      marker: u6 4 <0xc4 DHT>
+      marker: u6 4 <0xc4 DHT>
+      marker: u6 4 <0xc4 DHT>
+      marker: u6 26 <0xda SOS>
+      marker: u6 25 <0xd9 EOI>
+      app_marker_type: U32[0 | 1 | u1+2 | u2+4] 0 <unknown>
+      len: u16 16
+      num_quant_tables: U32[1 | 2 | 3 | 4] 2
+      @67.1 QuantTable {
+        precision: u1 0
+        index: u2 0
+        is_last: u1 true
+      }
+      @67.5 QuantTable {
+        precision: u1 0
+        index: u2 1
+        is_last: u1 true
+      }
+      component_type: u2 3 <custom>
+      num_components: U32[1 | 2 | 3 | 4] 2
+      <!error "Invalid number of components: 2 (at @68.5)">
+      b"100"
+      x"408040c8 55250000 20e4a86c c1509cff 1344c608 659c530a da8f9021 cc520719"
+      x"66a07487 1aac0f19 4e3e66c0 21071516 3968d881 eda386fe fd91650e 3bee4043"
+      x"d1fd2fc6 3863924b 36f96494 539e99e6 9a6dbe19 e79c851e 9ae8a28d 3e1ae9a4"
+      x"a59e9aea aaadbe1a ebacc51e 9becb2cd 3e1bedb4 e59e9bee baedbe1b efbc051f"
+      x"9cf0c20d 3f1cf1c4 23977c72 ca2bb7fc 72cc330f 5df4d149 2fddf4d3 514f3d76"
+      x"d967a7bd 76db6fc7 3df7e085 1f9ef8e2 8d3f1ef9 e4a3977e 7aeaabb7 fe7aecb3"
+      x"073f7cf1 c727bf7c f3cf473f 7df8e397 7f7efaeb b7ff7efc f3ff5730 55550200"
+      x"20e4a86c c1509cff 17444229 a3ac538a c47840c8 66d420c3 a43ad050 3dd870ee"
+      x"21c70c28 c8070d39 e8b0031b 8b2c73d4 eff661c7 0dade88f 3c33f824 c3fb5f8c"
+      x"71c6259b 7c32ca29 d35cb3cd 37e39cb3 d043135d b4d14723 9db4d453 535db5d5"
+      x"57639db5 d863935d b6d967a3 9db6dc73 d35db7dd 77e39d77 e0820f4e 78e1861f"
+      x"8e78e291 4b3e39e5 955b7e39 e699872e fae8a497 6efae9a8 a71ebbec b3d35ebb"
+      x"edb7e39e 7bf0c20f 4f7cf1c6 1f8f7cf2 d14b3f3d f5d55b7f 3df6d987 2ffef8e4"
+      x"976ffef9 e8a71fbf fcf3d35f bffdf7e3 9fffbfc0 0f005416 000f0880 e000104a"
+      x"46494600 01010000 01000100 0003"
+    }
   }
   @531 $box4 Box <type="jxlp"> {
     size: =bytes($box4)

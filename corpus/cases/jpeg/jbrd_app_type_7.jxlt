@@ -23,21 +23,37 @@
   @49 $box3 Box <type="jbrd"> {
     size: =bytes($box3)
     type: "jbrd"
-    x"c06d0308 8220b4ec 2100428d 02215795 00008090 a3b20543 71fe4f10 19239471"
-    x"4e29683f 4286304b 1d649881 d21d6ab0 3e6438f9 9801871c 5458e4a0 6107b68f"
-    x"1afaf747 9639ecb8 030d45f7 bf18e38c 492ed9e4 93514e79 669a6bb6 f9669c73"
-    x"167a68a2 8b36fa68 a493967a 6aaaabb6 fa6aacb3 167b6cb2 cb36fb6c b4d3967b"
-    x"6ebaebb6 fb6ebcf3 167c70c2 0b37fc70 c4138f5c f2c929af dcf2cb31 cf3c74d1"
-    x"4727bd74 d34f473d f5d8659f 9df6da6d bf1df7dc 83177e78 e28b37fe 78e4938f"
-    x"5efae9a9 afdefaeb b1cf1efc f0c51f9f fcf2cd3f 1ffdf4e1 8f5ffef9 e9afdffe"
-    x"fbf1cfff 5fc15455 09008090 a3b20543 71fe5f10 09a58cb2 4e2912e3 01219b51"
-    x"830c93ea 4043f560 c3b9871c 33a0201f 34e4a0c3 0e6c2cb2 cc51bfdb 871d37b4"
-    x"a23ff2cc e0930cef 7f31c619 976cf2c9 28a74c73 cd36df8c 73ce420f 4d74d146"
-    x"1f8d74d2 524f4d75 d5565f8d 75d6628f 4d76d966 9f8d76da 72cf4d77 dd76df8d"
-    x"77de810b 3e38e185 1b7e38e2 89472ef9 e494576e f9e59867 1ebae8a3 935ebae9"
-    x"a7a39e7a ecb2cf4e 7bedb6df 8e7beec1 0b3f3cf1 c51b7f3c f2c9472f fdf4d457"
-    x"6ffdf5d8 671fbef8 e3935fbe f9e7a39f 7efcf2cf 4f7ffdf6 df8f7ffe ff023f00"
-    x"50590000 0f0880e0 00104a46 49460001 01000001 00010000 03"
+    @57 JPEGData {
+      is_gray: u1 false
+      marker: u6 32 <0xe0 APP>
+      marker: u6 27 <0xdb DQT>
+      marker: u6 27 <0xdb DQT>
+      marker: u6 0 <0xc0 SOF0>
+      marker: u6 4 <0xc4 DHT>
+      marker: u6 4 <0xc4 DHT>
+      marker: u6 4 <0xc4 DHT>
+      marker: u6 4 <0xc4 DHT>
+      marker: u6 26 <0xda SOS>
+      marker: u6 25 <0xd9 EOI>
+      app_marker_type: U32[0 | 1 | u1+2 | u2+4] 7 <invalid>
+      <!error "Unknown app marker type 7 (at @65.1)">
+      b"0000100"
+      x"00428d02 21579500 008090a3 b2054371 fe4f1019 2394714e 29683f42 86304b1d"
+      x"649881d2 1d6ab03e 6438f998 01871c54 58e4a061 07b68f1a faf74796 39ecb803"
+      x"0d45f7bf 18e38c49 2ed9e493 514e7966 9a6bb6f9 669c7316 7a68a28b 36fa68a4"
+      x"93967a6a aaabb6fa 6aacb316 7b6cb2cb 36fb6cb4 d3967b6e baebb6fb 6ebcf316"
+      x"7c70c20b 37fc70c4 138f5cf2 c929afdc f2cb31cf 3c74d147 27bd74d3 4f473df5"
+      x"d8659f9d f6da6dbf 1df7dc83 177e78e2 8b37fe78 e4938f5e fae9a9af defaebb1"
+      x"cf1efcf0 c51f9ffc f2cd3f1f fdf4e18f 5ffef9e9 afdffefb f1cfff5f c1545509"
+      x"008090a3 b2054371 fe5f1009 a58cb24e 2912e301 219b5183 0c93ea40 43f560c3"
+      x"b9871c33 a0201f34 e4a0c30e 6c2cb2cc 51bfdb87 1d37b4a2 3ff2cce0 930cef7f"
+      x"31c61997 6cf2c928 a74c73cd 36df8c73 ce420f4d 74d1461f 8d74d252 4f4d75d5"
+      x"565f8d75 d6628f4d 76d9669f 8d76da72 cf4d77dd 76df8d77 de810b3e 38e1851b"
+      x"7e38e289 472ef9e4 94576ef9 e598671e bae8a393 5ebae9a7 a39e7aec b2cf4e7b"
+      x"edb6df8e 7beec10b 3f3cf1c5 1b7f3cf2 c9472ffd f4d4576f fdf5d867 1fbef8e3"
+      x"935fbef9 e7a39f7e fcf2cf4f 7ffdf6df 8f7ffeff 023f0050 5900000f 0880e000"
+      x"104a4649 46000101 00000100 01000003"
+    }
   }
   @530 $box4 Box <type="jxlp"> {
     size: =bytes($box4)

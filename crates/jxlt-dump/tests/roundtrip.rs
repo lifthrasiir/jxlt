@@ -345,3 +345,13 @@ fn prelude_defs_are_not_block_names() {
         }
     }
 }
+
+/// libjxl serializes prefix code lengths with brotli's rule (repeat codes,
+/// hskip); such codes still dump live, via `lengths.method=brotli`.
+#[test]
+fn libjxl_prefix_codes_are_live() {
+    let data = std::fs::read(data_dir().join("icc_prefix_rle.jxl")).unwrap();
+    let text = jxlt_dump::dump(&data, &Default::default());
+    assert!(text.contains("lengths.method=brotli"), "{text}");
+    assert!(!text.lines().any(|l| l.contains("%code frozen") && l.contains(" prefix")), "{text}");
+}

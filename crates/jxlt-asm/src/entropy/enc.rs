@@ -473,7 +473,197 @@ pub fn kraft_complete(lengths: &[u8]) -> bool {
 
 /// Serializes a prefix code for an alphabet larger than 1. `lengths` has
 /// one nonzero entry for a single-symbol code, otherwise it is complete.
-pub fn write_prefix_code(b: &mut Bits, lengths: &[u8], alphabet: usize) -> Result<(), String> {
+/// How a prefix code's lengths are serialized (see `write_prefix_code`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum PrefixMethod {
+    /// The default rule: no repeat codes, hskip 0.
+    #[default]
+    Default,
+    /// The brotli encoder's rule (`BrotliWriteHuffmanTree`), as libjxl uses it.
+    Brotli,
+}
+
+/// Static code for the lengths of the code-length code: (bits, value).
+const CL_LEN_CODE: [(u32, u64); 6] = [(2, 0), (4, 7), (3, 3), (2, 2), (2, 1), (4, 15)];
+const CL_ORDER: [usize; 18] = [1, 2, 3, 4, 0, 5, 17, 6, 16, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+
+/// The brotli encoder's length-limited Huffman construction
+/// (`CreateHuffmanTree`): leaves sorted by (count, descending index), merged
+/// from two queues with ties going to the leaf queue; if a depth exceeds
+/// `limit`, counts are raised to at least `2^k - 1` and the tree is rebuilt.
+fn brotli_huffman(counts: &[u32], limit: u8) -> Vec<u8> {
+    let mut depth = vec![0u8; counts.len()];
+    let mut count_limit: u32 = 1;
+    loop {
+        // (count, left child, right child or symbol)
+        let mut tree: Vec<(u32, i32, i32)> = (0..counts.len())
+            .rev()
+            .filter(|&i| counts[i] != 0)
+            .map(|i| (counts[i].max(count_limit - 1), -1, i as i32))
+            .collect();
+        let n = tree.len();
+        if n == 1 {
+            depth[tree[0].2 as usize] = 1;
+            return depth;
+        }
+        tree.sort_by(|a, b| a.0.cmp(&b.0).then(b.2.cmp(&a.2)));
+        let sentinel = (u32::MAX, -1, -1);
+        tree.push(sentinel);
+        tree.push(sentinel);
+        let (mut i, mut j) = (0, n + 1);
+        for _ in 1..n {
+            let mut pick = || {
+                if tree[i].0 <= tree[j].0 {
+                    i += 1;
+                    i - 1
+                } else {
+                    j += 1;
+                    j - 1
+                }
+            };
+            let left = pick();
+            let right = pick();
+            let end = tree.len() - 1;
+            tree[end] = (tree[left].0 + tree[right].0, left as i32, right as i32);
+            tree.push(sentinel);
+        }
+        let mut stack = vec![(2 * n - 1, 0u8)];
+        while let Some((k, d)) = stack.pop() {
+            let (_, l, r) = tree[k];
+            if l >= 0 {
+                stack.push((l as usize, d + 1));
+                stack.push((r as usize, d + 1));
+            } else {
+                depth[r as usize] = d;
+            }
+        }
+        if depth.iter().all(|&d| d <= limit) {
+            return depth;
+        }
+        count_limit *= 2;
+    }
+}
+
+/// The brotli encoder's code-length sequence (`WriteHuffmanTree`): symbols
+/// 0..=17 with their extra bits. `depth` covers the whole alphabet.
+fn brotli_cl_sequence(depth: &[u8]) -> Vec<(u8, u8)> {
+    let len = depth.iter().rposition(|&d| d != 0).map_or(0, |p| p + 1);
+    let runs = |i: usize| 1 + depth[i + 1..len].iter().take_while(|&&d| d == depth[i]).count();
+    // Repeat codes only for alphabets over 50, and only where runs pay off.
+    let (mut rle_nz, mut rle_z) = (false, false);
+    if depth.len() > 50 {
+        let (mut tz, mut tnz, mut cz, mut cnz) = (0, 0, 1, 1);
+        let mut i = 0;
+        while i < len {
+            let r = runs(i);
+            if r >= 3 && depth[i] == 0 {
+                tz += r;
+                cz += 1;
+            }
+            if r >= 4 && depth[i] != 0 {
+                tnz += r;
+                cnz += 1;
+            }
+            i += r;
+        }
+        rle_nz = tnz > cnz * 2;
+        rle_z = tz > cz * 2;
+    }
+    // A run of `reps` written with `code` (16: 2 extra bits, 17: 3), after
+    // `reps -= 3`: most significant digit first.
+    fn repeats(out: &mut Vec<(u8, u8)>, code: u8, mut reps: usize) {
+        let (shift, mask) = if code == 16 { (2, 3) } else { (3, 7) };
+        reps -= 3;
+        let start = out.len();
+        loop {
+            out.push((code, (reps & mask) as u8));
+            reps >>= shift;
+            if reps == 0 {
+                break;
+            }
+            reps -= 1;
+        }
+        out[start..].reverse();
+    }
+    let mut out = Vec::new();
+    let mut prev = 8u8;
+    let mut i = 0;
+    while i < len {
+        let v = depth[i];
+        let mut reps = if (v != 0 && rle_nz) || (v == 0 && rle_z) { runs(i) } else { 1 };
+        i += reps;
+        if v == 0 {
+            if reps == 11 {
+                out.push((0, 0));
+                reps -= 1;
+            }
+            if reps < 3 {
+                out.extend(std::iter::repeat_n((0, 0), reps));
+            } else {
+                repeats(&mut out, 17, reps);
+            }
+        } else {
+            if prev != v {
+                out.push((v, 0));
+                reps -= 1;
+            }
+            if reps == 7 {
+                out.push((v, 0));
+                reps -= 1;
+            }
+            if reps < 3 {
+                out.extend(std::iter::repeat_n((v, 0), reps));
+            } else {
+                repeats(&mut out, 16, reps);
+            }
+            prev = v;
+        }
+    }
+    out
+}
+
+/// The complex form under the brotli rule (`StoreHuffmanTree`).
+fn write_brotli_complex(b: &mut Bits, depth: &[u8]) {
+    let seq = brotli_cl_sequence(depth);
+    let mut hist = [0u32; 18];
+    for &(c, _) in &seq {
+        hist[c as usize] += 1;
+    }
+    let used = hist.iter().filter(|&&h| h != 0).count();
+    let mut cl = brotli_huffman(&hist, 5);
+    let mut stored = 18;
+    if used > 1 {
+        while stored > 0 && cl[CL_ORDER[stored - 1]] == 0 {
+            stored -= 1;
+        }
+    }
+    let mut skip = 0;
+    if cl[CL_ORDER[0]] == 0 && cl[CL_ORDER[1]] == 0 {
+        skip = if cl[CL_ORDER[2]] == 0 { 3 } else { 2 };
+    }
+    b.put(2, skip as u64);
+    for &idx in &CL_ORDER[skip..stored] {
+        let (n, v) = CL_LEN_CODE[cl[idx] as usize];
+        b.put(n, v);
+    }
+    if used == 1 {
+        // A lone code-length symbol takes no bits.
+        cl = [0; 18].to_vec();
+    }
+    let codes = canonical_codes(&cl);
+    for &(c, extra) in &seq {
+        if cl[c as usize] != 0 {
+            b.put_msb(cl[c as usize] as u32, codes[c as usize] as u64);
+        }
+        match c {
+            16 => b.put(2, extra as u64),
+            17 => b.put(3, extra as u64),
+            _ => {}
+        }
+    }
+}
+
+pub fn write_prefix_code(b: &mut Bits, lengths: &[u8], alphabet: usize, method: PrefixMethod) -> Result<(), String> {
     debug_assert!(alphabet > 1);
     if lengths.len() > alphabet {
         return Err("more code lengths than the alphabet size".into());
@@ -505,6 +695,18 @@ pub fn write_prefix_code(b: &mut Bits, lengths: &[u8], alphabet: usize) -> Resul
         [1, 2, 3, 3] => Some(Some(true)),
         _ => None,
     };
+    if method == PrefixMethod::Brotli && simple.is_some() {
+        // Symbols in index order, then exchange-sorted by length.
+        let mut s4 = used.clone();
+        for i in 0..s4.len() {
+            for j in i + 1..s4.len() {
+                if lengths[s4[j]] < lengths[s4[i]] {
+                    s4.swap(i, j);
+                }
+            }
+        }
+        by_len = s4;
+    }
     if let Some(tree_select) = simple {
         b.put(2, 1);
         b.put(2, by_len.len() as u64 - 1);
@@ -514,6 +716,12 @@ pub fn write_prefix_code(b: &mut Bits, lengths: &[u8], alphabet: usize) -> Resul
         if let Some(t) = tree_select {
             b.bit(t);
         }
+        return Ok(());
+    }
+    if method == PrefixMethod::Brotli {
+        let mut depth = lengths.to_vec();
+        depth.resize(alphabet, 0);
+        write_brotli_complex(b, &depth);
         return Ok(());
     }
     // Complex: literal code lengths, no repeat codes.

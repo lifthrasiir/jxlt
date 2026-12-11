@@ -4,7 +4,8 @@
 //!
 //! 1. `%code` with the minimal keys (distributions derived from counts);
 //! 2. the same with `log_alpha` pinned;
-//! 3. distributions / code lengths pinned, default serialization;
+//! 3. distributions / code lengths pinned, default serialization (for
+//!    prefix codes, then also with `lengths.method=brotli`);
 //! 4. frozen header (verbatim bits) with live symbols, per stream;
 //! 5. everything frozen (the tokens as traced).
 
@@ -314,8 +315,14 @@ pub fn liven(data: &[u8], toks: Vec<Tok>, codes: &[Option<Code>]) -> Vec<Tok> {
         let want_all = expected(data, &ranges);
         let mut chosen = None;
         if rendered.iter().all(|r| r.is_some()) {
-            for step in 1..=3 {
-                let k = keys(code, step);
+            let prefix = matches!(code.hists, Hists::Prefix(_));
+            for step in 1..=4 {
+                // Step 3 again with libjxl's (brotli's) length serialization.
+                let k = match step {
+                    4 if !prefix => break,
+                    4 => keys(code, 3) + " lengths.method=brotli",
+                    _ => keys(code, step),
+                };
                 let mut text = format!("%jxlt 1\n${label} %code {{ {k} }}\n");
                 for (c, l) in rendered.iter().flatten() {
                     text.push_str(&symbols_text(&label, *c, l));

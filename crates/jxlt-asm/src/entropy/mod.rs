@@ -9,7 +9,7 @@ use std::collections::HashMap;
 use crate::ast::{Emit, Ir, LabelId, Program};
 use crate::error::{Error, Loc};
 use ast::{CodeDecl, Key, KeyValue, SymElem, SymVal, SymbolsDecl};
-use enc::{AnsTable, Bits, HistMethod, Hybrid};
+use enc::{AnsTable, Bits, HistMethod, Hybrid, PrefixMethod};
 
 type R<T> = Result<T, Error>;
 
@@ -34,6 +34,7 @@ struct Code {
     hist_method: Vec<Option<HistMethod>>,
     hist_shift: Vec<Option<u32>>,
     lengths: Vec<Vec<u8>>,
+    lengths_method: Vec<PrefixMethod>,
     alphabet: Vec<usize>,
     tables: Vec<AnsTable>,
     codes: Vec<Vec<u32>>,
@@ -64,6 +65,9 @@ struct Spec {
     hist_method: HashMap<u32, HistMethod>,
     hist_shift: HashMap<u32, u32>,
     lengths: HashMap<u32, Vec<u8>>,
+    /// `lengths.method` (all clusters) and `lengths[k].method`.
+    lengths_method: Option<PrefixMethod>,
+    lengths_method_k: HashMap<u32, PrefixMethod>,
     alphabet: HashMap<u32, usize>,
 }
 
@@ -194,6 +198,19 @@ fn parse_spec(keys: &[Key]) -> R<Spec> {
                 }
                 s.lengths.insert(i, v.iter().map(|&x| x as u8).collect());
             }
+            "lengths.method" => {
+                let m = match &k.value {
+                    KeyValue::Ident(x) if x == "default" => PrefixMethod::Default,
+                    KeyValue::Ident(x) if x == "brotli" => PrefixMethod::Brotli,
+                    _ => return Err(kerr(k, "lengths.method is `default` or `brotli`")),
+                };
+                match k.index {
+                    Some(i) => {
+                        s.lengths_method_k.insert(i, m);
+                    }
+                    None => s.lengths_method = Some(m),
+                }
+            }
             "alphabet" => {
                 let i = idx(k)?;
                 s.alphabet.insert(i, int(k, 1, 1 << 15)? as usize);
@@ -309,6 +326,7 @@ fn build(spec: &Spec, loc: &Loc, blocks: &[&SymbolsDecl], frozen: bool) -> R<(Co
         hist_method: Vec::new(),
         hist_shift: Vec::new(),
         lengths: Vec::new(),
+        lengths_method: Vec::new(),
         alphabet: Vec::new(),
         tables: Vec::new(),
         codes: Vec::new(),
@@ -360,6 +378,9 @@ fn build(spec: &Spec, loc: &Loc, blocks: &[&SymbolsDecl], frozen: bool) -> R<(Co
             }
             code.codes.push(enc::canonical_codes(&lengths));
             code.lengths.push(lengths);
+            code.lengths_method.push(
+                spec.lengths_method_k.get(&ki).copied().or(spec.lengths_method).unwrap_or_default(),
+            );
             code.alphabet.push(alphabet);
         } else {
             let dist = match spec.hist.get(&ki) {
@@ -418,7 +439,7 @@ impl Code {
             }
             for (k, l) in self.lengths.iter().enumerate() {
                 if self.alphabet[k] > 1 {
-                    enc::write_prefix_code(b, l, self.alphabet[k]).map_err(|m| err(format!("cluster {k}: {m}")))?;
+                    enc::write_prefix_code(b, l, self.alphabet[k], self.lengths_method[k]).map_err(|m| err(format!("cluster {k}: {m}")))?;
                 }
             }
         } else {

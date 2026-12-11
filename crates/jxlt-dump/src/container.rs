@@ -277,6 +277,10 @@ fn one_box(
         r.end();
         return Ok(());
     }
+    if &ty == b"brob" && p < 4 && !truncated {
+        // box_content_decoder.cc reads the inner type as part of the header.
+        r.annot("!brob-error \"box shorter than its inner type\"".to_string());
+    }
     if &ty == b"brob" && p >= 4 && !truncated {
         let inner = r.bytes(4, "inner_type")?;
         p -= 4;
@@ -307,12 +311,19 @@ fn one_box(
 const BROTLI_VIEW_LIMIT: u64 = 64 << 20;
 
 fn brotli_view(comp: &[u8]) -> Result<Vec<u8>, String> {
-    use std::io::Read;
+    use std::io::{Read, Write};
     let mut out = Vec::new();
     let mut d = brotli_decompressor::Decompressor::new(comp, 4096).take(BROTLI_VIEW_LIMIT + 1);
     d.read_to_end(&mut out).map_err(|e| e.to_string())?;
     if out.len() as u64 > BROTLI_VIEW_LIMIT {
         return Err(format!("more than {BROTLI_VIEW_LIMIT} bytes"));
+    }
+    // The reader stops at the end of the brotli stream; libjxl
+    // (box_content_decoder.cc) also rejects box bytes left after it, which
+    // the writer reports as a short write.
+    let mut w = brotli_decompressor::DecompressorWriter::new(std::io::sink(), 4096);
+    if w.write_all(comp).is_err() {
+        return Err("data after the end of the brotli stream".into());
     }
     Ok(out)
 }

@@ -874,7 +874,8 @@ fn validate_tree(r: &Reader, nodes: &[Node]) -> R<()> {
     }
     let mut stack = vec![(0usize, Act::Go)];
     while let Some((i, act)) = stack.pop() {
-        if stack.len() >= 2048 {
+        // dec_ma.cc checks the stack size with the current item still on it.
+        if stack.len() + 1 >= 2048 {
             return r.invalid("MA tree too tall");
         }
         let Node::Split { prop, val, left, right } = nodes[i] else { continue };

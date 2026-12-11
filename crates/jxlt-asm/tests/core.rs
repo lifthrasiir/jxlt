@@ -169,3 +169,17 @@ fn errors() {
     assert!(asm_err("frob 3").contains("neither an encoding"));
     assert!(asm_err("u8 1 align u8 =bits($.)").contains("outside of a block"));
 }
+
+#[test]
+fn symbol_repeat() {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../corpus/cases/modular/seed_gradient_ans.jxlt");
+    let src = std::fs::read_to_string(path).unwrap();
+    let rep = src
+        .replace("zz(5) 0 0 0 zz(5) 0 0 0", "zz(5) 0*3 zz(5) 0*3")
+        .replace("zz(-3) 0 0 0 0 0 0 0 0 0 0 0", "zz(-3) 0*11")
+        .replace("zz(10) zz(2) zz(2) zz(2)", "zz(10) zz(2)*3")
+        .replace("{ 1:0 2:5 3:0 4:0 5:0 }", "{ 1:0 2:5 3:0 4:0*1 5:0 }");
+    assert_ne!(rep, src);
+    assert_eq!(asm(&rep), asm(&src));
+    assert!(asm_err("$c %code { ctxs=1 hybrid=(4,0,0) prefix }\n%symbols $c { 0:1*x }").contains("expected integer"));
+}

@@ -1031,12 +1031,14 @@ impl<'a> Parser<'a> {
                             return Err(Error::new(eloc, "context out of range"));
                         }
                         let val = self.sym_val()?;
-                        elems.push(SymElem::Sym { ctx: v as u32, val, loc: eloc });
+                        let n = self.sym_repeat()?;
+                        elems.extend((0..n).map(|_| SymElem::Sym { ctx: v as u32, val: val.clone(), loc: eloc.clone() }));
                     } else {
                         let Some(ctx) = default_ctx else {
                             return Err(Error::new(eloc, "symbol without context (`ctx:value`) and no `ctx=` default"));
                         };
-                        elems.push(SymElem::Sym { ctx, val: SymVal::Int(v as u64), loc: eloc });
+                        let n = self.sym_repeat()?;
+                        elems.extend((0..n).map(|_| SymElem::Sym { ctx, val: SymVal::Int(v as u64), loc: eloc.clone() }));
                     }
                 }
                 Tok::Ident(id) if id == "zz" || id == "lz" => {
@@ -1044,7 +1046,8 @@ impl<'a> Parser<'a> {
                         return Err(Error::new(eloc, "symbol without context (`ctx:value`) and no `ctx=` default"));
                     };
                     let val = self.sym_val()?;
-                    elems.push(SymElem::Sym { ctx, val, loc: eloc });
+                    let n = self.sym_repeat()?;
+                    elems.extend((0..n).map(|_| SymElem::Sym { ctx, val: val.clone(), loc: eloc.clone() }));
                 }
                 Tok::Ident(_) | Tok::Hex(_) | Tok::Bits(_) | Tok::Str(_) => {
                     let mut tmp = Vec::new();
@@ -1060,6 +1063,15 @@ impl<'a> Parser<'a> {
             }
         }
         Ok(Ir::Symbols(Box::new(SymbolsDecl { code, loc: loc.clone(), elems })))
+    }
+
+    /// An optional `*N` after a symbol: N copies of it.
+    fn sym_repeat(&mut self) -> R<usize> {
+        if !self.eat_punct('*')? {
+            return Ok(1);
+        }
+        let (n, _) = self.expect_uint("repeat count", 1 << 24)?;
+        Ok(n as usize)
     }
 
     fn sym_val(&mut self) -> R<SymVal> {

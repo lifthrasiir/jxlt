@@ -292,8 +292,6 @@ pub enum HistMethod {
     General,
 }
 
-/// Serializes an ANS histogram. `method`/`shift` default to the fixed rule:
-/// simple for one or two nonzero entries, otherwise general with shift 13.
 /// Serialization rule of general ANS histograms (see `write_ans_hist`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum HistRule {
@@ -317,6 +315,8 @@ pub struct HistOpts {
     pub rule: HistRule,
 }
 
+/// Serializes an ANS histogram. `method`/`shift` default to the fixed rule:
+/// simple for one or two nonzero entries, otherwise general with shift 13.
 pub fn write_ans_hist(b: &mut Bits, dist: &[u16], log_alpha: u32, opts: &HistOpts) -> Result<(), String> {
     let HistOpts { method, shift, omit, rule } = *opts;
     let table_size = 1usize << log_alpha;
@@ -550,8 +550,6 @@ pub fn kraft_complete(lengths: &[u8]) -> bool {
     s == 1 << 15
 }
 
-/// Serializes a prefix code for an alphabet larger than 1. `lengths` has
-/// one nonzero entry for a single-symbol code, otherwise it is complete.
 /// How a prefix code's lengths are serialized (see `write_prefix_code`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum PrefixMethod {
@@ -742,6 +740,8 @@ fn write_brotli_complex(b: &mut Bits, depth: &[u8]) {
     }
 }
 
+/// Serializes a prefix code for an alphabet larger than 1. `lengths` has
+/// one nonzero entry for a single-symbol code, otherwise it is complete.
 pub fn write_prefix_code(b: &mut Bits, lengths: &[u8], alphabet: usize, method: PrefixMethod) -> Result<(), String> {
     debug_assert!(alphabet > 1);
     if lengths.len() > alphabet {

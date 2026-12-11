@@ -222,7 +222,7 @@ fn block_ctx_map(r: &mut Reader) -> R<BlockCtxMap> {
         return r.invalid("Invalid block context map: too big");
     }
     let n = 3 * NUM_ORDERS as usize * m.num_dc_ctxs * (nq + 1);
-    m.ctx_map = entropy::context_map(r, n as u32)?;
+    m.ctx_map = entropy::context_map(r, n as u32)?.0;
     m.num_ctxs = *m.ctx_map.iter().max().unwrap() as usize + 1;
     if m.num_ctxs > 16 {
         return r.invalid("Invalid block context map: too many distinct contexts");

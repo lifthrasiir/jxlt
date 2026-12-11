@@ -40,7 +40,17 @@ fn hybrid_cfg(r: &mut Reader, log_alpha: u32) -> R<HybridCfg> {
 #[derive(Debug, Clone)]
 pub struct AnsHist {
     pub dist: Vec<u16>,
+    /// How the histogram was serialized.
+    pub form: HistForm,
     alias: jxlt_asm::entropy::enc::AliasTable,
+}
+
+/// The serialized form of an ANS histogram, as read.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HistForm {
+    Simple,
+    Flat,
+    General { shift: u32, omit: usize, alphabet: usize },
 }
 
 fn read_u8_untraced(r: &mut Reader) -> R<u32> {
@@ -91,6 +101,7 @@ impl AnsHist {
         let mut dist = vec![0u16; table_size];
         r.begin("AnsHistogram");
         let alphabet_size;
+        let mut form = HistForm::Simple;
         if r.bool("is_simple")? {
             if r.bool("is_binary")? {
                 let v0 = r.coded("symbol", read_u8_untraced)? as usize;
@@ -114,6 +125,7 @@ impl AnsHist {
                 dist[v] = 4096;
             }
         } else if r.bool("is_flat")? {
+            form = HistForm::Flat;
             alphabet_size = r.coded("alphabet_size_minus_1", read_u8_untraced)? as usize + 1;
             if alphabet_size > table_size {
                 return r.invalid("histogram alphabet too large");
@@ -199,15 +211,12 @@ impl AnsHist {
                 return r.invalid("Invalid histogram count (omitted count would be <= 0)");
             }
             dist[omit_pos] = (4096 - acc) as u16;
+            form = HistForm::General { shift: shift as u32, omit: omit_pos, alphabet: alphabet_size };
         }
         r.note(format!("dist={}", crate::trace::compact_list(&dist[..alphabet_size])));
         r.end();
-        Ok(Self::with_dist(dist, log_bucket_size))
-    }
-
-    pub fn with_dist(dist: Vec<u16>, log_bucket_size: u32) -> AnsHist {
         let alias = jxlt_asm::entropy::enc::AliasTable::new(&dist, log_bucket_size);
-        AnsHist { dist, alias }
+        Ok(AnsHist { dist, form, alias })
     }
 
     /// Maps the low 12 bits of the state to (symbol, offset, frequency).
@@ -474,13 +483,25 @@ pub struct Code {
     pub clusters: Vec<u8>,
     pub configs: Vec<HybridCfg>,
     pub hists: Hists,
+    /// How the context map was serialized.
+    pub map_form: MapForm,
 }
 
-pub fn context_map(r: &mut Reader, num_dist: u32) -> R<Vec<u8>> {
+/// The serialized form of a context map, as read.
+#[derive(Debug, Clone)]
+pub enum MapForm {
+    /// One distribution: no bits.
+    None,
+    Simple,
+    Entropy { mtf: bool, code: Box<Code> },
+}
+
+pub fn context_map(r: &mut Reader, num_dist: u32) -> R<(Vec<u8>, MapForm)> {
     if num_dist == 1 {
-        return Ok(vec![0]);
+        return Ok((vec![0], MapForm::None));
     }
     r.begin("ContextMap");
+    let mut form = MapForm::Simple;
     let map = if r.bool("is_simple")? {
         let nbits = r.bits(2, "nbits")? as u32;
         let mut m = Vec::with_capacity(num_dist as usize);
@@ -503,6 +524,7 @@ pub fn context_map(r: &mut Reader, num_dist: u32) -> R<Vec<u8>> {
             m.push(v as u8);
         }
         s.finish(r)?;
+        form = MapForm::Entropy { mtf: use_mtf, code: Box::new(code) };
         if use_mtf {
             let mut mtf: Vec<u8> = (0..=255).collect();
             for x in m.iter_mut() {
@@ -525,7 +547,7 @@ pub fn context_map(r: &mut Reader, num_dist: u32) -> R<Vec<u8>> {
     }
     r.note(format!("map={}", crate::trace::compact_list(&map)));
     r.end();
-    Ok(map)
+    Ok((map, form))
 }
 
 impl Code {
@@ -570,7 +592,7 @@ impl Code {
             None
         };
         let num_dist = num_ctx + lz77.is_some() as u32;
-        let clusters = context_map(r, num_dist)?;
+        let (clusters, map_form) = context_map(r, num_dist)?;
         let num_clusters = *clusters.iter().max().unwrap() as u32 + 1;
         let prefix = r.bool("use_prefix_code")?;
         let log_alpha = if prefix { 15 } else { r.bits(2, "log_alpha_size_minus_5")? as u32 + 5 };
@@ -607,7 +629,7 @@ impl Code {
             Hists::Ans { log_alpha, hists: v }
         };
         r.end();
-        Ok(Code { id, num_ctx, lz77, clusters, configs, hists })
+        Ok(Code { id, num_ctx, lz77, clusters, configs, hists, map_form })
     }
 }
 

@@ -9,7 +9,7 @@ use std::collections::HashMap;
 use crate::ast::{Emit, Ir, LabelId, Program};
 use crate::error::{Error, Loc};
 use ast::{CodeDecl, Key, KeyValue, SymElem, SymVal, SymbolsDecl};
-use enc::{AnsTable, Bits, HistMethod, Hybrid, PrefixMethod};
+use enc::{AnsTable, Bits, HistMethod, HistOpts, HistRule, Hybrid, PrefixMethod};
 
 type R<T> = Result<T, Error>;
 
@@ -26,13 +26,13 @@ struct Code {
     map: Vec<u32>,
     map_simple: bool,
     map_mtf: bool,
+    map_keys: Vec<Key>,
     prefix: bool,
     log_alpha: u32,
     hybrid: Vec<Hybrid>,
     /// ANS distributions or prefix code lengths, per cluster.
     dists: Vec<Vec<u16>>,
-    hist_method: Vec<Option<HistMethod>>,
-    hist_shift: Vec<Option<u32>>,
+    hist_opts: Vec<HistOpts>,
     lengths: Vec<Vec<u8>>,
     lengths_method: Vec<PrefixMethod>,
     alphabet: Vec<usize>,
@@ -57,6 +57,8 @@ struct Spec {
     map: Option<Vec<u32>>,
     map_method: Option<bool>,
     map_mtf: bool,
+    /// `map.<key>`: keys of the nested code of an entropy-coded map.
+    map_keys: Vec<Key>,
     prefix: bool,
     log_alpha: Option<u32>,
     hybrid: Option<Hybrid>,
@@ -64,6 +66,10 @@ struct Spec {
     hist: HashMap<u32, Vec<u16>>,
     hist_method: HashMap<u32, HistMethod>,
     hist_shift: HashMap<u32, u32>,
+    hist_omit: HashMap<u32, usize>,
+    /// `hist.rule` (all clusters) and `hist[k].rule`.
+    hist_rule: Option<HistRule>,
+    hist_rule_k: HashMap<u32, HistRule>,
     lengths: HashMap<u32, Vec<u8>>,
     /// `lengths.method` (all clusters) and `lengths[k].method`.
     lengths_method: Option<PrefixMethod>,
@@ -190,6 +196,24 @@ fn parse_spec(keys: &[Key]) -> R<Spec> {
                 let i = idx(k)?;
                 s.hist_shift.insert(i, int(k, 0, 13)? as u32);
             }
+            "hist.omit" => {
+                let i = idx(k)?;
+                s.hist_omit.insert(i, int(k, 0, 255)? as usize);
+            }
+            "hist.rule" => {
+                let r = match &k.value {
+                    KeyValue::Ident(x) if x == "default" => HistRule::Default,
+                    KeyValue::Ident(x) if x == "libjxl_0_7" => HistRule::Libjxl07,
+                    KeyValue::Ident(x) if x == "libjxl_0_12" => HistRule::Libjxl012,
+                    _ => return Err(kerr(k, "hist.rule is `default`, `libjxl_0_7` or `libjxl_0_12`")),
+                };
+                match k.index {
+                    Some(i) => {
+                        s.hist_rule_k.insert(i, r);
+                    }
+                    None => s.hist_rule = Some(r),
+                }
+            }
             "lengths" => {
                 let i = idx(k)?;
                 let KeyValue::List(v) = &k.value else { return Err(kerr(k, "lengths is a list `[l0 l1 ...]`")) };
@@ -215,8 +239,19 @@ fn parse_spec(keys: &[Key]) -> R<Spec> {
                 let i = idx(k)?;
                 s.alphabet.insert(i, int(k, 1, 1 << 15)? as usize);
             }
+            n if n.starts_with("map.") => {
+                let name = n["map.".len()..].to_string();
+                if name == "ctxs" {
+                    return Err(kerr(k, "the nested code of a context map has one context"));
+                }
+                s.map_keys.push(Key { name, ..k.clone() });
+            }
             _ => return Err(kerr(k, format!("unknown %code key `{}`", k.name))),
         }
+    }
+    if !s.map_keys.is_empty() {
+        // Checked here so that errors point at the key.
+        parse_spec(&s.map_keys)?;
     }
     Ok(s)
 }
@@ -318,13 +353,13 @@ fn build(spec: &Spec, loc: &Loc, blocks: &[&SymbolsDecl], frozen: bool) -> R<(Co
         lz77: spec.lz77.clone(),
         map_simple: spec.map_method.unwrap_or(nclusters <= 8),
         map_mtf: spec.map_mtf,
+        map_keys: spec.map_keys.clone(),
         map,
         prefix: spec.prefix,
         log_alpha: 15,
         hybrid,
         dists: Vec::new(),
-        hist_method: Vec::new(),
-        hist_shift: Vec::new(),
+        hist_opts: Vec::new(),
         lengths: Vec::new(),
         lengths_method: Vec::new(),
         alphabet: Vec::new(),
@@ -402,8 +437,12 @@ fn build(spec: &Spec, loc: &Loc, blocks: &[&SymbolsDecl], frozen: bool) -> R<(Co
             }
             code.tables.push(AnsTable::new(dist.clone(), code.log_alpha));
             code.dists.push(dist);
-            code.hist_method.push(spec.hist_method.get(&ki).copied());
-            code.hist_shift.push(spec.hist_shift.get(&ki).copied());
+            code.hist_opts.push(HistOpts {
+                method: spec.hist_method.get(&ki).copied(),
+                shift: spec.hist_shift.get(&ki).copied(),
+                omit: spec.hist_omit.get(&ki).copied(),
+                rule: spec.hist_rule_k.get(&ki).copied().or(spec.hist_rule).unwrap_or_default(),
+            });
         }
     }
     Ok((code, all))
@@ -444,7 +483,7 @@ impl Code {
             }
         } else {
             for k in 0..self.dists.len() {
-                enc::write_ans_hist(b, &self.dists[k], self.log_alpha, self.hist_method[k], self.hist_shift[k])
+                enc::write_ans_hist(b, &self.dists[k], self.log_alpha, &self.hist_opts[k])
                     .map_err(|m| err(format!("hist[{k}]: {m}")))?;
             }
         }
@@ -456,6 +495,9 @@ impl Code {
             return Ok(());
         }
         b.bit(self.map_simple);
+        if self.map_simple && !self.map_keys.is_empty() {
+            return Err(Error::new(loc.clone(), "map.<key> keys need map.method=entropy"));
+        }
         if self.map_simple {
             let max = *self.map.iter().max().unwrap();
             let nbits = enc::add_log2_ceil(max);
@@ -476,11 +518,13 @@ impl Code {
                 *v = i as u32;
             }
         }
-        // The nested code: one context, default rules, hybrid (4, 0, 0).
-        let keys = vec![
-            Key { name: "ctxs".into(), index: None, value: KeyValue::Int(1), loc: loc.clone() },
-            Key { name: "hybrid".into(), index: None, value: KeyValue::Tuple(vec![4, 0, 0]), loc: loc.clone() },
-        ];
+        // The nested code: one context; `map.<key>` keys, by default
+        // hybrid (4, 0, 0) and the default rules.
+        let mut keys = vec![Key { name: "ctxs".into(), index: None, value: KeyValue::Int(1), loc: loc.clone() }];
+        if !self.map_keys.iter().any(|k| k.name == "hybrid") {
+            keys.push(Key { name: "hybrid".into(), index: None, value: KeyValue::Tuple(vec![4, 0, 0]), loc: loc.clone() });
+        }
+        keys.extend(self.map_keys.iter().cloned());
         let spec = parse_spec(&keys)?;
         let elems = vals
             .iter()

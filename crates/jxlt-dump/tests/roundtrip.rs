@@ -309,13 +309,14 @@ fn quant_tables_checked_when_computed() {
 /// diagnostic, even when the disagreement keeps the text from assembling.
 #[test]
 fn lint_checks_frozen_header_keys() {
-    let data = std::fs::read(data_dir().join("d0_gray.jxl")).unwrap();
+    // A big context map with LZ77 in its nested stream keeps the header frozen.
+    let data = std::fs::read(data_dir().join("noise_lossy.jxl")).unwrap();
     let text = jxlt_dump::dump(&data, &Default::default());
-    let from = "%code frozen { ctxs=2 hybrid[0]=(4,1,2)";
+    let from = "%code frozen { ctxs=1485 hybrid=(4,2,0)";
     assert!(text.contains(from));
-    let edited = text.replacen(from, "%code frozen { ctxs=2 hybrid[0]=(4,0,0)", 1);
+    let edited = text.replacen(from, "%code frozen { ctxs=1485 hybrid=(4,0,0)", 1);
     let err = jxlt_dump::lint::lint("t", &edited).unwrap_err();
-    assert!(err.contains("hybrid[0]: keys say `(4,0,0)`, header says `(4,1,2)`"), "{err}");
+    assert!(err.contains("keys say `(4,0,0)`, header says `(4,2,0)`"), "{err}");
 }
 
 /// A prelude `%def` named like a block would make `Name <...> {` parse as a
@@ -354,4 +355,25 @@ fn libjxl_prefix_codes_are_live() {
     let text = jxlt_dump::dump(&data, &Default::default());
     assert!(text.contains("lengths.method=brotli"), "{text}");
     assert!(!text.lines().any(|l| l.contains("%code frozen") && l.contains(" prefix")), "{text}");
+}
+
+/// Codes written by libjxl (cjxl 0.11, and 0.14 for glyphs_v014) dump live through the libjxl
+/// serialization rules; only big context maps whose nested stream uses LZ77
+/// stay frozen, and the fixtures below have none.
+#[test]
+fn libjxl_ans_codes_are_live() {
+    let frozen_ok = ["container_big", "dc_frame", "jpeg_420", "jpeg_422", "noise_lossy", "patches_lossy", "perm_big", "prog_big"];
+    let mut live = 0;
+    for (name, data) in fixtures() {
+        let text = jxlt_dump::dump(&data, &Default::default());
+        live += text.matches("hist.rule=libjxl_0_7").count();
+        if !frozen_ok.iter().any(|f| name == format!("{f}.jxl")) {
+            assert!(!text.contains("%code frozen"), "{name}: frozen code");
+        }
+    }
+    assert!(live >= 40, "only {live} codes live with the libjxl rules");
+    // libjxl 0.12+ serializes histograms differently.
+    let data = std::fs::read(data_dir().join("glyphs_v014.jxl")).unwrap();
+    let text = jxlt_dump::dump(&data, &Default::default());
+    assert!(text.contains("hist.rule=libjxl_0_12") && !text.contains("%code frozen"), "{text}");
 }

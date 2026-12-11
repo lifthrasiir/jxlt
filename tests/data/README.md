@@ -24,3 +24,4 @@ Test inputs encoded with `cjxl` (libjxl 0.11) from small synthetic images:
 | patches_ref.jxl | 256×160 RGB, repeated 7×9 glyphs on a flat background (stdlib-only Python) | `-d 1 -e 7 --patches=1` (reference-only frame in slot 3 + patches) |
 | dc_frame.jxl | 900×700 RGB (LF frame + `kUseDcFrame` frame) | `-d 2 --progressive_dc=2` |
 | icc_prefix_rle.jxl | 8×8 RGB PNG with a self-made 2268-byte matrix/TRC ICC profile (300-entry curves; stdlib-only Python) | `-q 100` (ICC stream prefix-coded with brotli-style repeat codes) |
+| glyphs_v014.jxl | 256×160 RGB glyphs (same source as patches_ref) | cjxl **v0.14.0** (libjxl 00f73b0) `-d 0 -e 9`: ANS histograms in the 0.12+ serialization |

@@ -183,3 +183,18 @@ fn symbol_repeat() {
     assert_eq!(asm(&rep), asm(&src));
     assert!(asm_err("$c %code { ctxs=1 hybrid=(4,0,0) prefix }\n%symbols $c { 0:1*x }").contains("expected integer"));
 }
+
+#[test]
+fn nested_map_keys() {
+    let code = |extra: &str| {
+        format!("$c %code {{ ctxs=3 hybrid=(4,0,0) map=[0 1 0] map.method=entropy {extra} }}\n%symbols $c {{ 0:1 1:2 2:3 }}\nalign\n")
+    };
+    let plain = asm(&code(""));
+    // The default nested code, spelled out, gives the same bits.
+    assert_eq!(asm(&code("map.hybrid=(4,0,0)")), plain);
+    // LZ77 in the nested code (allowed for maps of more than 2 entries).
+    assert_ne!(asm(&code("map.lz77=(224,3,0,0,0)")), plain);
+    assert!(asm_err(&code("map.ctxs=2")).contains("one context"));
+    let simple = "$c %code { ctxs=3 hybrid=(4,0,0) map=[0 1 0] map.method=simple map.prefix }\n%symbols $c { 0:1 }\n";
+    assert!(asm_err(simple).contains("map.method=entropy"));
+}

@@ -294,13 +294,31 @@ pub enum HistMethod {
 
 /// Serializes an ANS histogram. `method`/`shift` default to the fixed rule:
 /// simple for one or two nonzero entries, otherwise general with shift 13.
-pub fn write_ans_hist(
-    b: &mut Bits,
-    dist: &[u16],
-    log_alpha: u32,
-    method: Option<HistMethod>,
-    shift: Option<u32>,
-) -> Result<(), String> {
+/// Serialization rule of general ANS histograms (see `write_ans_hist`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum HistRule {
+    /// No RLE; the omitted position carries its own logcount.
+    #[default]
+    Default,
+    /// libjxl 0.7–0.11 (`EncodeCounts`): RLE runs of 5+, the omitted
+    /// position gets the smallest logcount that keeps it the first maximum.
+    Libjxl07,
+    /// libjxl 0.12+ (`ANSEncodingHistogram::Encode`): RLE runs of 5+ with
+    /// different run boundaries, the omitted logcount at least 10.
+    Libjxl012,
+}
+
+/// Pinned serialization choices of one ANS histogram.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct HistOpts {
+    pub method: Option<HistMethod>,
+    pub shift: Option<u32>,
+    pub omit: Option<usize>,
+    pub rule: HistRule,
+}
+
+pub fn write_ans_hist(b: &mut Bits, dist: &[u16], log_alpha: u32, opts: &HistOpts) -> Result<(), String> {
+    let HistOpts { method, shift, omit, rule } = *opts;
     let table_size = 1usize << log_alpha;
     let mut dist = dist.to_vec();
     while dist.len() > 1 && dist.last() == Some(&0) {
@@ -363,15 +381,76 @@ pub fn write_ans_hist(
             if lc.iter().all(|&x| x == 0) {
                 return Err("empty histogram".into());
             }
-            let max = *lc.iter().max().unwrap();
-            let omit = lc.iter().position(|&x| x == max).unwrap();
-            for &x in &lc {
-                if x == 13 {
-                    return Err("a frequency of 4096 needs a simple histogram".into());
-                }
-                write_logcount(b, x);
+            if lc.contains(&13) {
+                return Err("a frequency of 4096 needs a simple histogram".into());
             }
+            let max = *lc.iter().max().unwrap();
+            let first_max = lc.iter().position(|&x| x == max).unwrap();
+            let omit = omit.unwrap_or(first_max);
+            if omit >= alphabet || dist[omit] == 0 {
+                return Err(format!("omitted position {omit} has no frequency"));
+            }
+            // Written logcounts, and the run length starting at each position.
+            let mut written = lc.clone();
+            let mut same = vec![1usize; alphabet];
+            match rule {
+                HistRule::Default => {
+                    if omit != first_max {
+                        return Err(format!(
+                            "omitted position must be the first maximal logcount ({first_max}) under the default rule"
+                        ));
+                    }
+                }
+                HistRule::Libjxl07 | HistRule::Libjxl012 => {
+                    let floor = if rule == HistRule::Libjxl012 { 10 } else { 0 };
+                    let w = (0..alphabet)
+                        .filter(|&i| i != omit && dist[i] != 0)
+                        .map(|i| lc[i] + (i < omit) as u16)
+                        .fold(floor, u16::max);
+                    if w > 12 {
+                        return Err(format!("omitted position {omit} cannot have the largest logcount"));
+                    }
+                    written[omit] = w;
+                    // Runs of equal counts, never across the omitted position.
+                    same.fill(0);
+                    let mut last = 0;
+                    if rule == HistRule::Libjxl012 {
+                        for i in 1..=alphabet {
+                            if i == alphabet || i == omit || i == omit + 1 || dist[i] != dist[last] {
+                                same[last] = i - last;
+                                last = i;
+                            }
+                        }
+                    } else {
+                        // The breaking position starts no run, and the last
+                        // position is never inside one.
+                        for i in 1..alphabet {
+                            if dist[i] != dist[last] || i + 1 == alphabet || i - last >= 255 || i == omit || i == omit + 1 {
+                                same[last] = i - last;
+                                last = i + 1;
+                            }
+                        }
+                    }
+                }
+            }
+            const MIN_REPS: usize = 5;
+            let run = |i: usize| if same[i] >= MIN_REPS { same[i] } else { 1 };
+            let mut i = 0;
+            while i < alphabet {
+                write_logcount(b, written[i]);
+                if run(i) >= MIN_REPS {
+                    write_logcount(b, 13);
+                    write_u8(b, (run(i) - MIN_REPS) as u32);
+                }
+                i += run(i);
+            }
+            let mut next = 0;
             for (i, &f) in dist.iter().enumerate() {
+                // Inside a run only its first position carries bits.
+                if i < next {
+                    continue;
+                }
+                next = i + run(i);
                 if i == omit || lc[i] <= 1 {
                     continue;
                 }

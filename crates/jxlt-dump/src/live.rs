@@ -4,15 +4,16 @@
 //!
 //! 1. `%code` with the minimal keys (distributions derived from counts);
 //! 2. the same with `log_alpha` pinned;
-//! 3. distributions / code lengths pinned, default serialization (for
-//!    prefix codes, then also with `lengths.method=brotli`);
+//! 3. distributions / code lengths pinned, default serialization; then
+//!    libjxl's serialization (`lengths.method=brotli`, or `hist.rule=libjxl`
+//!    with the shift and omitted position as read);
 //! 4. frozen header (verbatim bits) with live symbols, per stream;
 //! 5. everything frozen (the tokens as traced).
 
 use std::collections::HashMap;
 use std::fmt::Write;
 
-use crate::entropy::{Code, Hists};
+use crate::entropy::{Code, HistForm, Hists, MapForm};
 use crate::trace::{Enc, LiveSym, Mark, Tok};
 
 /// One element of a `%symbols` body.
@@ -181,45 +182,51 @@ fn symbols_text(label: &str, ctx: Option<u32>, lines: &[String]) -> String {
 
 /// Key sets for ladder steps 1–3 and the frozen keys.
 pub(crate) fn keys(code: &Code, step: u32) -> String {
-    let mut k = format!("ctxs={}", code.num_ctx);
+    format!("ctxs={}{}", code.num_ctx, keys_p(code, step, ""))
+}
+
+/// The keys after `ctxs`, each name prefixed with `p` (`map.` for the
+/// nested code of a context map).
+fn keys_p(code: &Code, step: u32, p: &str) -> String {
+    let mut k = String::new();
     let hy: Vec<String> =
         code.configs.iter().map(|h| format!("({},{},{})", h.split_exponent, h.msb_in_token, h.lsb_in_token)).collect();
     if hy.iter().all(|h| *h == hy[0]) {
-        write!(k, " hybrid={}", hy[0]).unwrap();
+        write!(k, " {p}hybrid={}", hy[0]).unwrap();
     } else {
         for (i, h) in hy.iter().enumerate() {
-            write!(k, " hybrid[{i}]={h}").unwrap();
+            write!(k, " {p}hybrid[{i}]={h}").unwrap();
         }
     }
     if let Some(lz) = &code.lz77 {
         let c = &lz.len_cfg;
-        write!(k, " lz77=({},{},{},{},{})", lz.min_symbol, lz.min_length, c.split_exponent, c.msb_in_token, c.lsb_in_token)
+        write!(k, " {p}lz77=({},{},{},{},{})", lz.min_symbol, lz.min_length, c.split_exponent, c.msb_in_token, c.lsb_in_token)
             .unwrap();
     }
     if code.clusters.iter().enumerate().any(|(i, &c)| c as usize != i) {
-        write!(k, " map={}", crate::trace::compact_list(&code.clusters)).unwrap();
+        write!(k, " {p}map={}", crate::trace::compact_list(&code.clusters)).unwrap();
     }
     match &code.hists {
         Hists::Prefix(h) => {
-            k.push_str(" prefix");
+            write!(k, " {p}prefix").unwrap();
             if step >= 3 {
-                for (i, p) in h.iter().enumerate() {
-                    let mut l = p.lengths.clone();
-                    if let Some(s) = p.single_symbol() {
-                        l = vec![0; p.lengths.len().max(s as usize + 1)];
+                for (i, ph) in h.iter().enumerate() {
+                    let mut l = ph.lengths.clone();
+                    if let Some(s) = ph.single_symbol() {
+                        l = vec![0; ph.lengths.len().max(s as usize + 1)];
                         l[s as usize] = 1;
                     }
                     let alphabet = l.len();
                     while l.len() > 1 && l.last() == Some(&0) {
                         l.pop();
                     }
-                    write!(k, " alphabet[{i}]={alphabet} lengths[{i}]={}", crate::trace::compact_list(&l)).unwrap();
+                    write!(k, " {p}alphabet[{i}]={alphabet} {p}lengths[{i}]={}", crate::trace::compact_list(&l)).unwrap();
                 }
             }
         }
         Hists::Ans { log_alpha, hists } => {
             if step >= 2 {
-                write!(k, " log_alpha={log_alpha}").unwrap();
+                write!(k, " {p}log_alpha={log_alpha}").unwrap();
             }
             if step >= 3 {
                 for (i, h) in hists.iter().enumerate() {
@@ -227,9 +234,44 @@ pub(crate) fn keys(code: &Code, step: u32) -> String {
                     while d.len() > 1 && d.last() == Some(&0) {
                         d.pop();
                     }
-                    write!(k, " hist[{i}]={}", crate::trace::compact_list(&d)).unwrap();
+                    write!(k, " {p}hist[{i}]={}", crate::trace::compact_list(&d)).unwrap();
                 }
             }
+        }
+    }
+    k
+}
+
+
+/// Keys (after step 3's) that reproduce libjxl's serialization: its rules
+/// (`rule` for ANS histograms) plus the choices it makes from data the
+/// stream does not keep, as read: histogram shift and omitted position,
+/// context map method and the nested code.
+fn libjxl_keys(code: &Code, rule: &str, p: &str) -> String {
+    let mut k = String::new();
+    match &code.hists {
+        Hists::Prefix(_) => write!(k, " {p}lengths.method=brotli").unwrap(),
+        Hists::Ans { hists, .. } => {
+            write!(k, " {p}hist.rule={rule}").unwrap();
+            for (i, h) in hists.iter().enumerate() {
+                match h.form {
+                    HistForm::Simple => {}
+                    HistForm::Flat => write!(k, " {p}hist[{i}].method=flat").unwrap(),
+                    HistForm::General { shift, omit, alphabet: _ } => {
+                        write!(k, " {p}hist[{i}].method=general {p}hist[{i}].shift={shift} {p}hist[{i}].omit={omit}").unwrap()
+                    }
+                }
+            }
+        }
+    }
+    match &code.map_form {
+        MapForm::None => {}
+        MapForm::Simple => write!(k, " {p}map.method=simple").unwrap(),
+        MapForm::Entropy { mtf, code: nested } => {
+            write!(k, " {p}map.method=entropy {p}map.mtf={}", *mtf as u8).unwrap();
+            let np = format!("{p}map.");
+            k.push_str(&keys_p(nested, 3, &np));
+            k.push_str(&libjxl_keys(nested, rule, &np));
         }
     }
     k
@@ -315,12 +357,13 @@ pub fn liven(data: &[u8], toks: Vec<Tok>, codes: &[Option<Code>]) -> Vec<Tok> {
         let want_all = expected(data, &ranges);
         let mut chosen = None;
         if rendered.iter().all(|r| r.is_some()) {
-            let prefix = matches!(code.hists, Hists::Prefix(_));
-            for step in 1..=4 {
+            for step in 1..=5 {
                 // Step 3 again with libjxl's (brotli's) length serialization.
                 let k = match step {
-                    4 if !prefix => break,
-                    4 => keys(code, 3) + " lengths.method=brotli",
+                    4 => keys(code, 3) + &libjxl_keys(code, "libjxl_0_7", ""),
+                    // Only differs if an ANS histogram is involved.
+                    5 if !libjxl_keys(code, "", "").contains("hist.rule") => break,
+                    5 => keys(code, 3) + &libjxl_keys(code, "libjxl_0_12", ""),
                     _ => keys(code, step),
                 };
                 let mut text = format!("%jxlt 1\n${label} %code {{ {k} }}\n");

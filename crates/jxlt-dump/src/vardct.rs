@@ -136,6 +136,8 @@ pub struct GlobalState {
     /// Quantization table 0 is a raw table with JPEG's denominator, as JPEG
     /// reconstruction needs (known once the DequantMatrices are parsed).
     pub quant_jpeg_ok: bool,
+    /// Every entry of that table is below 65536 (`dec_group.cc`).
+    pub quant_jpeg_range_ok: bool,
     /// One entropy code per pass for the AC coefficients.
     pub codes: Vec<Code>,
     pub hf_global_done: bool,
@@ -570,6 +572,8 @@ pub fn hf_global(r: &mut Reader, st: &mut FrameState) -> R<()> {
         }
         st.vardct.quant_jpeg_ok =
             matches!(&params[0], QuantParams::Raw { den, .. } if (den - 1.0 / (8.0 * 255.0)).abs() <= 1e-8);
+        st.vardct.quant_jpeg_range_ok =
+            !matches!(&params[0], QuantParams::Raw { table, .. } if table.iter().any(|&v| v >= 65536));
         // `EnsureComputed`: only the tables of used AC strategies.
         for (acs, &table) in crate::quant::ACS_TO_TABLE.iter().enumerate() {
             if st.vardct.used_acs & (1 << acs) != 0

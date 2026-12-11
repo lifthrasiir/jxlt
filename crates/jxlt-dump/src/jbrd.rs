@@ -102,6 +102,7 @@ pub struct FrameFacts {
     pub ysize: u64,
     pub cfl_ok: bool,
     pub quant_ok: bool,
+    pub quant_range_ok: bool,
     pub non_dct: bool,
     /// An AC coefficient of the Y channel is beyond the JPEG range.
     pub coeff_overflow: bool,
@@ -123,6 +124,7 @@ pub fn frame_facts(
         ysize: f.ysize,
         cfl_ok: st.cfl_jpeg_ok,
         quant_ok: st.vardct.quant_jpeg_ok,
+        quant_range_ok: st.vardct.quant_jpeg_range_ok,
         non_dct: st.vardct.used_acs & !1 != 0,
         coeff_overflow: st.jpeg_coeff_overflow,
         samp: std::array::from_fn(|c| {
@@ -781,6 +783,8 @@ pub fn finish(toks: &mut Vec<Tok>, info: &Info, frame: Option<&FrameFacts>, cs_t
                 }
                 if !f.quant_ok {
                     errs.push("Quantization table is not a JPEG quantization table.".into());
+                } else if !f.quant_range_ok {
+                    errs.push("Invalid JPEG quantization table".into());
                 }
                 if f.non_dct {
                     errs.push("Can only decode to JPEG if only DCT-8 is used.".into());

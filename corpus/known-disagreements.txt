@@ -2,8 +2,6 @@
 # missed: libjxl rejects, the dumper marks nothing (a check the dumper lacks).
 # strict: libjxl accepts, the dumper marks something.
 # Shrink this list; corpus test fails on new entries and on fixed ones.
-missed  frame/lf_epf_custom_all.jxlt
-missed  frame/lf_ext_only.jxlt
 missed  headers/ext_loopfilter_and_frame_unknown.jxlt
 missed  headers/ext_loopfilter_unknown.jxlt
 missed  jpeg/jbrd_huff_oversubscribed.jxlt

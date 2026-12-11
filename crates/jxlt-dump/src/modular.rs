@@ -77,6 +77,8 @@ pub struct Image {
     pub bitdepth: u32,
     pub transforms: Vec<Transform>,
     pub wp: WpHeader,
+    /// Set once `decode` has started reading entropy-coded channel data.
+    pub streamed: bool,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -1047,6 +1049,7 @@ pub fn decode(
         local = (t, c);
         (&local.0, &local.1)
     };
+    img.streamed = true;
     let mut s = Stream::begin(code, r)?;
     s.dist_multiplier = dist_mult as u32;
     for i in chans {
@@ -1136,6 +1139,18 @@ pub fn global(r: &mut Reader, st: &mut FrameState) -> R<()> {
     let gd = f.group_dim as usize;
     let opts = Options { max_chan_size: gd, group_dim: gd };
     decode(r, &mut img, 0, &opts, &st.modular)?;
+    if !img.streamed && !img.channels.is_empty() && r.remaining() >= 32 {
+        // libjxl's encoder appends an empty ANS stream (just the final
+        // state) to a global stream without decodable channels; the decoder
+        // never reads it.
+        let cp = r.checkpoint();
+        if r.bits(32, "ans_state")? == 0x13_0000 {
+            r.set_disp(crate::trace::Disp::Hex);
+            r.note("encoder padding: not read by decoders");
+        } else {
+            r.rollback(cp);
+        }
+    }
     r.end();
     st.modular.full = Some(img);
     Ok(())

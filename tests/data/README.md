@@ -15,3 +15,9 @@ Test inputs encoded with `cjxl` (libjxl 0.11) from small synthetic images:
 | modular_lossy.jxl | 600×450 RGB | `-d 2 -m 1` |
 | icc_lossy.jxl | 40×24 RGB PNG with an embedded ICC profile | `-d 1` |
 | perm_big.jxl | 600×450 RGB | `-d 1 --group_order=1` (permuted TOC) |
+| jpeg_420.jxl | 700×600 JPEG, 4:2:0 (JPEG reconstruction, `jbrd` box, RAW quant tables) | `cjxl in.jpg` |
+| jpeg_422.jxl | same picture as 4:2:2 JPEG | `cjxl in.jpg` |
+| alpha_wide_lossy.jxl | 300×197 RGBA (alpha wider than a group: empty global modular stream with trailing ANS state) | `-d 1` |
+| noise_lossy.jxl | 700×600 RGB | `-d 3 --photon_noise_iso=3200` |
+| patches_lossy.jxl | 700×600 RGB | `-d 2 --patches=1 -e 8` |
+| dc_frame.jxl | 900×700 RGB (LF frame + `kUseDcFrame` frame) | `-d 2 --progressive_dc=2` |

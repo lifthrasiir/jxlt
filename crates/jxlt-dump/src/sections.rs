@@ -67,7 +67,11 @@ fn lf_channel_dequantization(r: &mut Reader) -> R<()> {
     r.begin("LfChannelDequantization");
     if !r.bool("all_default")? {
         for _ in 0..3 {
-            r.f16("m_lf_unscaled")?;
+            // libjxl rejects non-finite values and (after scaling by
+            // 1/128) values that are nearly zero or negative.
+            if vardct::f16(r, "m_lf_unscaled")? / 128.0 < 1e-8 {
+                return r.invalid("Invalid dc_quant: coefficient is too small.");
+            }
         }
     }
     r.end();

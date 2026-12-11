@@ -42,6 +42,7 @@ fn fixtures_roundtrip() {
         }
         let text = jxlt_dump::dump(&data, &Default::default());
         assert!(!text.contains("<!"), "{name}: unexpected anomaly in a valid file:\n{text}");
+        assert!(!text.contains("<unsupported"), "{name}: a section is not interpreted:\n{text}");
     }
 }
 

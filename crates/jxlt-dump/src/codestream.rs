@@ -210,7 +210,14 @@ fn section_tail(r: &mut Reader) {
     if rem < 8 && zero && (pos + rem) % 8 == 0 {
         r.align().unwrap();
     } else {
-        r.annot(format!("!section-tail bits={rem}{}", if zero { " zero" } else { "" }));
+        // Decoders ignore what follows a section's content; libjxl's encoder
+        // pads some sections with zero bytes. Only nonzero leftovers are
+        // anomalies.
+        if zero {
+            r.annot(format!("padding bits={rem}"));
+        } else {
+            r.annot(format!("!section-tail bits={rem}"));
+        }
         r.raw_to_limit();
     }
 }

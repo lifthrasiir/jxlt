@@ -551,7 +551,7 @@ pub struct Code {
     pub hists: Hists,
 }
 
-fn context_map(r: &mut Reader, num_dist: u32) -> R<Vec<u8>> {
+pub fn context_map(r: &mut Reader, num_dist: u32) -> R<Vec<u8>> {
     if num_dist == 1 {
         return Ok(vec![0]);
     }

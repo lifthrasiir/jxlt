@@ -33,7 +33,7 @@ pub fn dump(data: &[u8], opts: &Options) -> String {
     let cs_opts = codestream::Options {};
     if data.starts_with(&container::SIGNATURE) {
         let mut r = Reader::new(data);
-        let cs = container::dump_container(&mut r);
+        let (cs, segs) = container::dump_container(&mut r);
         p.line("%output file");
         p.open("%stream file");
         p.tokens(data, &r.toks);
@@ -41,6 +41,7 @@ pub fn dump(data: &[u8], opts: &Options) -> String {
         if !cs.is_empty() || r.toks.iter().any(|t| matches!(t, trace::Tok::Splice { .. })) {
             let mut cr = Reader::new(&cs);
             codestream::dump_codestream(&mut cr, &cs_opts);
+            annotate_file_pos(&mut cr.toks, &segs);
             p.open("%stream cs");
             p.tokens(&cs, &cr.toks);
             p.close();
@@ -60,4 +61,26 @@ pub fn dump(data: &[u8], opts: &Options) -> String {
         p.close();
     }
     p.finish()
+}
+
+/// Adds `<file=@B>` to the outer blocks of a codestream that lives in a
+/// container: top-level bundles, frames and their sections.
+fn annotate_file_pos(toks: &mut [trace::Tok], segs: &[container::Segment]) {
+    let mut depth = 0;
+    for t in toks.iter_mut() {
+        match t {
+            trace::Tok::Begin { annots, pos, .. } => {
+                if depth <= 1 {
+                    let byte = *pos / 8;
+                    if let Some(s) = segs.iter().find(|s| s.cs <= byte && byte < s.cs + s.len) {
+                        let file = (s.file + byte - s.cs) * 8 + *pos % 8;
+                        annots.push(format!("file={}", jxlt_asm::fmt_pos(file)));
+                    }
+                }
+                depth += 1;
+            }
+            trace::Tok::End => depth -= 1,
+            _ => {}
+        }
+    }
 }

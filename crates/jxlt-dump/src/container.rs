@@ -4,16 +4,27 @@ use crate::trace::{R, Reader, Tok, Val};
 
 pub const SIGNATURE: [u8; 12] = [0, 0, 0, 0x0c, b'J', b'X', b'L', b' ', 0x0d, 0x0a, 0x87, 0x0a];
 
-/// Dumps the boxes of `r` and returns the concatenated codestream.
-pub fn dump_container(r: &mut Reader) -> Vec<u8> {
+/// A piece of the codestream: `len` bytes at `cs` in the codestream come
+/// from byte `file` of the container.
+#[derive(Debug, Clone, Copy)]
+pub struct Segment {
+    pub cs: u64,
+    pub file: u64,
+    pub len: u64,
+}
+
+/// Dumps the boxes of `r`; returns the concatenated codestream and where
+/// its pieces come from.
+pub fn dump_container(r: &mut Reader) -> (Vec<u8>, Vec<Segment>) {
     let data = r.data();
     let mut cs = Vec::new();
+    let mut segs = Vec::new();
     let mut last_splice = None;
     let mut index = 0;
     while r.remaining() > 0 {
         let start = (r.pos() / 8) as usize;
         let cp = r.checkpoint();
-        match one_box(r, data, start, index, &mut cs) {
+        match one_box(r, data, start, index, &mut cs, &mut segs) {
             Ok(Some(t)) => last_splice = Some(t),
             Ok(None) => {}
             Err(e) => {
@@ -30,11 +41,18 @@ pub fn dump_container(r: &mut Reader) -> Vec<u8> {
             *to = None;
         }
     }
-    cs
+    (cs, segs)
 }
 
 /// Returns the index of the splice token if the box carries codestream.
-fn one_box(r: &mut Reader, data: &[u8], start: usize, index: usize, cs: &mut Vec<u8>) -> R<Option<usize>> {
+fn one_box(
+    r: &mut Reader,
+    data: &[u8],
+    start: usize,
+    index: usize,
+    cs: &mut Vec<u8>,
+    segs: &mut Vec<Segment>,
+) -> R<Option<usize>> {
     let remain = data.len() - start;
     if remain < 8 {
         r.annot("!truncated \"box header\"");
@@ -92,6 +110,7 @@ fn one_box(r: &mut Reader, data: &[u8], start: usize, index: usize, cs: &mut Vec
         let off = (r.pos() / 8) as usize;
         let from = cs.len() as u64;
         cs.extend_from_slice(&data[off..off + n as usize]);
+        segs.push(Segment { cs: from, file: off as u64, len: n });
         r.push(Tok::Splice { stream: "cs".into(), from, to: Some(cs.len() as u64) });
         let t = r.last_index();
         r.seek(r.pos() + 8 * n);

@@ -447,104 +447,36 @@
               <mul_bits> 5:0 <leaf> 1:0 <predictor> 2:0 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0
             }
           }
-          $e1 %code frozen { ctxs=3 hybrid=(4,2,0) map=[0 1 0] log_alpha=7 hist[0]=[3328 0*19 128 0 0 128 256 0 128 128] hist[1]=[256 256 320 256 512 128 256 128 256 64 256 0 256 0 256 0 512 256 64 64] } {
-            @46.7 EntropyCode <ctxs=3> {
-              lz77_enabled: false
-              @47 ContextMap {
-                is_simple: true
-                nbits: 1
-                cluster: u1 0
-                cluster: u1 1
-                cluster: u1 0 <map=[0 1 0]>
-              }
-              use_prefix_code: false
-              log_alpha_size_minus_5: 2
-              @48.1 HybridUintConfig {
-                split_exponent: u3 4
-                msb_in_token: u3 2
-                lsb_in_token: u2 0
-              }
-              @49.1 HybridUintConfig {
-                split_exponent: u3 4
-                msb_in_token: u3 2
-                lsb_in_token: u2 0
-              }
-              @50.1 AnsHistogram {
-                is_simple: false
-                is_flat: false
-                shift: b"0" <0>
-                alphabet_size_minus_3: b"10011001" <25>
-                logcount: b"011" <9>
-                logcount: b"10001" <0>
-                logcount: b"10001" <0>
-                logcount: b"1000001" <13>
-                repeat_minus_4: b"1110101" <13>
-                logcount: b"101" <8>
-                logcount: b"10001" <0>
-                logcount: b"10001" <0>
-                logcount: b"101" <8>
-                logcount: b"011" <9>
-                logcount: b"10001" <0>
-                logcount: b"101" <8>
-                logcount: b"101" <8> <dist=[3328 0*19 128 0 0 128 256 0 128 128]>
-              }
-              @58.5 AnsHistogram {
-                is_simple: false
-                is_flat: false
-                shift: b"0" <0>
-                alphabet_size_minus_3: b"10011000" <17>
-                logcount: b"011" <9>
-                logcount: b"011" <9>
-                logcount: b"000" <10>
-                logcount: b"011" <9>
-                logcount: b"000" <10>
-                logcount: b"101" <8>
-                logcount: b"011" <9>
-                logcount: b"101" <8>
-                logcount: b"011" <9>
-                logcount: b"010" <7>
-                logcount: b"011" <9>
-                logcount: b"10001" <0>
-                logcount: b"011" <9>
-                logcount: b"10001" <0>
-                logcount: b"011" <9>
-                logcount: b"10001" <0>
-                logcount: b"000" <10>
-                logcount: b"011" <9>
-                logcount: b"010" <7>
-                logcount: b"010" <7> <dist=[256 256 320 256 512 128 256 128 256 64 256 0 256 0 256 0 512 256 64 64]>
-              }
-            }
-          }
+          $e1 %code { ctxs=3 hybrid=(4,2,0) map=[0 1 0] log_alpha=7 hist[0]=[3328 0*19 128 0 0 128 256 0 128 128] hist[1]=[256 256 320 256 512 128 256 128 256 64 256 0 256 0 256 0 512 256 64 64] hist.rule=libjxl_0_7 hist[0].method=general hist[0].shift=0 hist[0].omit=0 hist[1].method=general hist[1].shift=0 hist[1].omit=2 map.method=simple }
         }
       }
       @68.2 LfGroup <group=0> {
         @68.2 LfCoefficients {
           extra_precision: u2 0
           @68.4 GroupHeader {
-            use_global_tree: u1 true
+            use_global_tree: true
             @68.5 WPHeader {
-              all_default: u1 true
+              all_default: true
             }
-            num_transforms: U32[0 | 1 | u4+2 | u8+18] 0 <channels=[3x2 3x2 3x2] meta=0>
+            num_transforms: 0 <channels=[3x2 3x2 3x2] meta=0>
           }
           %symbols $e1 ctx=0 {
             <Channel 0 3x2>
             99 56 66 120 39 79
             <Channel 1 3x2>
-            0 0 0 0 0 0
+            0*6
             <Channel 2 3x2>
-            0 0 0 0 0 0
+            0*6
           }
         }
         @79.6 HfMetadata {
           nb_blocks: u3 5 <count=6>
           @80.1 GroupHeader {
-            use_global_tree: u1 true
+            use_global_tree: true
             @80.2 WPHeader {
-              all_default: u1 true
+              all_default: true
             }
-            num_transforms: U32[0 | 1 | u4+2 | u8+18] 0 <channels=[1x1/3,3 1x1/3,3 6x2 3x2] meta=0>
+            num_transforms: 0 <channels=[1x1/3,3 1x1/3,3 6x2 3x2] meta=0>
           }
           %symbols $e1 ctx=2 {
             <Channel 0 1x1>
@@ -552,9 +484,9 @@
             <Channel 1 1x1>
             0
             <Channel 2 6x2>
-            0 0 0 0 0 0 0 0 0 0 0 0
+            0*12
             <Channel 3 3x2>
-            0 0 0 0 0 0
+            0*6
           }
         }
       }
@@ -565,11 +497,11 @@
             mode: u3 7 <RAW>
             qtable_den: F16 0.0004901885986328125
             @87.1 GroupHeader {
-              use_global_tree: u1 true
+              use_global_tree: true
               @87.2 WPHeader {
-                all_default: u1 true
+                all_default: true
               }
-              num_transforms: U32[0 | 1 | u4+2 | u8+18] 0 <channels=[8x8 8x8 8x8] meta=0>
+              num_transforms: 0 <channels=[8x8 8x8 8x8] meta=0>
             }
             %symbols $e1 ctx=1 {
               <Channel 0 8x8>
@@ -634,53 +566,7 @@
         }
         @200.1 HfPass <pass=0> {
           used_orders: U32[95 | 19 | 0 | u13] 0x0
-          $e2 %code frozen { ctxs=990 hybrid=(4,2,0) map=[0*990] log_alpha=7 hist[0]=[1616 512 512 128 256 128 128 64 64 32 0 32 32 16 16 0 128 128 64 32 64 16 32 64 32] } {
-            @200.3 EntropyCode <ctxs=990> {
-              lz77_enabled: false
-              @200.4 ContextMap {
-                is_simple: true
-                nbits: 0 <map=[0*990]>
-              }
-              use_prefix_code: false
-              log_alpha_size_minus_5: 2
-              @201.2 HybridUintConfig {
-                split_exponent: u3 4
-                msb_in_token: u3 2
-                lsb_in_token: u2 0
-              }
-              @202.2 AnsHistogram {
-                is_simple: false
-                is_flat: false
-                shift: b"0" <0>
-                alphabet_size_minus_3: b"10010110" <22>
-                logcount: b"000" <10>
-                logcount: b"000" <10>
-                logcount: b"000" <10>
-                logcount: b"101" <8>
-                logcount: b"011" <9>
-                logcount: b"101" <8>
-                logcount: b"101" <8>
-                logcount: b"010" <7>
-                logcount: b"010" <7>
-                logcount: b"001" <6>
-                logcount: b"10001" <0>
-                logcount: b"001" <6>
-                logcount: b"001" <6>
-                logcount: b"1110" <5>
-                logcount: b"1110" <5>
-                logcount: b"10001" <0>
-                logcount: b"101" <8>
-                logcount: b"101" <8>
-                logcount: b"010" <7>
-                logcount: b"001" <6>
-                logcount: b"010" <7>
-                logcount: b"1110" <5>
-                logcount: b"001" <6>
-                logcount: b"010" <7>
-                logcount: b"001" <6> <dist=[1616 512 512 128 256 128 128 64 64 32 0 32 32 16 16 0 128 128 64 32 64 16 32 64 32]>
-              }
-            }
-          }
+          $e2 %code { ctxs=990 hybrid=(4,2,0) map=[0*990] log_alpha=7 hist[0]=[1616 512 512 128 256 128 128 64 64 32 0 32 32 16 16 0 128 128 64 32 64 16 32 64 32] hist.rule=libjxl_0_7 hist[0].method=general hist[0].shift=0 hist[0].omit=0 map.method=simple }
         }
       }
       @213.7 PassGroup <pass=0 group=0> {
@@ -688,25 +574,25 @@
           %symbols $e2 {
             <nz c1 b0,0> 40:29 434:65 437:19 439:27 441:16 443:3 445:16 447:1 449:20 451:4 397:8 399:7 401:8
             403:5 405:0 406:3 409:2 409:7 411:4 353:3 355:0 354:1 357:2 357:1 299:0 298:1 301:2 301:4 303:0
-            302:0 304:2 243:1 245:2 183:1 121:0 120:0 122:0 122:0 122:0 122:0 124:0 124:0 124:0 124:0 126:0
-            126:1 <nz c0 b0,0> 41:0 <nz c2 b0,0> 41:0 <nz c1 b1,0> 36:16 378:23 381:11 383:9 385:7 329:0 330:4
-            333:6 335:5 337:5 279:2 281:5 283:3 285:6 225:8 227:2 167:2 105:0 106:0 106:0 108:0 108:0 110:0
-            110:0 112:0 112:1 <nz c0 b1,0> 1:0 <nz c2 b1,0> 1:0 <nz c1 b2,0> 24:30 434:59 437:67 439:36 441:18
-            443:49 445:18 447:22 449:20 451:12 453:11 399:16 401:0 402:21 405:4 407:3 409:1 409:5 411:1 411:0
-            412:4 355:4 357:0 356:6 359:1 359:5 301:4 301:1 303:0 302:0 304:1 305:0 306:2 245:0 244:0 244:1
-            247:0 246:2 185:0 184:0 186:1 125:0 124:0 124:0 126:0 126:0 126:0 126:2 <nz c0 b2,0> 1:0
-            <nz c2 b2,0> 1:0 <nz c1 b0,1> 36:39 486:63 489:61 491:37 493:44 495:50 497:8 499:35 449:3 451:6
-            453:12 455:13 457:11 459:4 461:5 463:6 465:6 465:9 467:2 467:5 413:5 413:0 414:4 415:4 417:6 417:4
-            419:1 419:0 420:0 420:0 422:2 423:0 424:2 367:0 366:0 366:2 369:0 368:1 369:3 369:0 370:2 311:1
-            311:0 310:0 312:2 313:0 312:2 313:2 253:2 253:0 252:1 191:0 192:0 192:0 192:0 192:1 133:0 132:0
-            132:0 132:2 <nz c0 b0,1> 1:0 <nz c2 b0,1> 1:0 <nz c1 b1,1> 36:24 434:25 437:56 439:22 441:69 387:36
-            389:21 391:24 393:19 395:2 397:0 398:0 400:0 402:5 405:8 407:1 351:4 351:4 353:3 353:0 354:0 354:0
-            356:0 356:0 358:6 299:3 301:0 300:2 303:0 302:0 304:2 305:3 245:2 245:0 244:0 244:0 246:0 246:0
-            246:0 246:1 187:2 125:1 <nz c0 b1,1> 1:0 <nz c2 b1,1> 1:0 <nz c1 b2,1> 34:26 434:48 437:21 439:28
-            441:5 443:7 445:3 391:14 393:7 395:3 397:7 399:1 401:3 403:0 404:0 406:1 409:2 351:2 353:4 353:5
-            355:2 295:0 296:0 296:4 299:2 299:0 300:0 300:0 302:0 302:0 304:0 304:1 307:1 245:0 244:2 245:0
-            246:0 246:0 246:0 246:1 187:0 186:0 186:0 186:0 188:0 188:0 188:0 188:0 190:2 129:0 128:0 128:2
-            <nz c0 b2,1> 1:0 <nz c2 b2,1> 1:0
+            302:0 304:2 243:1 245:2 183:1 121:0 120:0 122:0*4 124:0*4 126:0 126:1 <nz c0 b0,0> 41:0
+            <nz c2 b0,0> 41:0 <nz c1 b1,0> 36:16 378:23 381:11 383:9 385:7 329:0 330:4 333:6 335:5 337:5 279:2
+            281:5 283:3 285:6 225:8 227:2 167:2 105:0 106:0 106:0 108:0 108:0 110:0 110:0 112:0 112:1
+            <nz c0 b1,0> 1:0 <nz c2 b1,0> 1:0 <nz c1 b2,0> 24:30 434:59 437:67 439:36 441:18 443:49 445:18
+            447:22 449:20 451:12 453:11 399:16 401:0 402:21 405:4 407:3 409:1 409:5 411:1 411:0 412:4 355:4
+            357:0 356:6 359:1 359:5 301:4 301:1 303:0 302:0 304:1 305:0 306:2 245:0 244:0 244:1 247:0 246:2
+            185:0 184:0 186:1 125:0 124:0 124:0 126:0 126:0 126:0 126:2 <nz c0 b2,0> 1:0 <nz c2 b2,0> 1:0
+            <nz c1 b0,1> 36:39 486:63 489:61 491:37 493:44 495:50 497:8 499:35 449:3 451:6 453:12 455:13 457:11
+            459:4 461:5 463:6 465:6 465:9 467:2 467:5 413:5 413:0 414:4 415:4 417:6 417:4 419:1 419:0 420:0
+            420:0 422:2 423:0 424:2 367:0 366:0 366:2 369:0 368:1 369:3 369:0 370:2 311:1 311:0 310:0 312:2
+            313:0 312:2 313:2 253:2 253:0 252:1 191:0 192:0 192:0 192:0 192:1 133:0 132:0 132:0 132:2
+            <nz c0 b0,1> 1:0 <nz c2 b0,1> 1:0 <nz c1 b1,1> 36:24 434:25 437:56 439:22 441:69 387:36 389:21
+            391:24 393:19 395:2 397:0 398:0 400:0 402:5 405:8 407:1 351:4 351:4 353:3 353:0 354:0 354:0 356:0
+            356:0 358:6 299:3 301:0 300:2 303:0 302:0 304:2 305:3 245:2 245:0 244:0 244:0 246:0 246:0 246:0
+            246:1 187:2 125:1 <nz c0 b1,1> 1:0 <nz c2 b1,1> 1:0 <nz c1 b2,1> 34:26 434:48 437:21 439:28 441:5
+            443:7 445:3 391:14 393:7 395:3 397:7 399:1 401:3 403:0 404:0 406:1 409:2 351:2 353:4 353:5 355:2
+            295:0 296:0 296:4 299:2 299:0 300:0 300:0 302:0 302:0 304:0 304:1 307:1 245:0 244:2 245:0 246:0
+            246:0 246:0 246:1 187:0 186:0 186:0 186:0 188:0*4 190:2 129:0 128:0 128:2 <nz c0 b2,1> 1:0
+            <nz c2 b2,1> 1:0
           }
         }
       }

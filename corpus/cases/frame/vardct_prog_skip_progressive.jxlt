@@ -31,7 +31,7 @@
   @6 Frame {
     @6 FrameHeader {
       all_default: false
-      frame_type: 3
+      frame_type: 3 <SkipProgressive>
       is_modular: false
       flags: 0
       upsampling: 1
@@ -90,7 +90,7 @@
           use_mtf: true
           $e0 %code { ctxs=1 hybrid=(2,0,1) prefix }
           %symbols $e0 ctx=0 {
-            0 1 2 0 3 0 4 5 6 0 0 0 0 7 8 9 0 10 11 12 13 14 0 0 0 0 7 7 7 0 7 7 7 7 7 0 0 0 0
+            0 1 2 0 3 0 4 5 6 0*4 7 8 9 0 10 11 12 13 14 0*4 7 7 7 0 7*5 0*4
           }
         }
       }
@@ -106,50 +106,7 @@
             <leaf> 1:0 <predictor> 2:6 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0
           }
         }
-        $e2 %code frozen { ctxs=2 hybrid=(4,2,0) map=[0 0] log_alpha=7 hist[0]=[3632 128 128 32 8 32*4 0 8 0 0 16 0*7 8 0*5 8] } {
-          @54.1 EntropyCode <ctxs=2> {
-            lz77_enabled: false
-            @54.2 ContextMap {
-              is_simple: true
-              nbits: 0 <map=[0 0]>
-            }
-            use_prefix_code: false
-            log_alpha_size_minus_5: 2
-            @55 HybridUintConfig {
-              split_exponent: u3 4
-              msb_in_token: u3 2
-              lsb_in_token: u2 0
-            }
-            @56 AnsHistogram {
-              is_simple: false
-              is_flat: false
-              shift: b"0" <0>
-              alphabet_size_minus_3: b"10011001" <25>
-              logcount: b"101" <8>
-              logcount: b"101" <8>
-              logcount: b"101" <8>
-              logcount: b"001" <6>
-              logcount: b"1001" <4>
-              logcount: b"001" <6>
-              logcount: b"001" <6>
-              logcount: b"001" <6>
-              logcount: b"001" <6>
-              logcount: b"10001" <0>
-              logcount: b"1001" <4>
-              logcount: b"10001" <0>
-              logcount: b"10001" <0>
-              logcount: b"1110" <5>
-              logcount: b"10001" <0>
-              logcount: b"1000001" <13>
-              repeat_minus_4: b"11000" <2>
-              logcount: b"1001" <4>
-              logcount: b"10001" <0>
-              logcount: b"1000001" <13>
-              repeat_minus_4: b"0" <0>
-              logcount: b"1001" <4> <dist=[3632 128 128 32 8 32*4 0 8 0 0 16 0*7 8 0*5 8]>
-            }
-          }
-        }
+        $e2 %code { ctxs=2 hybrid=(4,2,0) map=[0 0] log_alpha=7 hist[0]=[3632 128 128 32 8 32*4 0 8 0 0 16 0*7 8 0*5 8] hist.rule=libjxl_0_7 hist[0].method=general hist[0].shift=0 hist[0].omit=0 map.method=simple }
       }
       align
     }
@@ -157,32 +114,29 @@
       @69 LfCoefficients {
         extra_precision: u2 0
         @69.2 GroupHeader {
-          use_global_tree: u1 true
+          use_global_tree: true
           @69.3 WPHeader {
-            all_default: u1 true
+            all_default: true
           }
-          num_transforms: U32[0 | 1 | u4+2 | u8+18] 0 <channels=[8x8 8x8 8x8] meta=0>
+          num_transforms: 0 <channels=[8x8 8x8 8x8] meta=0>
         }
         %symbols $e2 ctx=1 {
           <Channel 0 8x8>
-          120 0 0 0 0 0 0 0 13 13 0 1 0 0 0 0 7 0 1 0 0 0 0 0 5 1 1 0 0 0 0 0 1 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0
-          2 0 0 0 0 0 0 0 6 2 2 0 0 0 0 0
+          120 0*7 13 13 0 1 0*4 7 0 1 0*5 5 1 1 0*5 1 0*7 1 0*7 2 0*7 6 2 2 0*5
           <Channel 1 8x8>
-          44 0 0 0 0 0 0 0 7 7 0 0 0 0 0 0 5 0 1 0 0 0 0 0 5 1 1 0 0 0 0 0 7 0 1 0 0 0 0 0 3 0 1 0 0 0 0 0 3 0
-          0 0 0 0 0 0 0 0 0 0 0 0 0 0
+          44 0*7 7 7 0*6 5 0 1 0*5 5 1 1 0*5 7 0 1 0*5 3 0 1 0*5 3 0*15
           <Channel 2 8x8>
-          3 0 0 0 0 0 0 0 4 0 0 0 0 0 0 0 2 0 0 0 0 0 0 0 6 2 2 0 0 0 0 0 8 0 2 0 0 0 0 0 8 0 2 0 0 0 0 0 10 0
-          2 0 0 0 0 0 6 0 2 0 0 0 0 0
+          3 0*7 4 0*7 2 0*7 6 2 2 0*5 8 0 2 0*5 8 0 2 0*5 10 0 2 0*5 6 0 2 0*5
         }
       }
       @110.5 HfMetadata {
         nb_blocks: u6 63 <count=64>
         @111.3 GroupHeader {
-          use_global_tree: u1 true
+          use_global_tree: true
           @111.4 WPHeader {
-            all_default: u1 true
+            all_default: true
           }
-          num_transforms: U32[0 | 1 | u4+2 | u8+18] 0 <channels=[1x1/3,3 1x1/3,3 64x2 8x8] meta=0>
+          num_transforms: 0 <channels=[1x1/3,3 1x1/3,3 64x2 8x8] meta=0>
         }
         %symbols $e2 ctx=0 {
           <Channel 0 1x1>
@@ -190,12 +144,9 @@
           <Channel 1 1x1>
           0
           <Channel 2 64x2>
-          0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-          0 0 0 0 0 0 0 0 0 0 0 0 0 0 8 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-          0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+          0*64 8 0*63
           <Channel 3 8x8>
-          8 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-          0 0 0 0 0 0 0 0 0 0 0 0 0 0
+          8 0*63
         }
       }
       align

@@ -675,68 +675,18 @@
               <mul_log> 4:0 <mul_bits> 5:0 <leaf> 1:0 <predictor> 2:5 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0
             }
           }
-          $e1 %code frozen { ctxs=4 hybrid=(4,2,0) map=[0 1 1 0] log_alpha=7 hist[0]=[137*16 136*14] hist[1]=[3744 32 64 0 32 32 0 32 32 0*7 64 64] } {
-            @53.1 EntropyCode <ctxs=4> {
-              lz77_enabled: false
-              @53.2 ContextMap {
-                is_simple: true
-                nbits: 1
-                cluster: u1 0
-                cluster: u1 1
-                cluster: u1 1
-                cluster: u1 0 <map=[0 1 1 0]>
-              }
-              use_prefix_code: false
-              log_alpha_size_minus_5: 2
-              @54.4 HybridUintConfig {
-                split_exponent: u3 4
-                msb_in_token: u3 2
-                lsb_in_token: u2 0
-              }
-              @55.4 HybridUintConfig {
-                split_exponent: u3 4
-                msb_in_token: u3 2
-                lsb_in_token: u2 0
-              }
-              @56.4 AnsHistogram {
-                is_simple: false
-                is_flat: true
-                alphabet_size_minus_1: b"10011011" <29> <dist=[137*16 136*14]>
-              }
-              @57.6 AnsHistogram {
-                is_simple: false
-                is_flat: false
-                shift: b"0" <0>
-                alphabet_size_minus_3: b"1110111" <15>
-                logcount: b"010" <7>
-                logcount: b"001" <6>
-                logcount: b"010" <7>
-                logcount: b"10001" <0>
-                logcount: b"001" <6>
-                logcount: b"001" <6>
-                logcount: b"10001" <0>
-                logcount: b"001" <6>
-                logcount: b"001" <6>
-                logcount: b"10001" <0>
-                logcount: b"10001" <0>
-                logcount: b"1000001" <13>
-                repeat_minus_4: b"1000" <1>
-                logcount: b"010" <7>
-                logcount: b"010" <7> <dist=[3744 32 64 0 32 32 0 32 32 0*7 64 64]>
-              }
-            }
-          }
+          $e1 %code { ctxs=4 hybrid=(4,2,0) map=[0 1 1 0] log_alpha=7 hist[0]=[137*16 136*14] hist[1]=[3744 32 64 0 32 32 0 32 32 0*7 64 64] hist.rule=libjxl_0_7 hist[0].method=flat hist[1].method=general hist[1].shift=0 hist[1].omit=0 map.method=simple }
         }
       }
       @66.2 LfGroup <group=0> {
         @66.2 LfCoefficients {
           extra_precision: u2 0
           @66.4 GroupHeader {
-            use_global_tree: u1 true
+            use_global_tree: true
             @66.5 WPHeader {
-              all_default: u1 true
+              all_default: true
             }
-            num_transforms: U32[0 | 1 | u4+2 | u8+18] 0 <channels=[2x4 1x2 1x2] meta=0>
+            num_transforms: 0 <channels=[2x4 1x2 1x2] meta=0>
           }
           %symbols $e1 ctx=0 {
             <Channel 0 2x4>
@@ -750,11 +700,11 @@
         @81.4 HfMetadata {
           nb_blocks: u3 7 <count=8>
           @81.7 GroupHeader {
-            use_global_tree: u1 true
+            use_global_tree: true
             @82 WPHeader {
-              all_default: u1 true
+              all_default: true
             }
-            num_transforms: U32[0 | 1 | u4+2 | u8+18] 0 <channels=[1x1/3,3 1x1/3,3 8x2 2x4] meta=0>
+            num_transforms: 0 <channels=[1x1/3,3 1x1/3,3 8x2 2x4] meta=0>
           }
           %symbols $e1 ctx=1 {
             <Channel 0 1x1>
@@ -762,9 +712,9 @@
             <Channel 1 1x1>
             0
             <Channel 2 8x2>
-            0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+            0*16
             <Channel 3 2x4>
-            0 0 0 0 0 0 0 0
+            0*8
           }
         }
       }
@@ -775,25 +725,23 @@
             mode: u3 7 <RAW>
             qtable_den: F16 0.0004901885986328125
             @88.7 GroupHeader {
-              use_global_tree: u1 true
+              use_global_tree: true
               @89 WPHeader {
-                all_default: u1 true
+                all_default: true
               }
-              num_transforms: U32[0 | 1 | u4+2 | u8+18] 0 <channels=[8x8 8x8 8x8] meta=0>
+              num_transforms: 0 <channels=[8x8 8x8 8x8] meta=0>
             }
             %symbols $e1 {
               <Channel 0 8x8>
-              3:18 3:0 3:6 3:24 3:52 2:0 2:0 2:0 3:0 3:4 3:2 3:18 2:0 2:0 2:0 2:0 3:6 3:2 3:30 3:34 2:0 2:0 2:0
-              2:0 3:24 3:18 3:34 2:0 2:0 2:0 2:0 2:0 3:52 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0
-              2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0
+              3:18 3:0 3:6 3:24 3:52 2:0 2:0 2:0 3:0 3:4 3:2 3:18 2:0*4 3:6 3:2 3:30 3:34 2:0*4 3:24 3:18 3:34
+              2:0*5 3:52 2:0*31
               <Channel 1 8x8>
               3:16 3:3 3:2 3:0 3:4 3:6 3:26 3:22 3:3 3:0 3:0 3:4 3:4 3:12 3:14 3:20 3:1 3:4 3:2 3:4 3:16 3:18 3:14
               2:4 3:6 3:4 3:4 3:6 3:18 3:8 3:10 2:2 3:8 3:2 3:14 3:12 3:12 3:14 2:16 2:8 3:16 3:18 3:0 3:30 2:22
               2:5 2:18 2:21 3:12 3:2 3:10 2:7 2:2 3:10 2:1 3:4 3:10 3:5 3:9 3:3 3:7 3:4 3:4 3:1
               <Channel 2 8x8>
-              3:18 3:0 3:6 3:24 3:52 2:0 2:0 2:0 3:0 3:4 3:2 3:18 2:0 2:0 2:0 2:0 3:6 3:2 3:30 3:34 2:0 2:0 2:0
-              2:0 3:24 3:18 3:34 2:0 2:0 2:0 2:0 2:0 3:52 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0
-              2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0
+              3:18 3:0 3:6 3:24 3:52 2:0 2:0 2:0 3:0 3:4 3:2 3:18 2:0*4 3:6 3:2 3:30 3:34 2:0*4 3:24 3:18 3:34
+              2:0*5 3:52 2:0*31
             }
           }
           @166.7 QuantEncoding <table=1> {
@@ -847,57 +795,7 @@
         }
         @172.7 HfPass <pass=0> {
           used_orders: U32[95 | 19 | 0 | u13] 0x0
-          $e2 %code frozen { ctxs=990 hybrid=(4,2,0) map=[0*990] log_alpha=7 hist[0]=[2464 256 256 128 128 64*3 16 128 16 64 64 32 32 0 16 64 64 0 64 16 16 0 32 16 0 16 16] } {
-            @173.1 EntropyCode <ctxs=990> {
-              lz77_enabled: false
-              @173.2 ContextMap {
-                is_simple: true
-                nbits: 0 <map=[0*990]>
-              }
-              use_prefix_code: false
-              log_alpha_size_minus_5: 2
-              @174 HybridUintConfig {
-                split_exponent: u3 4
-                msb_in_token: u3 2
-                lsb_in_token: u2 0
-              }
-              @175 AnsHistogram {
-                is_simple: false
-                is_flat: false
-                shift: b"0" <0>
-                alphabet_size_minus_3: b"10010101" <26>
-                logcount: b"011" <9>
-                logcount: b"011" <9>
-                logcount: b"011" <9>
-                logcount: b"101" <8>
-                logcount: b"101" <8>
-                logcount: b"010" <7>
-                logcount: b"010" <7>
-                logcount: b"010" <7>
-                logcount: b"1110" <5>
-                logcount: b"101" <8>
-                logcount: b"1110" <5>
-                logcount: b"010" <7>
-                logcount: b"010" <7>
-                logcount: b"001" <6>
-                logcount: b"001" <6>
-                logcount: b"10001" <0>
-                logcount: b"1110" <5>
-                logcount: b"010" <7>
-                logcount: b"010" <7>
-                logcount: b"10001" <0>
-                logcount: b"010" <7>
-                logcount: b"1110" <5>
-                logcount: b"1110" <5>
-                logcount: b"10001" <0>
-                logcount: b"001" <6>
-                logcount: b"1110" <5>
-                logcount: b"10001" <0>
-                logcount: b"1110" <5>
-                logcount: b"1110" <5> <dist=[2464 256 256 128 128 64*3 16 128 16 64 64 32 32 0 16 64 64 0 64 16 16 0 32 16 0 16 16]>
-              }
-            }
-          }
+          $e2 %code { ctxs=990 hybrid=(4,2,0) map=[0*990] log_alpha=7 hist[0]=[2464 256 256 128 128 64*3 16 128 16 64 64 32 32 0 16 64 64 0 64 16 16 0 32 16 0 16 16] hist.rule=libjxl_0_7 hist[0].method=general hist[0].shift=0 hist[0].omit=0 map.method=simple }
         }
       }
       @189.2 PassGroup <pass=0 group=0> {
@@ -905,12 +803,11 @@
           %symbols $e2 {
             <nz c1 b0,0> 40:24 434:47 437:37 439:3 441:3 387:7 389:12 391:10 393:13 395:3 397:1 399:14 401:9
             345:4 347:2 349:0 350:3 351:2 293:0 292:2 295:3 295:1 297:2 235:0 236:5 237:0 238:0 238:0 240:0
-            240:0 242:0 242:0 244:0 244:0 244:0 244:0 246:0 246:0 246:1 185:2 125:0 124:0 124:0 124:0 126:0
-            126:0 126:0 126:0 128:0 128:1 <nz c0 b0,0> 41:9 778:8 721:2 723:4 725:3 727:6 667:1 669:1 609:0
-            610:2 551:2 <nz c2 b0,0> 41:12 778:4 781:34 783:7 785:1 727:7 729:0 730:9 733:1 735:11 675:1 677:0
-            678:2 619:0 620:0 622:0 624:0 624:0 626:2 565:0 566:0 566:0 568:0 568:0 570:0 570:0 572:0 572:0
-            574:0 574:0 576:0 576:0 578:0 578:0 578:0 578:0 580:0 580:0 580:0 580:0 582:0 582:0 582:0 582:0
-            584:0 584:0 584:0 584:0 586:2 <nz c1 b1,0> 32:6 260:81 263:0 264:0 266:0 268:69 209:52 211:0 212:0
+            240:0 242:0 242:0 244:0*4 246:0 246:0 246:1 185:2 125:0 124:0 124:0 124:0 126:0*4 128:0 128:1
+            <nz c0 b0,0> 41:9 778:8 721:2 723:4 725:3 727:6 667:1 669:1 609:0 610:2 551:2 <nz c2 b0,0> 41:12
+            778:4 781:34 783:7 785:1 727:7 729:0 730:9 733:1 735:11 675:1 677:0 678:2 619:0 620:0 622:0 624:0
+            624:0 626:2 565:0 566:0 566:0 568:0 568:0 570:0 570:0 572:0 572:0 574:0 574:0 576:0 576:0 578:0*4
+            580:0*4 582:0*4 584:0*4 586:2 <nz c1 b1,0> 32:6 260:81 263:0 264:0 266:0 268:69 209:52 211:0 212:0
             214:0 216:0 218:0 220:0 222:0 224:11 165:13 105:0 104:0 106:0 106:0 108:0 108:0 110:0 110:0 112:0
             112:0 114:0 114:1 <nz c1 b0,1> 32:26 434:0 436:38 439:21 441:37 443:24 445:9 447:22 393:14 395:21
             397:9 399:16 401:9 403:3 405:4 407:0 408:0 408:6 353:11 353:4 355:1 355:1 297:3 297:5 299:4 299:1

@@ -675,68 +675,18 @@
               <mul_log> 4:0 <mul_bits> 5:0 <leaf> 1:0 <predictor> 2:5 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0
             }
           }
-          $e1 %code frozen { ctxs=4 hybrid=(4,2,0) map=[0 1 1 0] log_alpha=7 hist[0]=[179 179 178*21] hist[1]=[3680 32 64 0 32 32 0 32 32 0*7 128 64] } {
-            @51.1 EntropyCode <ctxs=4> {
-              lz77_enabled: false
-              @51.2 ContextMap {
-                is_simple: true
-                nbits: 1
-                cluster: u1 0
-                cluster: u1 1
-                cluster: u1 1
-                cluster: u1 0 <map=[0 1 1 0]>
-              }
-              use_prefix_code: false
-              log_alpha_size_minus_5: 2
-              @52.4 HybridUintConfig {
-                split_exponent: u3 4
-                msb_in_token: u3 2
-                lsb_in_token: u2 0
-              }
-              @53.4 HybridUintConfig {
-                split_exponent: u3 4
-                msb_in_token: u3 2
-                lsb_in_token: u2 0
-              }
-              @54.4 AnsHistogram {
-                is_simple: false
-                is_flat: true
-                alphabet_size_minus_1: b"10010110" <22> <dist=[179 179 178*21]>
-              }
-              @55.6 AnsHistogram {
-                is_simple: false
-                is_flat: false
-                shift: b"0" <0>
-                alphabet_size_minus_3: b"1110111" <15>
-                logcount: b"101" <8>
-                logcount: b"001" <6>
-                logcount: b"010" <7>
-                logcount: b"10001" <0>
-                logcount: b"001" <6>
-                logcount: b"001" <6>
-                logcount: b"10001" <0>
-                logcount: b"001" <6>
-                logcount: b"001" <6>
-                logcount: b"10001" <0>
-                logcount: b"10001" <0>
-                logcount: b"1000001" <13>
-                repeat_minus_4: b"1000" <1>
-                logcount: b"101" <8>
-                logcount: b"010" <7> <dist=[3680 32 64 0 32 32 0 32 32 0*7 128 64]>
-              }
-            }
-          }
+          $e1 %code { ctxs=4 hybrid=(4,2,0) map=[0 1 1 0] log_alpha=7 hist[0]=[179 179 178*21] hist[1]=[3680 32 64 0 32 32 0 32 32 0*7 128 64] hist.rule=libjxl_0_7 hist[0].method=flat hist[1].method=general hist[1].shift=0 hist[1].omit=0 map.method=simple }
         }
       }
       @64.2 LfGroup <group=0> {
         @64.2 LfCoefficients {
           extra_precision: u2 0
           @64.4 GroupHeader {
-            use_global_tree: u1 true
+            use_global_tree: true
             @64.5 WPHeader {
-              all_default: u1 true
+              all_default: true
             }
-            num_transforms: U32[0 | 1 | u4+2 | u8+18] 0 <channels=[1x1 1x1 1x1] meta=0>
+            num_transforms: 0 <channels=[1x1 1x1 1x1] meta=0>
           }
           %symbols $e1 ctx=0 {
             <Channel 0 1x1>
@@ -749,11 +699,11 @@
         }
         @72 HfMetadata <count=1> {
           @72 GroupHeader {
-            use_global_tree: u1 true
+            use_global_tree: true
             @72.1 WPHeader {
-              all_default: u1 true
+              all_default: true
             }
-            num_transforms: U32[0 | 1 | u4+2 | u8+18] 0 <channels=[1x1/3,3 1x1/3,3 1x2 1x1] meta=0>
+            num_transforms: 0 <channels=[1x1/3,3 1x1/3,3 1x2 1x1] meta=0>
           }
           %symbols $e1 ctx=1 {
             <Channel 0 1x1>

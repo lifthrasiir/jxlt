@@ -4,29 +4,37 @@
 %prelude "jxl-2024"
 %stream cs {
   signature: x"ff0a"
-  SizeHeader { small: false ysize: 13 ratio: 1 }
-  ImageMetadata { all_default: true }
-  CustomTransformData { all_default: true }
+  @2 SizeHeader {
+    small: false
+    ysize: 13
+    ratio: 1 <1:1 xsize=13>
+  }
+  @3.7 ImageMetadata {
+    all_default: true
+  }
+  @4 CustomTransformData {
+    all_default: true
+  }
   align
-  Frame {
-    FrameHeader {
+  @5 Frame {
+    @5 FrameHeader {
       all_default: false
-      frame_type: 0
+      frame_type: 0 <Regular>
       is_modular: false
       flags: 17
       upsampling: 1
       x_qm_scale: 3
       b_qm_scale: 2
-      Passes {
+      @7.6 Passes {
         num_passes: 1
       }
       custom_size_or_origin: false
-      BlendingInfo {
-        mode: 0
+      @8.1 BlendingInfo {
+        mode: 0 <Replace>
       }
       is_last: true
       name_length: 0
-      LoopFilter {
+      @8.6 LoopFilter {
         all_default: false
         gab: false
         epf_iters: 0
@@ -34,91 +42,113 @@
       }
       extensions: 0
     }
-    TOC {
+    @9.6 TOC {
       permuted: false
       align
       entry: =bytes($f0s0)
       align
     }
-    $f0s0 All {
-      LfGlobal {
-        Splines {
-          $ss %code { ctxs=6 hybrid=(4,0,0) map=[0*6] }
-          %symbols $ss {
-            2:1 1:1 1:6 1:zz(9) 1:zz(-4) 0:zz(0) 3:3 4:zz(3) 4:zz(-3) 4:zz(1) 4:zz(10) 4:zz(-1)
-            4:zz(-12) 5:zz(2) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0)
-            5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0)
-            5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(8) 5:zz(0) 5:zz(0)
-            5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0)
-            5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0)
-            5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(-3) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0)
-            5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0)
-            5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0)
-            5:zz(0) 5:zz(9) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0)
-            5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0)
-            5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 3:2 4:zz(-7) 4:zz(7)
-            4:zz(-1) 4:zz(-4) 5:zz(-3) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0)
-            5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0)
-            5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(-10) 5:zz(3)
-            5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0)
-            5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0)
-            5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(5) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0)
-            5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0)
-            5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0)
-            5:zz(0) 5:zz(0) 5:zz(11) 5:zz(-2) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0)
-            5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0)
-            5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0) 5:zz(0)
+    @12 $f0s0 All {
+      @12 LfGlobal {
+        @12 Splines {
+          $e0 %code { ctxs=6 hybrid=(4,0,0) map=[0*6] }
+          %symbols $e0 {
+            <num_splines-1> 2:1 <spline0.dx> 1:1 <spline0.dy point=(1,6)> 1:6 <spline1.dx> 1:18
+            <spline1.dy point=(10,2)> 1:7 <quantization_adjustment=0> 0:0 <spline0.num_control_points> 3:3
+            <delta=3> 4:6 <delta=-3> 4:5 <delta=1> 4:2 <delta=10> 4:20 <delta=-1> 4:1 <delta=-12> 4:23
+            <dct=2> 5:4 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0
+            <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0
+            <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0
+            <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0
+            <dct=8> 5:16 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0
+            <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0
+            <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0
+            <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0
+            <dct=-3> 5:5 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0
+            <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0
+            <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0
+            <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0
+            <dct=9> 5:18 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0
+            <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0
+            <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0
+            <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0
+            <spline1.num_control_points> 3:2 <delta=-7> 4:13 <delta=7> 4:14 <delta=-1> 4:1 <delta=-4> 4:7
+            <dct=-3> 5:5 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0
+            <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0
+            <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0
+            <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0
+            <dct=-10> 5:19 <dct=3> 5:6 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0
+            <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0
+            <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0
+            <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0
+            <dct=5> 5:10 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0
+            <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0
+            <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0
+            <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0
+            <dct=11> 5:22 <dct=-2> 5:3 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0
+            <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0
+            <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0
+            <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0 <dct=0> 5:0
           }
         }
-        Noise { lut: 20 lut: 90 lut: 200 lut: 150 lut: 40 lut: 10 lut: 5 lut: 30 }
-        LfChannelDequantization {
+        @64 Noise {
+          lut: 20 <0.01953125>
+          lut: 90 <0.087890625>
+          lut: 200 <0.1953125>
+          lut: 150 <0.146484375>
+          lut: 40 <0.0390625>
+          lut: 10 <0.009765625>
+          lut: 5 <0.0048828125>
+          lut: 30 <0.029296875>
+        }
+        @74 LfChannelDequantization {
           all_default: u1 true
         }
-        Quantizer {
+        @74.1 Quantizer {
           global_scale: U32[u11+1 | u11+2049 | u12+4097 | u16+8193] 8813
           quant_lf: U32[16 | u5+1 | u8+1 | u16+1] 10
         }
-        HfBlockContext {
+        @77.2 HfBlockContext {
           use_default: u1 false
           nb_lf_thr: u4 0
           nb_lf_thr: u4 0
           nb_lf_thr: u4 0
           nb_qf_thr: u4 0
-          ContextMap {
+          @79.3 ContextMap {
             is_simple: false
             use_mtf: true
-            $e0 %code { ctxs=1 hybrid=(2,0,1) prefix }
-            %symbols $e0 ctx=0 {
-              0 1 2 0 3 0 4 5 6 0 0 0 0 7 8 9 0 10 11 12 13 14 0 0 0 0 7 7 7 0 7 7 7 7 7 0 0 0 0
+            $e1 %code { ctxs=1 hybrid=(2,0,1) prefix }
+            %symbols $e1 ctx=0 {
+              0 1 2 0 3 0 4 5 6 0*4 7 8 9 0 10 11 12 13 14 0*4 7 7 7 0 7*5 0*4
             }
           }
         }
-        LfChannelCorrelation {
+        @100.1 LfChannelCorrelation {
           all_default: u1 true
         }
-        GlobalModular {
+        @100.2 GlobalModular {
           has_global_tree: u1 true
-          MaTree {
-            $e1 %code { ctxs=6 hybrid=(4,2,0) map=[0*6] prefix }
-            %symbols $e1 {
+          @100.3 MaTree {
+            $e2 %code { ctxs=6 hybrid=(4,2,0) map=[0*6] prefix }
+            %symbols $e2 {
               <property=1> 1:2 <splitval> 0:4 <leaf> 1:0 <predictor> 2:1 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0
               <leaf> 1:0 <predictor> 2:6 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0
             }
           }
-          $e2 %code { ctxs=2 hybrid=(4,2,0) map=[0 0] prefix alphabet[0]=35 lengths[0]=[1 0*7 4 0 4 0*6 5 5 0*3 4 5*3 0*3 4 5 5 0 0 5] }
+          $e3 %code { ctxs=2 hybrid=(4,2,0) map=[0 0] prefix alphabet[0]=35 lengths[0]=[1 0*7 4 0 4 0*6 5 5 0*3 4 5*3 0*3 4 5 5 0 0 5] }
         }
       }
-      LfGroup <group=0> {
-        LfCoefficients {
+      @120.4 LfGroup <group=0> {
+        @120.4 LfCoefficients {
           extra_precision: u2 0
-          GroupHeader {
-            use_global_tree: u1 true
-            WPHeader {
-              all_default: u1 true
+          @120.6 GroupHeader {
+            use_global_tree: true
+            @120.7 WPHeader {
+              all_default: true
             }
-            num_transforms: U32[0 | 1 | u4+2 | u8+18] 0 <channels=[2x2 2x2 2x2] meta=0>
+            num_transforms: 0 <channels=[2x2 2x2 2x2] meta=0>
           }
-          %symbols $e2 ctx=1 {
+          %symbols $e3 ctx=1 {
             <Channel 0 2x2>
             446 234 218 23
             <Channel 1 2x2>
@@ -127,86 +157,39 @@
             57 82 51 55
           }
         }
-        HfMetadata {
+        @134.1 HfMetadata {
           nb_blocks: u2 3 <count=4>
-          GroupHeader {
-            use_global_tree: u1 true
-            WPHeader {
-              all_default: u1 true
+          @134.3 GroupHeader {
+            use_global_tree: true
+            @134.4 WPHeader {
+              all_default: true
             }
-            num_transforms: U32[0 | 1 | u4+2 | u8+18] 0 <channels=[1x1/3,3 1x1/3,3 4x2 2x2] meta=0>
+            num_transforms: 0 <channels=[1x1/3,3 1x1/3,3 4x2 2x2] meta=0>
           }
-          %symbols $e2 ctx=0 {
+          %symbols $e3 ctx=0 {
             <Channel 0 1x1>
             0
             <Channel 1 1x1>
             0
             <Channel 2 4x2>
-            0 0 0 0 10 0 0 0
+            0*4 10 0 0 0
             <Channel 3 2x2>
             8 0 0 0
           }
         }
       }
-      HfGlobal {
-        DequantMatrices {
+      @137.3 HfGlobal {
+        @137.3 DequantMatrices {
           all_default: u1 true
         }
-        HfPass <pass=0> {
+        @137.4 HfPass <pass=0> {
           used_orders: U32[95 | 19 | 0 | u13] 0x0
-          $e3 %code frozen { ctxs=7425 hybrid=(4,2,0) map=[0*7425] log_alpha=7 hist[0]=[1696 512 256 64 256 128*4 64 32 64 32*3 64 128 32 64 32 64 64 32 32 0 32] } {
-            EntropyCode <ctxs=7425> {
-              lz77_enabled: false
-              ContextMap {
-                is_simple: true
-                nbits: 0 <map=[0*7425]>
-              }
-              use_prefix_code: false
-              log_alpha_size_minus_5: 2
-              HybridUintConfig {
-                split_exponent: u3 4
-                msb_in_token: u3 2
-                lsb_in_token: u2 0
-              }
-              AnsHistogram {
-                is_simple: false
-                is_flat: false
-                shift: b"0" <0>
-                alphabet_size_minus_3: b"10011110" <23>
-                logcount: b"000" <10>
-                logcount: b"000" <10>
-                logcount: b"011" <9>
-                logcount: b"010" <7>
-                logcount: b"011" <9>
-                logcount: b"101" <8>
-                logcount: b"101" <8>
-                logcount: b"101" <8>
-                logcount: b"101" <8>
-                logcount: b"010" <7>
-                logcount: b"001" <6>
-                logcount: b"010" <7>
-                logcount: b"001" <6>
-                logcount: b"001" <6>
-                logcount: b"001" <6>
-                logcount: b"010" <7>
-                logcount: b"101" <8>
-                logcount: b"001" <6>
-                logcount: b"010" <7>
-                logcount: b"001" <6>
-                logcount: b"010" <7>
-                logcount: b"010" <7>
-                logcount: b"001" <6>
-                logcount: b"001" <6>
-                logcount: b"10001" <0>
-                logcount: b"001" <6> <dist=[1696 512 256 64 256 128*4 64 32 64 32*3 64 128 32 64 32 64 64 32 32 0 32]>
-              }
-            }
-          }
+          $e4 %code { ctxs=7425 hybrid=(4,2,0) map=[0*7425] log_alpha=7 hist[0]=[1696 512 256 64 256 128*4 64 32 64 32*3 64 128 32 64 32 64 64 32 32 0 32] hist.rule=libjxl_0_7 hist[0].method=general hist[0].shift=0 hist[0].omit=0 map.method=simple }
         }
       }
-      PassGroup <pass=0 group=0> {
-        HfCoefficients {
-          %symbols $e3 {
+      @151 PassGroup <pass=0 group=0> {
+        @151 HfCoefficients {
+          %symbols $e4 {
             <nz c1 b0,0> 300:11 801:91 804:31 806:8 748:9 750:2 752:7 754:1 694:2 696:1 636:0 637:0 639:0 641:1
             582:0 583:1 <nz c0 b0,0> 307:7 3947:24 3950:25 3952:4 3892:7 3894:2 3834:2 3774:0 3775:0 3777:1
             <nz c2 b0,0> 307:3 3886:12 3826:15 3766:0 3767:6 <nz c1 b1,0> 135:9 801:61 744:35 746:13 748:3 750:8
@@ -225,5 +208,4 @@
       align
     }
   }
-
 }

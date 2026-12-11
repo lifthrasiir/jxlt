@@ -23,6 +23,7 @@
   @49 $box3 Box <type="jbrd"> {
     size: =bytes($box3)
     type: "jbrd"
+    <!error "JPEG DCT coefficients out of range">
     @57 JPEGData {
       is_gray: u1 false
       marker: u6 32 <0xe0 APP>
@@ -674,68 +675,18 @@
               <mul_log> 4:0 <mul_bits> 5:0 <leaf> 1:0 <predictor> 2:5 <offset> 3:0 <mul_log> 4:0 <mul_bits> 5:0
             }
           }
-          $e1 %code frozen { ctxs=4 hybrid=(4,2,0) map=[0 1 1 0] log_alpha=7 hist[0]=[179 179 178*21] hist[1]=[3680 32 64 0 32 32 0 32 32 0*7 128 64] } {
-            @51.1 EntropyCode <ctxs=4> {
-              lz77_enabled: false
-              @51.2 ContextMap {
-                is_simple: true
-                nbits: 1
-                cluster: u1 0
-                cluster: u1 1
-                cluster: u1 1
-                cluster: u1 0 <map=[0 1 1 0]>
-              }
-              use_prefix_code: false
-              log_alpha_size_minus_5: 2
-              @52.4 HybridUintConfig {
-                split_exponent: u3 4
-                msb_in_token: u3 2
-                lsb_in_token: u2 0
-              }
-              @53.4 HybridUintConfig {
-                split_exponent: u3 4
-                msb_in_token: u3 2
-                lsb_in_token: u2 0
-              }
-              @54.4 AnsHistogram {
-                is_simple: false
-                is_flat: true
-                alphabet_size_minus_1: b"10010110" <22> <dist=[179 179 178*21]>
-              }
-              @55.6 AnsHistogram {
-                is_simple: false
-                is_flat: false
-                shift: b"0" <0>
-                alphabet_size_minus_3: b"1110111" <15>
-                logcount: b"101" <8>
-                logcount: b"001" <6>
-                logcount: b"010" <7>
-                logcount: b"10001" <0>
-                logcount: b"001" <6>
-                logcount: b"001" <6>
-                logcount: b"10001" <0>
-                logcount: b"001" <6>
-                logcount: b"001" <6>
-                logcount: b"10001" <0>
-                logcount: b"10001" <0>
-                logcount: b"1000001" <13>
-                repeat_minus_4: b"1000" <1>
-                logcount: b"101" <8>
-                logcount: b"010" <7> <dist=[3680 32 64 0 32 32 0 32 32 0*7 128 64]>
-              }
-            }
-          }
+          $e1 %code { ctxs=4 hybrid=(4,2,0) map=[0 1 1 0] log_alpha=7 hist[0]=[179 179 178*21] hist[1]=[3680 32 64 0 32 32 0 32 32 0*7 128 64] hist.rule=libjxl_0_7 hist[0].method=flat hist[1].method=general hist[1].shift=0 hist[1].omit=0 map.method=simple }
         }
       }
       @64.2 LfGroup <group=0> {
         @64.2 LfCoefficients {
           extra_precision: u2 0
           @64.4 GroupHeader {
-            use_global_tree: u1 true
+            use_global_tree: true
             @64.5 WPHeader {
-              all_default: u1 true
+              all_default: true
             }
-            num_transforms: U32[0 | 1 | u4+2 | u8+18] 0 <channels=[1x1 1x1 1x1] meta=0>
+            num_transforms: 0 <channels=[1x1 1x1 1x1] meta=0>
           }
           %symbols $e1 ctx=0 {
             <Channel 0 1x1>
@@ -748,11 +699,11 @@
         }
         @72 HfMetadata <count=1> {
           @72 GroupHeader {
-            use_global_tree: u1 true
+            use_global_tree: true
             @72.1 WPHeader {
-              all_default: u1 true
+              all_default: true
             }
-            num_transforms: U32[0 | 1 | u4+2 | u8+18] 0 <channels=[1x1/3,3 1x1/3,3 1x2 1x1] meta=0>
+            num_transforms: 0 <channels=[1x1/3,3 1x1/3,3 1x2 1x1] meta=0>
           }
           %symbols $e1 ctx=1 {
             <Channel 0 1x1>
@@ -773,25 +724,23 @@
             mode: u3 7 <RAW>
             qtable_den: F16 0.0004901885986328125
             @79.2 GroupHeader {
-              use_global_tree: u1 true
+              use_global_tree: true
               @79.3 WPHeader {
-                all_default: u1 true
+                all_default: true
               }
-              num_transforms: U32[0 | 1 | u4+2 | u8+18] 0 <channels=[8x8 8x8 8x8] meta=0>
+              num_transforms: 0 <channels=[8x8 8x8 8x8] meta=0>
             }
             %symbols $e1 {
               <Channel 0 8x8>
-              3:18 3:0 3:6 3:24 3:52 2:0 2:0 2:0 3:0 3:4 3:2 3:18 2:0 2:0 2:0 2:0 3:6 3:2 3:30 3:34 2:0 2:0 2:0
-              2:0 3:24 3:18 3:34 2:0 2:0 2:0 2:0 2:0 3:52 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0
-              2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0
+              3:18 3:0 3:6 3:24 3:52 2:0 2:0 2:0 3:0 3:4 3:2 3:18 2:0*4 3:6 3:2 3:30 3:34 2:0*4 3:24 3:18 3:34
+              2:0*5 3:52 2:0*31
               <Channel 1 8x8>
               3:16 3:3 3:2 3:0 3:4 3:6 3:26 3:22 3:3 3:0 3:0 3:4 3:4 3:12 3:14 3:20 3:1 3:4 3:2 3:4 3:16 3:18 3:14
               2:4 3:6 3:4 3:4 3:6 3:18 3:8 3:10 2:2 3:8 3:2 3:14 3:12 3:12 3:14 2:16 2:8 3:16 3:18 3:0 3:30 2:22
               2:5 2:18 2:21 3:12 3:2 3:10 2:7 2:2 3:10 2:1 3:4 3:10 3:5 3:9 3:3 3:7 3:4 3:4 3:1
               <Channel 2 8x8>
-              3:18 3:0 3:6 3:24 3:52 2:0 2:0 2:0 3:0 3:4 3:2 3:18 2:0 2:0 2:0 2:0 3:6 3:2 3:30 3:34 2:0 2:0 2:0
-              2:0 3:24 3:18 3:34 2:0 2:0 2:0 2:0 2:0 3:52 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0
-              2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0 2:0
+              3:18 3:0 3:6 3:24 3:52 2:0 2:0 2:0 3:0 3:4 3:2 3:18 2:0*4 3:6 3:2 3:30 3:34 2:0*4 3:24 3:18 3:34
+              2:0*5 3:52 2:0*31
             }
           }
           @153.2 QuantEncoding <table=1> {
@@ -851,10 +800,10 @@
       @178.5 PassGroup <pass=0 group=0> {
         @178.5 HfCoefficients {
           %symbols $e2 {
-            <nz c1 b0,0> 40:31 434:19 437:7 439:6 441:57 443:60000 445:29 447:22 449:10 451:25 453:1 455:12 401:11
-            403:3 405:2 407:3 409:14 409:3 411:5 411:10 355:5 355:0 356:0 356:0 358:10 359:5 361:0 360:2 303:2
-            303:0 304:2 305:1 307:2 245:0 244:0 244:1 247:0 246:2 185:0 184:1 125:0 124:0 124:0 124:0 126:1
-            <nz c0 b0,0> 41:7 718:2 721:8 723:10 663:0 664:6 667:0 668:3 609:2 549:0 550:0 552:0 554:1
+            <nz c1 b0,0> 40:31 434:19 437:7 439:6 441:57 443:60000 445:29 447:22 449:10 451:25 453:1 455:12
+            401:11 403:3 405:2 407:3 409:14 409:3 411:5 411:10 355:5 355:0 356:0 356:0 358:10 359:5 361:0 360:2
+            303:2 303:0 304:2 305:1 307:2 245:0 244:0 244:1 247:0 246:2 185:0 184:1 125:0 124:0 124:0 124:0
+            126:1 <nz c0 b0,0> 41:7 718:2 721:8 723:10 663:0 664:6 667:0 668:3 609:2 549:0 550:0 552:0 554:1
             <nz c2 b0,0> 41:11 778:8 781:1 783:33 725:0 726:19 729:0 730:0 732:1 735:2 737:0 738:2 679:6 681:2
             621:0 622:0 624:0 624:0 626:0 626:0 628:2 567:0 568:0 568:2
           }

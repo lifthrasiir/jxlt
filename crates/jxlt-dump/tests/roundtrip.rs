@@ -204,3 +204,23 @@ fn collapse_roundtrip() {
         }
     }
 }
+
+#[test]
+fn lint_dumps_are_clean() {
+    for (name, data) in fixtures() {
+        let text = jxlt_dump::dump(&data, &Default::default());
+        assert_eq!(jxlt_dump::lint::lint(&name, &text).unwrap(), Vec::<String>::new(), "{name}");
+    }
+}
+
+#[test]
+fn lint_finds_structure_errors() {
+    let data = std::fs::read(data_dir().join("tiny.jxl")).unwrap();
+    let text = jxlt_dump::dump(&data, &jxlt_dump::Options { no_prelude: true, ..Default::default() });
+    let renamed = text.replacen("    ratio: u3", "    aspect: u3", 1);
+    let d = jxlt_dump::lint::lint("t", &renamed).unwrap();
+    assert!(d[0].contains("`aspect`") && d[0].contains("`ratio`"), "{d:?}");
+    let removed: String = text.lines().filter(|l| !l.trim_start().starts_with("ratio:")).map(|l| format!("{l}\n")).collect();
+    let d = jxlt_dump::lint::lint("t", &removed).unwrap();
+    assert!(d.iter().any(|x| x.contains("<!")), "{d:?}");
+}

@@ -7,6 +7,7 @@ const USAGE: &str = "usage:
   jxlt dump [--pos=none|blocks|all] [--no-prelude] [--frozen]
             [--collapse=SECTION,...]  (kind names, labels like f0s3, or all) <in.jxl|-> [-o out.jxlt]
   jxlt asm [--no-pos-check] <in.jxlt|-> [-o out.jxl]
+  jxlt lint <in.jxlt|->        assemble, re-dump and compare field sequences
   jxlt verify <in.jxl|->      dump, reassemble and compare; summarize annotations";
 
 fn read_input(path: &str) -> std::io::Result<Vec<u8>> {
@@ -76,6 +77,19 @@ fn run() -> Result<(), String> {
             let src = String::from_utf8(data).map_err(|_| format!("{input}: not UTF-8"))?;
             let out = jxlt_asm::assemble(&input, &src, &opts).map_err(|e| e.to_string())?;
             write_output(output.as_deref(), &out).map_err(|e| e.to_string())
+        }
+        "lint" => {
+            if let Some(f) = flags.first() {
+                return Err(format!("unknown flag {f}\n{USAGE}"));
+            }
+            let src = String::from_utf8(data).map_err(|_| format!("{input}: not UTF-8"))?;
+            let diags = jxlt_dump::lint::lint(&input, &src)?;
+            if diags.is_empty() {
+                println!("{input}: ok");
+                Ok(())
+            } else {
+                Err(diags.join("\n"))
+            }
         }
         "verify" => {
             if let Some(f) = flags.first() {

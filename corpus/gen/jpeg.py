@@ -50,6 +50,9 @@ def emit(name, jxl, purpose, collapse="PassGroup", wholefile=None):
         args.append("--collapse=" + collapse)
     args.append(jxl)
     txt = sh(*args).stdout.decode()
+    if len(txt) > 200000:  # a huge decompressed jbrd payload: drop the (parse-only) %view of it
+        i = txt.index("    %view brotli {"); j = txt.index("\n    }\n", i)
+        txt = txt[:i] + txt[j + 7:]
     open(f"{OUT}/{name}.jxlt", "w").write(f"# expect: pending\n# purpose: {purpose}\n" + txt)
     r = sh(JXLT, "asm", f"{OUT}/{name}.jxlt", "-o", f"{W}/_chk.jxl", check=False)
     if r.returncode:
@@ -933,6 +936,22 @@ def _dri_pad_ok(d):
     d.update(zp=True, nbit=0, pad=[])
 mk("jbrd_restart_pad_default", "jbrd with DRI interval 4 plus has_zero_padding_bit and an empty bit list (null pad pointer: default all-ones padding at restarts)", jfn(b420), edit=E(_dri_pad_ok))
 mk("jbrd_restart_pad_surplus", "invalid jbrd: DRI interval 1 with 400 explicit padding bits, more than the writer consumes (Invalid number of padding bits)", jfn(b420), edit=E(lambda d: (_dri_pad(d), d.update(nbit=400, pad=[(i * 7) % 5 == 0 for i in range(400)]))[0] and None))
+
+# ---------------------------------------------------------------- cases: brotli stream shape, output larger than the harness buffer
+def _no_app(d):
+    d['marker_order'] = [m for m in d['marker_order'] if (m & 0xf0) != 0xe0]; d['app'] = []; d['app_raw'] = []
+def _empty_payload_stream(stream):
+    """jbrd without APP markers (empty payload: no byte is requested from the brotli decoder), followed by `stream`"""
+    def edit(p):
+        d = jbrd_parse(p); _no_app(d)
+        w = BW(); visit(V(w=w), d)
+        return w.bytes() + stream
+    return edit
+mk("jbrd_empty_payload_no_stream", "invalid jbrd: no APP markers, so the payload is empty and nothing is read from the brotli part, which is missing altogether (dec_jpeg_data.cc: Incomplete brotli-stream)", jfn(b420), edit=_empty_payload_stream(b""))
+mk("jbrd_empty_payload_bad_stream", "invalid jbrd: empty payload followed by a brotli stream with non-zero padding bits after its last empty meta-block (dec_jpeg_data.cc: Corrupted brotli-stream)", jfn(b420), edit=_empty_payload_stream(b"\x0e"))
+mk("jbrd_empty_payload_ok", "jbrd edit: APP0 marker dropped, so the payload is empty and the brotli part is a bare empty stream (valid; the reconstructed JPEG has no JFIF header)", jfn(b420), edit=_empty_payload_stream(b"\x06"))
+def _tail_huge(d): d['tail_raw'] = b"T" * 1500000; d['tail'] = 1500000
+mk("jbrd_tail_1500k", "jbrd edit: 1500000 bytes of tail data, so the reconstructed JPEG outgrows a 1 MiB output buffer (dec_jpeg_data_writer.cc: Failed to write output, resumed with a bigger buffer); the view of the payload is dropped", jfn(b420), edit=E(_tail_huge))
 
 if __name__ == "__main__":
     run_all(sys.argv[1:])

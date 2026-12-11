@@ -903,6 +903,31 @@ if _cm is not None:
     _cm = bytearray(_cm[:128] + bytes(4))
     _cm[0:4] = (132).to_bytes(4, "big")
     case("icc_hand_cmyk_header", icc_doc("ICC profile with a CMYK colour space header and an empty tag table, in an RGB-channel image (ICC parse reports cmyk)", predict_icc(bytes(_cm))))
+def mini_cmyk_profile():
+    """CMYK->Lab profile of ~2 KB: header of the system Generic CMYK profile, its wtpt tag, and an A2B0 lut8 with a 2x2x2x2 CLUT"""
+    g = prof("Generic CMYK Profile")
+    if g is None:
+        return None
+    ident = b"".join(struct.pack(">i", v) for v in (0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x10000))
+    clut = bytearray()
+    for i in range(16):
+        ink = bin(i).count("1") / 4
+        clut += bytes([round(255 * (1 - ink)), 128, 128])
+    lut = b"mft1" + bytes(4) + bytes([4, 3, 2, 0]) + ident + bytes(range(256)) * 4 + bytes(clut) + bytes(range(256)) * 3
+    tags = [(b"wtpt", g[1908:1928]), (b"A2B0", lut)]
+    off = 128 + 4 + 12 * len(tags)
+    table, body = b"", b""
+    for sig, data in tags:
+        table += struct.pack(">4sII", sig, off + len(body), len(data))
+        body += data + bytes(-len(data) % 4)
+    out = bytearray(g[:128] + struct.pack(">I", len(tags)) + table + body)
+    out[0:4] = struct.pack(">I", len(out))
+    return bytes(out)
+
+
+_mc = mini_cmyk_profile()
+if _mc is not None:
+    case("icc_cmyk_no_black", icc_doc("small CMYK ICC profile (parsed as CMYK by the CMS) in an RGB image without a black extra channel: the output passes with a CMS cannot convert CMYK (dec_cache.cc: Cannot convert CMYK without black channel)", predict_icc(_mc)))
 icc_valid("icc_hand_prefix_hybrid", "ICC stream with hybrid uint (4,1,0) code and prefix coding", "Display P3", hybrid="(4,1,0)", extra="prefix")
 icc_valid("icc_hand_srgb", "macOS sRGB profile sent as raw ICC (want_icc) so the decoder must recognise it", "sRGB Profile")
 

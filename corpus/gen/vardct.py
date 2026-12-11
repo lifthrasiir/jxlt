@@ -175,6 +175,8 @@ class Cfg:
         self.opsin = None
         self.fh_default = False
         self.lf_coef = True
+        self.lf_bad = False  # LfCoefficients sub-stream with an invalid transform id
+        self.meta_bad = False  # HfMetadata sub-stream with an invalid transform id
         self.pre_frames = ""
         self.ec = []  # extra channels: list of upsampling factors
         self.ec_info = "ExtraChannelInfo { all_default: true }"
@@ -349,10 +351,12 @@ def lfglobal_text(c):
     return "\n".join(L)
 
 
-def modular_hdr(ind="        "):
+def modular_hdr(ind="        ", bad_transform=False):
+    nt = ["  num_transforms: U32[0 | 1 | u4+2 | u8+18] 0"]
+    if bad_transform:  # transform id 3 does not exist: the sub-stream fails to parse
+        nt = ["  num_transforms: U32[0 | 1 | u4+2 | u8+18] 1", "  Transform { id: Val0123 3 }"]
     return "\n".join([ind + "GroupHeader {", ind + "  use_global_tree: u1 true",
-                      ind + "  WPHeader { all_default: u1 true }",
-                      ind + "  num_transforms: U32[0 | 1 | u4+2 | u8+18] 0", ind + "}"])
+                      ind + "  WPHeader { all_default: u1 true }"] + [ind + l for l in nt] + [ind + "}"])
 
 
 def sym_block(lines, ind, code="$m", ctx=" ctx=0"):
@@ -367,7 +371,7 @@ def lfgroup_text(c, L, rect, gi=0):
     x0, y0, w8, h8 = rect
     rng = random.Random(c.seed * 7919 + 1 + gi)
     hs, vs = shifts(c)
-    out = ["      LfCoefficients {\n        extra_precision: u2 %d" % c.extra_prec, modular_hdr()]
+    out = ["      LfCoefficients {\n        extra_precision: u2 %d" % c.extra_prec, modular_hdr(bad_transform=c.lf_bad)]
     if not c.lf_coef:
         out = []
     syms = []
@@ -387,7 +391,7 @@ def lfgroup_text(c, L, rect, gi=0):
     out.append("      HfMetadata {")
     if nb:
         out.append("        nb_blocks: u%d %d" % (nb, (count - 1) if c.nb_override is None else c.nb_override))
-    out.append(modular_hdr())
+    out.append(modular_hdr(bad_transform=c.meta_bad))
     ms = ["<ytox %dx%d>" % (ctw, cth)]
     ms += wrap([zz(val(c.ytox, i)) for i in range(ctw * cth)], "", 96).split("\n")
     ms += ["<ytob %dx%d>" % (ctw, cth)]
@@ -1039,6 +1043,10 @@ def cases(out):
     emit("frame_header_all_default", "valid: FrameHeader all_default (upsampling 1, qm scales 3/2, EPF 2, gaborish) with a 1-pass VarDCT frame",
          Cfg(fh_default=True, epf=2, seed=215, **cq))
 
+    emit("acsinv_dc_group_bad_stream", "dec_modular.cc: Failed to decode VarDCT DC group (LfCoefficients modular sub-stream with transform id 3)",
+         Cfg(w=16, h=16, lf_bad=True))
+    emit("acsinv_ac_metadata_bad_stream", "dec_modular.cc: Failed to decode AC metadata (HfMetadata modular sub-stream with transform id 3)",
+         Cfg(w=16, h=16, meta_bad=True))
     # ---------------------------------------------------------------- DC frames (kUseDcFrame)
     w8c, h8c = 5, 3
     emit("dcframe_basic", "valid: LF frame (modular, 1/8 size) followed by a VarDCT frame with kUseDcFrame (flag 32): no LfCoefficients",

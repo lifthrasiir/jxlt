@@ -9,9 +9,6 @@ entropy/ans_hist_rle_two_runs.jxlt                      # ans.rs: an RLE run sta
 entropy/lz77_copy_at_start.jxlt                         # LZ77 copy before any literal rejected; C.1/C.3.3 initialize the window to zeroes
 entropy/lz77_only_copies_zero_predictor.jxlt            # LZ77 copy before any literal rejected (UnexpectedLz77Repeat); C.1/C.3.3 initialize the window to zeroes
 entropy/prefix_alphabet_32768.jxlt                      # huffman.rs rejects count == 1 << 15 (`max >= 1 << HUFFMAN_MAX_BITS`); C.2.1 allows count up to 1 << 15
-frame/anim_loops3.jxlt                                  # rejects frame durations under 1/120 s; Table M.1 only lets the decoder treat them as 1/120 s
-frame/anim_loops_huge.jxlt                              # rejects frame durations under 1/120 s; Table M.1 only lets the decoder treat them as 1/120 s
-frame/anim_timecodes.jxlt                               # rejects frame durations under 1/120 s; Table M.1 only lets the decoder treat them as 1/120 s
 headers/color_space_xyb_perceptual.jxlt                 # ColorEncoding with colour_space kXYB rejected (no ICC and unknown TF / ColorSpace)
 headers/color_xyb_cs_xyb.jxlt                           # ColorEncoding with colour_space kXYB rejected (no ICC and unknown TF / ColorSpace)
 headers/preview_animation.jxlt                          # preview frame with is_last=false: jxl-rs reads the next frame as another preview (Table A.1: exactly one preview_frame)
@@ -34,6 +31,9 @@ headers/preview_ysize_sel2.jxlt                         # preview frame with is_
 entropy/ctxmap_entropy_256_clusters.jxlt                # max_tree_depth 65 > 64
 entropy/ctxmap_entropy_256_clusters_mtf.jxlt            # max_tree_depth 65 > 64
 features/spline_huge_area_warning.jxlt                  # total_estimated_area_reached above 8 * fwidth * fheight + (1 << 25)
+frame/anim_loops3.jxlt                                  # frame duration under 1/120 s (Table M.1 level 5 minimum; a decoder may also treat it as 1/120 s)
+frame/anim_loops_huge.jxlt                              # frame duration under 1/120 s (Table M.1 level 5 minimum; a decoder may also treat it as 1/120 s)
+frame/anim_timecodes.jxlt                               # frame duration under 1/120 s (Table M.1 level 5 minimum; a decoder may also treat it as 1/120 s)
 headers/ec_five.jxlt                                    # num_extra 5 > 4
 modular/ec_many.jxlt                                    # num_extra 5 > 4
 modular/sq_too_many_channels.jxlt                       # num_extra 16 > 4

@@ -7,6 +7,8 @@ const USAGE: &str = "usage:
   jxlt dump [--pos=none|blocks|all] [--no-prelude] [--frozen]
             [--collapse=SECTION,...]  (kind names, labels like f0s3, or all) <in.jxl|-> [-o out.jxlt]
   jxlt asm [--no-pos-check] <in.jxlt|-> [-o out.jxl]
+  jxlt fmt [--canonical|--expand] <in.jxlt|-> [-o out.jxlt]
+                              fix position assertions; or re-dump (shortest / fully frozen)
   jxlt lint <in.jxlt|->        assemble, re-dump and compare field sequences
   jxlt verify <in.jxl|->      dump, reassemble and compare; summarize annotations";
 
@@ -77,6 +79,22 @@ fn run() -> Result<(), String> {
             let src = String::from_utf8(data).map_err(|_| format!("{input}: not UTF-8"))?;
             let out = jxlt_asm::assemble(&input, &src, &opts).map_err(|e| e.to_string())?;
             write_output(output.as_deref(), &out).map_err(|e| e.to_string())
+        }
+        "fmt" => {
+            let mut mode = jxlt_dump::fmt::Mode::Positions;
+            for f in &flags {
+                mode = match f.as_str() {
+                    "--canonical" => jxlt_dump::fmt::Mode::Canonical,
+                    "--expand" => jxlt_dump::fmt::Mode::Expand,
+                    _ => return Err(format!("unknown flag {f}\n{USAGE}")),
+                };
+            }
+            let src = String::from_utf8(data).map_err(|_| format!("{input}: not UTF-8"))?;
+            let r = jxlt_dump::fmt::fmt(&input, &src, mode)?;
+            for n in &r.notes {
+                eprintln!("{n}");
+            }
+            write_output(output.as_deref(), r.text.as_bytes()).map_err(|e| e.to_string())
         }
         "lint" => {
             if let Some(f) = flags.first() {

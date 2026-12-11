@@ -292,7 +292,15 @@ fn layout_stream(s: &Stream, envs: &[Env]) -> Env {
 }
 
 /// Assembles every stream; returns their bytes indexed by stream id.
-pub fn assemble(p: &Program, opts: &Options) -> Result<Vec<Vec<u8>>, Error> {
+/// A position assertion with its actual position, for `jxlt fmt`.
+#[derive(Debug, Clone)]
+pub struct PosReport {
+    pub loc: Loc,
+    pub asserted: u64,
+    pub actual: u64,
+}
+
+pub fn assemble(p: &Program, opts: &Options, report: &mut Vec<PosReport>) -> Result<Vec<Vec<u8>>, Error> {
     let order = topo_order(p)?;
     let mut envs: Vec<Env> =
         p.streams.iter().map(|s| Env { labels: vec![(0, 0); s.labels.len()], len: 0 }).collect();
@@ -329,6 +337,7 @@ pub fn assemble(p: &Program, opts: &Options) -> Result<Vec<Vec<u8>>, Error> {
                 Ir::Emit(e, loc) => emit(e, &mut w, env).map_err(|m| err(loc, m))?,
                 Ir::Start(_) | Ir::End(_) => {}
                 Ir::Pos(bits, loc) => {
+                    report.push(PosReport { loc: loc.clone(), asserted: *bits, actual: w.len_bits() });
                     if opts.check_pos && w.len_bits() != *bits {
                         return Err(err(
                             loc,

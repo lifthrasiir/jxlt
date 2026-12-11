@@ -6,6 +6,7 @@ pub mod frame;
 pub mod entropy;
 pub mod features;
 pub mod headers;
+pub mod fmt;
 pub mod lint;
 pub mod live;
 pub mod modular;

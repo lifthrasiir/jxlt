@@ -175,17 +175,24 @@ fn extra_channel_info(r: &mut Reader) -> R<ExtraChannel> {
     Ok(ec)
 }
 
-fn customxy(r: &mut Reader, which: &str) -> R<()> {
+/// Returns the coordinates (the signed values / 10^6).
+fn customxy(r: &mut Reader, which: &str) -> R<(f64, f64)> {
     r.begin("Customxy");
     r.note(which);
-    for n in ["x", "y"] {
+    let mut xy = [0.0; 2];
+    for (n, out) in ["x", "y"].into_iter().zip(&mut xy) {
         let u = r.u32(XY, n)?;
         let s = if u & 1 != 0 { -((u as i64 + 1) / 2) } else { u as i64 / 2 };
         r.note(format!("signed={s}"));
+        *out = s as f64 / 1e6;
     }
     r.end();
-    Ok(())
+    Ok((xy[0], xy[1]))
 }
+
+const D65: (f64, f64) = (0.3127, 0.3290);
+const SRGB_PRIMARIES: [(f64, f64); 3] =
+    [(0.639998686, 0.330010138), (0.300003784, 0.600003357), (0.150002046, 0.059997204)];
 
 const COLOR_SPACES: [&str; 4] = ["RGB", "Gray", "XYB", "Unknown"];
 
@@ -204,16 +211,24 @@ fn color_encoding(r: &mut Reader) -> R<(bool, bool)> {
         return r.invalid(format!("invalid color space {cs}"));
     }
     if !want_icc {
+        let mut white = D65;
+        let mut primaries = SRGB_PRIMARIES;
         if cs != 2 {
             let wp = r.enum_("white_point")?;
             match wp {
                 1 => r.note("D65"),
                 2 => {
                     r.note("Custom");
-                    customxy(r, "white")?;
+                    white = customxy(r, "white")?;
                 }
-                10 => r.note("E"),
-                11 => r.note("DCI"),
+                10 => {
+                    r.note("E");
+                    white = (1.0 / 3.0, 1.0 / 3.0);
+                }
+                11 => {
+                    r.note("DCI");
+                    white = (0.314, 0.351);
+                }
                 _ => return r.invalid(format!("invalid white point {wp}")),
             }
         }
@@ -223,12 +238,16 @@ fn color_encoding(r: &mut Reader) -> R<(bool, bool)> {
                 1 => r.note("sRGB"),
                 2 => {
                     r.note("Custom");
-                    customxy(r, "red")?;
-                    customxy(r, "green")?;
-                    customxy(r, "blue")?;
+                    primaries = [customxy(r, "red")?, customxy(r, "green")?, customxy(r, "blue")?];
                 }
-                9 => r.note("2100"),
-                11 => r.note("P3"),
+                9 => {
+                    r.note("2100");
+                    primaries = [(0.708, 0.292), (0.170, 0.797), (0.131, 0.046)];
+                }
+                11 => {
+                    r.note("P3");
+                    primaries = [(0.680, 0.320), (0.265, 0.690), (0.150, 0.060)];
+                }
                 _ => return r.invalid(format!("invalid primaries {pr}")),
             }
         }
@@ -237,7 +256,8 @@ fn color_encoding(r: &mut Reader) -> R<(bool, bool)> {
             if r.bool("have_gamma")? {
                 let g = r.bits(24, "gamma")?;
                 r.set_disp(Disp::Dec);
-                if g == 0 || g > 10_000_000 {
+                // (0, 1] in units of 1e-7, and at least 1/8192 (kMaxGamma).
+                if g > 10_000_000 || g * 8192 < 10_000_000 {
                     return r.invalid(format!("invalid gamma {g}"));
                 }
             } else {
@@ -270,6 +290,9 @@ fn color_encoding(r: &mut Reader) -> R<(bool, bool)> {
         if cs == 3 {
             return r.invalid("unknown color space without ICC");
         }
+        if let Err(e) = crate::cms::check(cs, white, primaries, ri) {
+            return r.invalid(format!("no ICC profile can be made: {e}"));
+        }
     }
     r.end();
     Ok((want_icc, cs == 1))
@@ -278,10 +301,19 @@ fn color_encoding(r: &mut Reader) -> R<(bool, bool)> {
 fn tone_mapping(r: &mut Reader) -> R<()> {
     r.begin("ToneMapping");
     if !r.bool("all_default")? {
-        r.f16("intensity_target")?;
-        r.f16("min_nits")?;
-        r.bool("relative_to_max_display")?;
-        r.f16("linear_below")?;
+        let target = r.f16("intensity_target")?;
+        if target <= 0.0 {
+            return r.invalid("invalid intensity target");
+        }
+        let min = r.f16("min_nits")?;
+        if min < 0.0 || min > target {
+            return r.invalid(format!("invalid min_nits {min} (intensity target {target})"));
+        }
+        let relative = r.bool("relative_to_max_display")?;
+        let below = r.f16("linear_below")?;
+        if below < 0.0 || (relative && below > 1.0) {
+            return r.invalid(format!("invalid linear_below {below}"));
+        }
     }
     r.end();
     Ok(())

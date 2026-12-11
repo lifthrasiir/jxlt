@@ -19,6 +19,9 @@ pub struct RefFrame {
     /// Saved before the color transform (`ib_is_in_xyb`); only such frames
     /// can be used by patches.
     pub before_ct: bool,
+    /// Origin in the image (nonzero only for frames saved with their crop).
+    pub x0: i64,
+    pub y0: i64,
 }
 
 pub struct FrameState<'a> {
@@ -27,13 +30,26 @@ pub struct FrameState<'a> {
     pub refs: [Option<RefFrame>; 4],
     /// Set when LfGlobal could not be parsed: nothing else can be.
     pub lf_global_failed: bool,
+    /// Spline area inputs, checked at the end of LfGlobal.
+    pub spline_area: Option<features::SplineArea>,
+    /// LfChannelCorrelation's base_correlation_x/_b (the defaults if absent).
+    pub cfl_base: (f32, f32),
     pub modular: modular::GlobalState,
     pub vardct: vardct::GlobalState,
 }
 
 impl<'a> FrameState<'a> {
     pub fn new(img: &'a ImageInfo, f: &'a FrameInfo, refs: [Option<RefFrame>; 4]) -> Self {
-        FrameState { img, f, refs, lf_global_failed: false, modular: Default::default(), vardct: Default::default() }
+        FrameState {
+            img,
+            f,
+            refs,
+            lf_global_failed: false,
+            spline_area: None,
+            cfl_base: (0.0, 1.0),
+            modular: Default::default(),
+            vardct: Default::default(),
+        }
     }
 }
 
@@ -103,6 +119,12 @@ fn lf_global(r: &mut Reader, st: &mut FrameState) -> R<()> {
     lf_channel_dequantization(r)?;
     if !st.f.modular {
         vardct::lf_global(r, st)?;
+    }
+    // The spline area estimate uses the color correlation.
+    if let Some(a) = st.spline_area.take()
+        && let Err(e) = a.check(st.cfl_base.0, st.cfl_base.1)
+    {
+        return r.invalid(e);
     }
     modular::global(r, st)
 }

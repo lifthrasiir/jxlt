@@ -41,6 +41,13 @@ pub struct FrameInfo {
     pub save_as_reference: u32,
     pub epf_iters: u32,
     pub gab: bool,
+    /// Frame origin (custom_size_or_origin), in pixels of the image.
+    pub x0: i64,
+    pub y0: i64,
+    /// `NeedsBlending()`: the frame is blended onto references.
+    pub needs_blending: bool,
+    /// Blending sources: the color channels', then each extra channel's.
+    pub blend_sources: Vec<u32>,
     // Derived dimensions.
     pub xsize: u64,
     pub ysize: u64,
@@ -67,7 +74,8 @@ fn div_ceil(a: u64, b: u64) -> u64 {
     a.div_ceil(b)
 }
 
-fn blending_info(r: &mut Reader, num_ec: usize, partial: bool) -> R<u32> {
+/// Returns (mode, source).
+fn blending_info(r: &mut Reader, num_ec: usize, partial: bool) -> R<(u32, u32)> {
     r.begin("BlendingInfo");
     let mode = r.u32([c(0), c(1), c(2), d(2, 3)], "mode")?;
     let name = ["Replace", "Add", "Blend", "AlphaWeightedAdd", "Mul"].get(mode as usize);
@@ -85,11 +93,12 @@ fn blending_info(r: &mut Reader, num_ec: usize, partial: bool) -> R<u32> {
     if alpha_mode || mode == 4 {
         r.bool("clamp")?;
     }
+    let mut source = 0;
     if mode != 0 || partial {
-        r.u32([c(0), c(1), c(2), c(3)], "source")?;
+        source = r.u32([c(0), c(1), c(2), c(3)], "source")?;
     }
     r.end();
-    Ok(mode)
+    Ok((mode, source))
 }
 
 pub fn frame_header(r: &mut Reader, img: &ImageInfo, is_preview: bool) -> R<FrameInfo> {
@@ -156,12 +165,18 @@ pub fn frame_header(r: &mut Reader, img: &ImageInfo, is_preview: bool) -> R<Fram
                 }
                 for _ in 0..nd {
                     let ds = r.u32([c(1), c(2), c(4), c(8)], "downsample")?;
+                    if f.downsample.last().is_some_and(|&p| ds >= p) {
+                        return r.invalid("downsample sequence should be decreasing");
+                    }
                     f.downsample.push(ds);
                 }
                 for _ in 0..nd {
                     let lp = r.u32([c(0), c(1), c(2), d(3, 0)], "last_pass")?;
                     if lp >= f.num_passes {
                         return r.invalid("last_pass >= num_passes");
+                    }
+                    if f.last_pass.last().is_some_and(|&p| lp <= p) {
+                        return r.invalid("last_pass sequence should be increasing");
                     }
                     f.last_pass.push(lp);
                 }
@@ -172,10 +187,10 @@ pub fn frame_header(r: &mut Reader, img: &ImageInfo, is_preview: bool) -> R<Fram
             f.dc_level = r.u32([c(1), c(2), c(3), c(4)], "dc_level")?;
         }
         let mut partial = false;
+        let (mut x0, mut y0) = (0i64, 0i64);
         if f.frame_type != 1 {
             f.custom_size = r.bool("custom_size_or_origin")?;
             if f.custom_size {
-                let (mut x0, mut y0) = (0i64, 0i64);
                 if f.frame_type == 0 || f.frame_type == 3 {
                     for (n, v) in [("x0", &mut x0), ("y0", &mut y0)] {
                         let u = r.u32(ORIGIN, n)? as i64;
@@ -196,9 +211,18 @@ pub fn frame_header(r: &mut Reader, img: &ImageInfo, is_preview: bool) -> R<Fram
         }
         let mut blend_mode = 0;
         if f.frame_type == 0 || f.frame_type == 3 {
-            blend_mode = blending_info(r, num_ec, partial)?;
+            let source;
+            (blend_mode, source) = blending_info(r, num_ec, partial)?;
+            f.blend_sources.push(source);
+            let mut replace_all = blend_mode == 0;
             for _ in 0..num_ec {
-                blending_info(r, num_ec, partial)?;
+                let (mode, source) = blending_info(r, num_ec, partial)?;
+                replace_all &= mode == 0;
+                f.blend_sources.push(source);
+            }
+            f.needs_blending = !replace_all || f.custom_size;
+            if is_preview && (!replace_all || f.custom_size) {
+                return r.invalid("Preview is not compatible with blending (or a custom size)");
             }
             if img.have_animation {
                 r.begin("AnimationFrame");
@@ -223,9 +247,18 @@ pub fn frame_header(r: &mut Reader, img: &ImageInfo, is_preview: bool) -> R<Fram
             if regular || f.frame_type == 2 {
                 f.save_before_ct = r.bool("save_before_color_transform")?;
             }
+            if f.frame_type == 2 && !f.save_before_ct {
+                let (w, h) = if f.custom_size { (f.frame_xsize, f.frame_ysize) } else { (img.xsize, img.ysize) };
+                if w < img.xsize || h < img.ysize || x0 != 0 || y0 != 0 {
+                    return r.invalid(format!(
+                        "non-patch reference frame with invalid crop: {w}x{h}{x0:+}{y0:+}"
+                    ));
+                }
+            }
         } else {
             f.save_before_ct = true;
         }
+        (f.x0, f.y0) = (x0, y0);
         name_string(r)?;
         loop_filter(r, &mut f)?;
         extensions(r)?;
@@ -268,8 +301,13 @@ fn loop_filter(r: &mut Reader, f: &mut FrameInfo) -> R<()> {
     if !r.bool("all_default")? {
         f.gab = r.bool("gab")?;
         if f.gab && r.bool("gab_custom")? {
-            for n in ["gab_x_weight1", "gab_x_weight2", "gab_y_weight1", "gab_y_weight2", "gab_b_weight1", "gab_b_weight2"] {
-                r.f16(n)?;
+            for c in ["x", "y", "b"] {
+                let w1 = r.f16(&format!("gab_{c}_weight1"))?;
+                let w2 = r.f16(&format!("gab_{c}_weight2"))?;
+                // The kernel is normalized by its sum.
+                if (1.0 + (w1 + w2) * 4.0).abs() < 1e-8 {
+                    return r.invalid(format!("Gaborish {c} kernel sums to 0"));
+                }
             }
         }
         f.epf_iters = r.bits(2, "epf_iters")? as u32;
@@ -294,8 +332,8 @@ fn loop_filter(r: &mut Reader, f: &mut FrameInfo) -> R<()> {
                 r.f16("epf_pass2_sigma_scale")?;
                 r.f16("epf_border_sad_mul")?;
             }
-            if f.modular {
-                r.f16("epf_sigma_for_modular")?;
+            if f.modular && r.f16("epf_sigma_for_modular")? < 1e-8 {
+                return r.invalid("EPF: sigma for modular is too small");
             }
         }
         extensions(r)?;

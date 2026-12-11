@@ -1,5 +1,6 @@
 //! JXLT dumper: a tolerant, tracing JPEG XL parser that prints every bit.
 
+pub mod cms;
 pub mod codestream;
 pub mod container;
 pub mod frame;

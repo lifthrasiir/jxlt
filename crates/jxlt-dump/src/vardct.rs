@@ -142,20 +142,9 @@ fn ceil_log2_nonzero(x: u64) -> u32 {
     if x <= 1 { 0 } else { 64 - (x - 1).leading_zeros() }
 }
 
-fn f16_to_f32(v: u16) -> f32 {
-    let sign = if v >> 15 != 0 { -1.0 } else { 1.0 };
-    let exp = ((v >> 10) & 0x1f) as i32;
-    let mant = (v & 0x3ff) as f32;
-    if exp == 0 { sign * mant / 1024.0 / 16384.0 } else { sign * (1.0 + mant / 1024.0) * 2f32.powi(exp - 15) }
-}
-
-/// Reads an F16 the way libjxl's `F16Coder::Read` does (no infinity/NaN).
+/// Reads an F16 (libjxl's `F16Coder::Read`: no infinity/NaN).
 pub fn f16(r: &mut Reader, name: &str) -> R<f32> {
-    let v = r.f16(name)?;
-    if (v >> 10) & 0x1f == 31 {
-        return r.invalid("F16 infinity or NaN are not supported");
-    }
-    Ok(f16_to_f32(v))
+    r.f16(name)
 }
 
 fn unpack_signed(v: u32) -> i32 {
@@ -239,12 +228,15 @@ fn block_ctx_map(r: &mut Reader) -> R<BlockCtxMap> {
     Ok(m)
 }
 
-fn lf_channel_correlation(r: &mut Reader) -> R<()> {
+/// Returns (base_correlation_x, base_correlation_b).
+fn lf_channel_correlation(r: &mut Reader) -> R<(f32, f32)> {
     r.begin("LfChannelCorrelation");
+    let mut base = [0.0, 1.0];
     if !r.bool("all_default")? {
         r.u32([c(84), c(256), d(8, 2), d(16, 258)], "colour_factor")?;
-        for n in ["base_correlation_x", "base_correlation_b"] {
-            if f16(r, n)?.abs() > 4.0 {
+        for (n, b) in ["base_correlation_x", "base_correlation_b"].into_iter().zip(&mut base) {
+            *b = f16(r, n)?;
+            if b.abs() > 4.0 {
                 return r.invalid("base correlation is out of range");
             }
         }
@@ -252,7 +244,7 @@ fn lf_channel_correlation(r: &mut Reader) -> R<()> {
         r.bits_dec(8, "b_factor_lf")?;
     }
     r.end();
-    Ok(())
+    Ok((base[0], base[1]))
 }
 
 pub fn lf_global(r: &mut Reader, st: &mut FrameState) -> R<()> {
@@ -262,7 +254,7 @@ pub fn lf_global(r: &mut Reader, st: &mut FrameState) -> R<()> {
     let quant_lf = r.u32([c(16), d(5, 1), d(8, 1), d(16, 1)], "quant_lf")?;
     r.end();
     let bctx = block_ctx_map(r)?;
-    lf_channel_correlation(r)?;
+    st.cfl_base = lf_channel_correlation(r)?;
     let nblocks = f.xsize_blocks * f.ysize_blocks;
     if nblocks > MAX_BLOCKS {
         return r.unsupported("frame is too large");

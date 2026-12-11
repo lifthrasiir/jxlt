@@ -67,6 +67,8 @@ pub fn dump_codestream(r: &mut Reader, opts: &Options) {
     let mut index = 0;
     let mut preview_pending = info.have_preview;
     let mut refs = [None; 4];
+    // LF frames decoded, by dc_level - 1 (libjxl's `dc_frames`).
+    let mut dc_frames = [false; 4];
     loop {
         if r.remaining() == 0 {
             r.annot("!truncated \"no last frame\"");
@@ -74,7 +76,7 @@ pub fn dump_codestream(r: &mut Reader, opts: &Options) {
         }
         let is_preview = std::mem::take(&mut preview_pending);
         let cp = r.checkpoint();
-        match frame(r, &info, is_preview, index, opts, &mut refs) {
+        match frame(r, &info, is_preview, index, opts, &mut refs, &mut dc_frames) {
             Ok(FrameEnd::Last) if !is_preview => break,
             Ok(FrameEnd::Last | FrameEnd::More) => {}
             Ok(FrameEnd::Truncated) => return,
@@ -106,12 +108,16 @@ fn frame(
     index: usize,
     opts: &Options,
     refs: &mut [Option<crate::sections::RefFrame>; 4],
+    dc_frames: &mut [bool; 4],
 ) -> R<FrameEnd> {
     r.begin("Frame");
     if is_preview {
         r.note("preview");
     }
     let f = frame_header(r, info, is_preview)?;
+    for e in frame_state_errors(info, &f, refs, dc_frames) {
+        r.annot(format!("!error {}", crate::print::quote(e.as_bytes())));
+    }
     let n = num_toc_entries(&f);
     if n > 65536 {
         return r.invalid(format!("too many TOC entries ({n})"));
@@ -221,13 +227,64 @@ fn frame(
         // otherwise it is saved after blending, at the image size.
         let (xsize, ysize) =
             if f.save_before_ct { (f.xsize_upsampled, f.ysize_upsampled) } else { (info.xsize, info.ysize) };
+        let (x0, y0) = if f.save_before_ct { (f.x0, f.y0) } else { (0, 0) };
         refs[f.save_as_reference as usize] =
-            Some(crate::sections::RefFrame { xsize, ysize, before_ct: f.save_before_ct });
+            Some(crate::sections::RefFrame { xsize, ysize, before_ct: f.save_before_ct, x0, y0 });
+    }
+    if f.frame_type == 1 && !is_preview {
+        dc_frames[f.dc_level as usize - 1] = true;
     }
     if truncated {
         return Ok(FrameEnd::Truncated);
     }
     Ok(if f.is_last { FrameEnd::Last } else { FrameEnd::More })
+}
+
+/// Checks that need earlier frames (libjxl: passes_state.cc for DC frames,
+/// stage_blending.cc for backgrounds; the latter only when coalescing,
+/// which is the decoder's default).
+fn frame_state_errors(
+    info: &ImageInfo,
+    f: &crate::frame::FrameInfo,
+    refs: &[Option<crate::sections::RefFrame>; 4],
+    dc_frames: &[bool; 4],
+) -> Vec<String> {
+    let mut errs = Vec::new();
+    if f.flags & crate::frame::FLAG_USE_DC_FRAME != 0 {
+        if f.dc_level >= 4 {
+            errs.push(format!("invalid DC level for kUseDcFrame: {}", f.dc_level));
+        } else if !dc_frames[f.dc_level as usize] {
+            errs.push(format!(
+                "kUseDcFrame specified for dc_level {}, but no frame was decoded with level {}",
+                f.dc_level,
+                f.dc_level + 1
+            ));
+        }
+    }
+    if f.needs_blending && (f.frame_type == 0 || f.frame_type == 3) {
+        let bg = |s: u32| refs[s as usize].filter(|r| r.xsize > 0 && r.ysize > 0);
+        if let Some(b) = bg(f.blend_sources[0])
+            && b.before_ct
+        {
+            errs.push(format!(
+                "trying to blend onto reference {} saved before the color transform (when coalescing)",
+                f.blend_sources[0]
+            ));
+        } else {
+            for &s in &f.blend_sources {
+                if let Some(b) = bg(s)
+                    && (b.xsize < info.xsize || b.ysize < info.ysize || b.x0 != 0 || b.y0 != 0)
+                {
+                    errs.push(format!(
+                        "trying to use a {}x{} crop (reference {s}) as a background (when coalescing)",
+                        b.xsize, b.ysize
+                    ));
+                    break;
+                }
+            }
+        }
+    }
+    errs
 }
 
 /// Accounts for bits left in a section after a successful parse.

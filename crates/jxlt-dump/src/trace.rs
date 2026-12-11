@@ -295,11 +295,16 @@ impl<'a> Reader<'a> {
         Ok(v)
     }
 
-    pub fn f16(&mut self, name: &str) -> R<u16> {
+    /// Reads an F16 the way libjxl's `F16Coder::Read` does: infinity and
+    /// NaN are errors.
+    pub fn f16(&mut self, name: &str) -> R<f32> {
         let pos = self.pos;
         let v = self.read_untraced(16)? as u16;
         self.push_field(name, Enc::F16, v as u64, Disp::Dec, pos);
-        Ok(v)
+        if (v >> 10) & 0x1f == 31 {
+            return self.invalid("F16 infinity or NaN are not supported");
+        }
+        Ok(f16_value(v))
     }
 
     /// Runs `f` (which reads untraced) and records the bits it consumed as
@@ -460,4 +465,12 @@ pub fn compact_list<T: PartialEq + std::fmt::Display>(v: &[T]) -> String {
         i = j;
     }
     format!("[{}]", parts.join(" "))
+}
+
+/// The value of a finite F16 bit pattern.
+pub fn f16_value(v: u16) -> f32 {
+    let sign = if v >> 15 != 0 { -1.0 } else { 1.0 };
+    let exp = ((v >> 10) & 0x1f) as i32;
+    let mant = (v & 0x3ff) as f32;
+    if exp == 0 { sign * mant / 1024.0 / 16384.0 } else { sign * (1.0 + mant / 1024.0) * 2f32.powi(exp - 15) }
 }

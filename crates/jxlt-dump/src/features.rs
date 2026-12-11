@@ -152,24 +152,28 @@ pub fn splines(r: &mut Reader, st: &mut FrameState) -> R<()> {
     }
     let num_splines = num_splines + 1;
     let (mut lx, mut ly) = (0i64, 0i64);
+    let mut starts = Vec::new();
     for i in 0..num_splines {
         let dx = s.read(r, STARTING_POSITION)?;
         r.note_sym(&format!("spline{i}.dx"));
         let dy = s.read(r, STARTING_POSITION)?;
         r.note_sym(&format!("spline{i}.dy"));
         let (x, y) = if i == 0 { (dx as i64, dy as i64) } else { (unpack_signed(dx) + lx, unpack_signed(dy) + ly) };
-        const LIMIT: i64 = 1 << 23;
-        if x >= LIMIT || x <= -LIMIT || y >= LIMIT || y <= -LIMIT {
+        if !pos_ok(x, y) {
             return r.invalid("spline coordinates out of bounds");
         }
         r.note_sym(&format!("point=({x},{y})"));
+        starts.push((x, y));
         lx = x;
         ly = y;
     }
     let adj = unpack_signed(s.read(r, QUANTIZATION_ADJUSTMENT)?);
     r.note_sym(&format!("quantization_adjustment={adj}"));
+    let image_size = st.f.xsize_upsampled * st.f.ysize_upsampled;
+    let area_limit = (1024 * image_size + (1u64 << 32)).min(1 << 42);
+    let mut area = SplineArea { adj: adj as i32, area_limit, splines: Vec::new() };
     let mut total_cp = num_splines;
-    for i in 0..num_splines {
+    for (i, &(sx, sy)) in starts.iter().enumerate() {
         let n = s.read(r, NUM_CONTROL_POINTS)? as u64;
         r.note_sym(&format!("spline{i}.num_control_points"));
         if n > max_control_points {
@@ -180,27 +184,120 @@ pub fn splines(r: &mut Reader, st: &mut FrameState) -> R<()> {
             return r.invalid(format!("too many control points: {total_cp}"));
         }
         const DELTA_LIMIT: i64 = 1 << 30;
+        let mut deltas = Vec::with_capacity(n as usize);
         for _ in 0..n {
-            for _ in 0..2 {
-                let v = unpack_signed(s.read(r, CONTROL_POINTS)?);
+            let mut d = [0i64; 2];
+            for v in &mut d {
+                *v = unpack_signed(s.read(r, CONTROL_POINTS)?);
                 r.note_sym(&format!("delta={v}"));
-                if v >= DELTA_LIMIT || v <= -DELTA_LIMIT {
+                if *v >= DELTA_LIMIT || *v <= -DELTA_LIMIT {
                     return r.invalid("spline delta-delta is out of bounds");
                 }
             }
+            deltas.push(d);
         }
         // Three color DCTs followed by the sigma DCT.
-        for _ in 0..4 * 32 {
-            let v = unpack_signed(s.read(r, DCT)?);
-            r.note_sym(&format!("dct={v}"));
-            if v == i32::MIN as i64 {
+        let mut dct = [[0i32; 32]; 4];
+        for v in dct.iter_mut().flatten() {
+            let x = unpack_signed(s.read(r, DCT)?);
+            r.note_sym(&format!("dct={x}"));
+            if x == i32::MIN as i64 {
                 return r.invalid("the weird number in spline DCT");
             }
+            *v = x as i32;
         }
+        // Dequantize / InitializeDrawCache checks that do not need the
+        // color correlation (read later in LfGlobal).
+        let manhattan = control_points(i, (sx, sy), &deltas, area_limit).or_else(|e| r.invalid(e))?;
+        area.splines.push((manhattan, dct));
     }
+    st.spline_area = Some(area);
     s.finish(r)?;
     r.end();
     Ok(())
+}
+
+/// libjxl's `ValidateSplinePointPos` (not in the spec).
+fn pos_ok(x: i64, y: i64) -> bool {
+    const LIMIT: i64 = 1 << 23;
+    x < LIMIT && x > -LIMIT && y < LIMIT && y > -LIMIT
+}
+
+/// Integrates the control point deltas as `QuantizedSpline::Dequantize`
+/// does; returns the manhattan distance.
+fn control_points(i: usize, start: (i64, i64), deltas: &[[i64; 2]], area_limit: u64) -> Result<u64, String> {
+    // libjxl integrates in `int`.
+    let (mut x, mut y) = (start.0 as i32, start.1 as i32);
+    let (mut dx, mut dy) = (0i32, 0i32);
+    let mut manhattan = 0u64;
+    let mut prev = (x, y);
+    for d in deltas {
+        dx = dx.wrapping_add(d[0] as i32);
+        dy = dy.wrapping_add(d[1] as i32);
+        if !pos_ok(dx as i64, dy as i64) {
+            return Err("spline coordinates out of bounds (accumulated delta)".into());
+        }
+        manhattan += dx.unsigned_abs() as u64 + dy.unsigned_abs() as u64;
+        if manhattan > area_limit {
+            return Err(format!("too large manhattan_distance reached: {manhattan}"));
+        }
+        x += dx;
+        y += dy;
+        if !pos_ok(x as i64, y as i64) {
+            return Err("spline coordinates out of bounds".into());
+        }
+        if (x, y) == prev {
+            return Err(format!("identical successive control points in spline {i}"));
+        }
+        prev = (x, y);
+    }
+    Ok(manhattan)
+}
+
+/// What the spline area estimate needs; it is checked once the color
+/// correlation is known (end of LfGlobal).
+#[derive(Debug, Clone)]
+pub struct SplineArea {
+    adj: i32,
+    area_limit: u64,
+    /// (manhattan distance, quantized DCTs: X, Y, B, sigma) per spline.
+    splines: Vec<(u64, [[i32; 32]; 4])>,
+}
+
+impl SplineArea {
+    /// The `total_estimated_area_reached` check of `Dequantize`.
+    pub fn check(&self, y_to_x: f32, y_to_b: f32) -> Result<(), String> {
+        let inv_quant = if self.adj >= 0 { 1.0 / (1.0 + 0.125 * self.adj as f32) } else { 1.0 - 0.125 * self.adj as f32 };
+        let mut total = 0u64;
+        for (manhattan, dct) in &self.splines {
+            let mut color = [0u64; 3];
+            for c in 0..3 {
+                for v in dct[c] {
+                    color[c] += (inv_quant * (v as f32).abs()).ceil() as u64;
+                }
+            }
+            color[0] += (y_to_x.abs().ceil() as u64).wrapping_mul(color[1]);
+            color[2] += (y_to_b.abs().ceil() as u64).wrapping_mul(color[1]);
+            let max_color = color[0].max(color[1]).max(color[2]);
+            let logcolor = ceil_log2(1 + max_color).max(1);
+            let weight_limit = ((self.area_limit as f32 / logcolor as f32) / (*manhattan).max(1) as f32).sqrt().ceil();
+            let mut width = 0u64;
+            for v in dct[3] {
+                let wf = (inv_quant * (v as f32).abs()).ceil();
+                let w = weight_limit.min(wf.max(1.0)) as u64;
+                width += w * w * logcolor;
+            }
+            total += width * manhattan;
+            if total > self.area_limit {
+                return Err(format!("too large total_estimated_area reached: {total}"));
+            }
+        }
+        Ok(())
+    }
+}
+
+fn ceil_log2(x: u64) -> u64 {
+    if x <= 1 { 0 } else { 64 - (x - 1).leading_zeros() as u64 }
 }
 
 pub fn noise(r: &mut Reader, _st: &mut FrameState) -> R<()> {

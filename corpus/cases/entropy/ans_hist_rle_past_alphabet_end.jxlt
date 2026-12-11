@@ -1,5 +1,5 @@
 # expect: ok 4x3 frames=1 hash=6fe8cc75cb70adad
-# purpose: RLE run of the maximal length (259 positions) that runs far past the alphabet size 8: libjxl silently truncates the run
+# purpose: RLE run of the maximal length (259 positions) that runs far past the alphabet size 8: libjxl silently truncates the run, as C.2.5 specifies (jxl-oxide rejects)
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: global MA tree of 2049 chained decisions (depth 2050, limit 2048): jxl-oxide ma.rs 'Decoded MA tree is too deep' / libjxl kHeightLimit
+# purpose: global MA tree of 2049 chained decisions (root-to-leaf depth 2049, past the level 10 limit 2048): jxl-oxide ma.rs 'Decoded MA tree is too deep' / libjxl kHeightLimit
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

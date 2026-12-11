@@ -1,5 +1,5 @@
 # expect: error decode
-# purpose: global MA tree of 2047 chained decisions (depth 2048, limit 2048): jxl-oxide ma.rs 'Decoded MA tree is too deep' / libjxl kHeightLimit
+# purpose: global MA tree of 2047 chained decisions (root-to-leaf depth 2047): libjxl rejects (dec_ma.cc kHeightLimit counts the leaf on the stack, so it accepts at most 2046), jxl-oxide accepts up to 2048 as in Table M.1 level 10; without a jxll box this is level 5 (limit 64), see tree_depth_2047_level10
 %jxlt 1
 %prelude "jxl-2024"
 %stream cs {

@@ -45,7 +45,7 @@ container/jxlp_ooo_v1.jxlt                              # box order libjxl toler
 container/jxlp_ooo_v1_three.jxlt                        # box order libjxl tolerates (jxlp index order, jxlc after jxlp, second container): InvalidBox
 container/jxlp_then_jxlc.jxlt                           # box order libjxl tolerates (jxlp index order, jxlc after jxlp, second container): InvalidBox
 container/meta_second_container.jxlt                    # box order libjxl tolerates (jxlp index order, jxlc after jxlp, second container): InvalidBox
-entropy/ans_hist_rle_past_alphabet_end.jxlt             # frame error: modular stream error: entropy decoder error: invalid ANS distribution
+entropy/ans_hist_rle_past_alphabet_end.jxlt             # jxl-oxide stricter than C.2.5, where the run simply ends at alphabet_size
 entropy/ans_hist_rle_two_runs.jxlt                      # frame error: modular stream error: entropy decoder error: invalid ANS distribution
 entropy/lz77_copy_at_start.jxlt                         # frame error: modular stream error: entropy decoder error: LZ77 repeat symbol encountered without decoding any symbols
 entropy/lz77_only_copies_zero_predictor.jxlt            # frame error: modular stream error: entropy decoder error: LZ77 repeat symbol encountered without decoding any symbols
@@ -100,7 +100,7 @@ headers/icc_bad_wtpt_sig.jxlt                           # ICC profile libjxl doe
 headers/icc_bad_wtpt_zero.jxlt                          # ICC profile libjxl does not inspect; invalid XYZType
 headers/icc_header_only.jxlt                            # ICC profile libjxl does not inspect; profile is too short
 headers/icc_stride_boundary.jxlt                        # ICC profile libjxl does not inspect; unexpected end of profile while reading tag list
-headers/icc_symbol_ge256_late.jxlt                      # invalid ICC stream: decoded value out of range
+headers/icc_symbol_ge256_late.jxlt                      # invalid per E.4.1 (bytes in [0,255]); libjxl truncates the value to 8 bits
 headers/icc_tag_beyond_profile.jxlt                     # invalid ICC stream: ICC profile size mismatch
 headers/icc_tag_loop_terminator.jxlt                    # invalid ICC stream: ICC profile size mismatch
 headers/preview_animation.jxlt                          # image header with a preview parsed differently (a later enum or field is misread)
@@ -205,8 +205,8 @@ headers/color_white_custom_degenerate.jxlt
 headers/color_white_custom_neg.jxlt
 headers/ec_dim_shift4.jxlt
 headers/ec_type_unknown.jxlt
-headers/ext_loopfilter_and_frame_unknown.jxlt
-headers/ext_loopfilter_unknown.jxlt
+headers/ext_loopfilter_and_frame_unknown.jxlt           # libjxl bug: fields.cc extension state of LoopFilter leaks into FrameHeader (B.3, Annex N)
+headers/ext_loopfilter_unknown.jxlt                     # libjxl bug: fields.cc extension state of LoopFilter leaks into FrameHeader (B.3, Annex N)
 headers/icc_prefix_extra_symbol.jxlt
 jpeg/box_jbrd_before_ftyp.jxlt
 jpeg/cs_acs_dct2x2.jxlt                                 # libjxl fails box decompression or JPEG reconstruction (pass 3); jxl-oxide does not check
@@ -231,7 +231,8 @@ modular/tree_bad_nested_left.jxlt
 modular/tree_bad_nested_right.jxlt
 modular/tree_bad_property.jxlt
 modular/tree_bad_split_max.jxlt
-modular/tree_depth_2047.jxlt
+modular/tree_depth_2047_level10.jxlt                    # libjxl bug: as tree_depth_2047, with jxll level 10
+modular/tree_depth_2047.jxlt                            # level 5 (no jxll): limit 64, either verdict conforms; see tree_depth_2047_level10
 vardct/acsinv_subsampled_dct8_beside_dct16.jxlt
 vardct/cencinv_primaries_degenerate.jxlt
 vardct/cencinv_white_x_range.jxlt

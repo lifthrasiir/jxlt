@@ -4,7 +4,7 @@ use std::process::ExitCode;
 use jxlt_dump::print::PosMode;
 
 const USAGE: &str = "usage:
-  jxlt dump [--pos=none|blocks|all] [--no-prelude] <in.jxl|-> [-o out.jxlt]
+  jxlt dump [--pos=none|blocks|all] [--no-prelude] [--frozen] <in.jxl|-> [-o out.jxlt]
   jxlt asm [--no-pos-check] <in.jxlt|-> [-o out.jxl]
   jxlt verify <in.jxl|->      dump, reassemble and compare; summarize annotations";
 
@@ -54,6 +54,7 @@ fn run() -> Result<(), String> {
                     "--pos=blocks" => opts.pos = PosMode::Blocks,
                     "--pos=all" => opts.pos = PosMode::All,
                     "--no-prelude" => opts.no_prelude = true,
+                    "--frozen" => opts.frozen = true,
                     _ => return Err(format!("unknown flag {f}\n{USAGE}")),
                 }
             }

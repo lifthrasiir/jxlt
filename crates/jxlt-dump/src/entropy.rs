@@ -1,6 +1,6 @@
 //! Entropy decoding (Annex C), traced. Ported from jxl-oxide/libjxl.
 
-use crate::trace::{Disp, Part, R, Reader, Tok, c, d};
+use crate::trace::{Disp, LiveSym, Mark, Part, R, Reader, Tok, c, d};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct HybridCfg {
@@ -313,6 +313,11 @@ pub struct PrefixHist {
 }
 
 impl PrefixHist {
+    /// The symbol of a zero-bit single-symbol code.
+    pub fn single_symbol(&self) -> Option<u16> {
+        self.single
+    }
+
     fn single(sym: u16, alphabet: usize) -> Self {
         let mut lengths = vec![0; alphabet];
         if (sym as usize) < alphabet {
@@ -543,6 +548,8 @@ pub enum Hists {
 
 #[derive(Debug, Clone)]
 pub struct Code {
+    /// Index in `Reader::codes`.
+    pub id: usize,
     /// Contexts requested by the caller (without the LZ77 distance context).
     pub num_ctx: u32,
     pub lz77: Option<Lz77Cfg>,
@@ -619,6 +626,18 @@ impl Code {
     }
 
     fn parse_inner(r: &mut Reader, num_ctx: u32, allow_lz77: bool) -> R<Code> {
+        let id = r.codes.len();
+        r.codes.push(None);
+        let pos = r.pos();
+        r.push(Tok::Mark(Mark::CodeBegin { id, pos }));
+        let code = Self::parse_header(r, num_ctx, allow_lz77, id)?;
+        let pos = r.pos();
+        r.push(Tok::Mark(Mark::CodeEnd { pos }));
+        r.codes[id] = Some(code.clone());
+        Ok(code)
+    }
+
+    fn parse_header(r: &mut Reader, num_ctx: u32, allow_lz77: bool, id: usize) -> R<Code> {
         r.begin("EntropyCode");
         r.note(format!("ctxs={num_ctx}"));
         let lz77 = if r.bool("lz77_enabled")? {
@@ -670,7 +689,7 @@ impl Code {
             Hists::Ans { log_alpha, hists: v }
         };
         r.end();
-        Ok(Code { num_ctx, lz77, clusters, configs, hists })
+        Ok(Code { id, num_ctx, lz77, clusters, configs, hists })
     }
 }
 
@@ -704,6 +723,8 @@ pub struct Stream<'c> {
 
 impl<'c> Stream<'c> {
     pub fn begin(code: &'c Code, r: &mut Reader) -> R<Self> {
+        let pos = r.pos();
+        r.push(Tok::Mark(Mark::StreamBegin { code: code.id, pos }));
         let mut state = 0;
         if matches!(code.hists, Hists::Ans { .. }) {
             state = r.bits(32, "ans_state")? as u32;
@@ -768,6 +789,7 @@ impl<'c> Stream<'c> {
         let cluster = self.code.clusters[ctx as usize] as usize;
         let mut parts = Vec::new();
         let annot;
+        let mut live = None;
         let v;
         if let Some(lz) = &self.code.lz77 {
             if self.num_to_copy > 0 {
@@ -803,9 +825,11 @@ impl<'c> Stream<'c> {
                     self.copy_pos += 1;
                     self.num_to_copy -= 1;
                     annot = format!("c={ctx} lz len={len} dist={raw} v={v}");
+                    live = Some(LiveSym::Lz(len as u64, raw as u64));
                 } else {
                     v = self.uint(r, &self.code.configs[cluster], token, &mut parts)?;
                     annot = format!("c={ctx} v={v}");
+                    live = Some(LiveSym::Val(v as u64));
                 }
             }
             let off = (self.num_decoded & 0xfffff) as usize;
@@ -819,8 +843,9 @@ impl<'c> Stream<'c> {
             let token = self.token(r, cluster, &mut parts)?;
             v = self.uint(r, &self.code.configs[cluster], token, &mut parts)?;
             annot = format!("c={ctx} v={v}");
+            live = Some(LiveSym::Val(v as u64));
         }
-        r.push(Tok::Sym { annot, parts });
+        r.push(Tok::Sym { annot, parts, ctx, live, label: String::new() });
         Ok(v)
     }
 
@@ -829,6 +854,8 @@ impl<'c> Stream<'c> {
         if matches!(self.code.hists, Hists::Ans { .. }) && self.state != 0x130000 {
             return r.invalid(format!("ANS final state {:#x} != 0x130000", self.state));
         }
+        let pos = r.pos();
+        r.push(Tok::Mark(Mark::StreamEnd { pos }));
         Ok(())
     }
 }

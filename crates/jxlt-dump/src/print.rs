@@ -293,7 +293,7 @@ impl<'p> Printer<'p> {
                 }
                 Tok::Annot(a) => self.line(&format!("<{a}>")),
                 Tok::Point(l) => self.line(&format!("${l};")),
-                Tok::Sym { annot, parts } => {
+                Tok::Sym { annot, parts, .. } => {
                     let mut l = format!("<{annot}>");
                     for p in parts {
                         match p {
@@ -310,6 +310,28 @@ impl<'p> Printer<'p> {
                         }
                     }
                     self.line(&l);
+                }
+                Tok::Mark(_) => {}
+                Tok::LiveCode { label, keys, frozen } => match frozen {
+                    None => self.line(&format!("${label} %code {{ {keys} }}")),
+                    Some(inner) => {
+                        self.line(&format!("${label} %code frozen {{ {keys} }} {{"));
+                        self.indent += 1;
+                        self.tokens(data, inner);
+                        self.indent -= 1;
+                        self.line("}");
+                    }
+                },
+                Tok::LiveSymbols { label, ctx, lines } => {
+                    let head = match ctx {
+                        Some(c) => format!("%symbols ${label} ctx={c}"),
+                        None => format!("%symbols ${label}"),
+                    };
+                    self.open(&head);
+                    for l in lines {
+                        self.line(l);
+                    }
+                    self.close();
                 }
                 Tok::View { name, bytes } => {
                     self.open(&format!("%view {name}"));

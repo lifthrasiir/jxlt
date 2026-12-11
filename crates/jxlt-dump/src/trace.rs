@@ -62,10 +62,32 @@ pub enum Tok {
     /// A zero-length label.
     Point(String),
     Splice { stream: String, from: u64, to: Option<u64> },
-    /// An entropy-coded symbol (frozen form).
-    Sym { annot: String, parts: Vec<Part> },
+    /// An entropy-coded symbol (frozen form). `live` is its value for the
+    /// live form; `None` for values produced by an LZ77 copy.
+    Sym { annot: String, parts: Vec<Part>, ctx: u32, live: Option<LiveSym>, label: String },
+    /// Structure of entropy-coded data, for the live form. Not printed.
+    Mark(Mark),
+    /// Live form of an entropy code header; `frozen` keeps the header bits.
+    LiveCode { label: String, keys: String, frozen: Option<Vec<Tok>> },
+    /// Live form of one symbol stream.
+    LiveSymbols { label: String, ctx: Option<u32>, lines: Vec<String> },
     /// A non-emitting alternative interpretation, shown as hex bytes.
     View { name: String, bytes: Vec<u8> },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LiveSym {
+    Val(u64),
+    /// LZ77 copy: (length, raw distance value).
+    Lz(u64, u64),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Mark {
+    CodeBegin { id: usize, pos: u64 },
+    CodeEnd { pos: u64 },
+    StreamBegin { code: usize, pos: u64 },
+    StreamEnd { pos: u64 },
 }
 
 #[derive(Debug, Clone)]
@@ -121,11 +143,13 @@ pub struct Reader<'a> {
     pos: u64,
     limit: u64,
     pub toks: Vec<Tok>,
+    /// Every entropy code parsed, by id (see `Mark::CodeBegin`).
+    pub codes: Vec<Option<crate::entropy::Code>>,
 }
 
 impl<'a> Reader<'a> {
     pub fn new(data: &'a [u8]) -> Self {
-        Reader { data, pos: 0, limit: 8 * data.len() as u64, toks: Vec::new() }
+        Reader { data, pos: 0, limit: 8 * data.len() as u64, toks: Vec::new(), codes: Vec::new() }
     }
 
     pub fn data(&self) -> &'a [u8] {
@@ -290,9 +314,13 @@ impl<'a> Reader<'a> {
 
     /// Appends text to the annotation of the most recent symbol.
     pub fn note_sym(&mut self, s: &str) {
-        if let Some(Tok::Sym { annot, .. }) = self.toks.last_mut() {
+        if let Some(Tok::Sym { annot, label, .. }) = self.toks.last_mut() {
             annot.push(' ');
             annot.push_str(s);
+            if !label.is_empty() {
+                label.push(' ');
+            }
+            label.push_str(s);
         }
     }
 

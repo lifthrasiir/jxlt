@@ -6,6 +6,7 @@ pub mod frame;
 pub mod entropy;
 pub mod features;
 pub mod headers;
+pub mod live;
 pub mod modular;
 pub mod print;
 pub mod sections;
@@ -21,6 +22,8 @@ pub const PRELUDE: &str = "jxl-2024";
 pub struct Options {
     pub pos: PosMode,
     pub no_prelude: bool,
+    /// Keep entropy-coded data in the frozen (bit-level) form.
+    pub frozen: bool,
 }
 
 pub fn dump(data: &[u8], opts: &Options) -> String {
@@ -42,15 +45,17 @@ pub fn dump(data: &[u8], opts: &Options) -> String {
             let mut cr = Reader::new(&cs);
             codestream::dump_codestream(&mut cr, &cs_opts);
             annotate_file_pos(&mut cr.toks, &segs);
+            let toks = finish_toks(&cs, cr, opts);
             p.open("%stream cs");
-            p.tokens(&cs, &cr.toks);
+            p.tokens(&cs, &toks);
             p.close();
         }
     } else if data.starts_with(&[0xff, 0x0a]) {
         let mut r = Reader::new(data);
         codestream::dump_codestream(&mut r, &cs_opts);
+        let toks = finish_toks(data, r, opts);
         p.open("%stream cs");
-        p.tokens(data, &r.toks);
+        p.tokens(data, &toks);
         p.close();
     } else {
         let mut r = Reader::new(data);
@@ -83,4 +88,8 @@ fn annotate_file_pos(toks: &mut [trace::Tok], segs: &[container::Segment]) {
             _ => {}
         }
     }
+}
+
+fn finish_toks(data: &[u8], r: Reader, opts: &Options) -> Vec<trace::Tok> {
+    if opts.frozen { r.toks } else { live::liven(data, r.toks, &r.codes) }
 }

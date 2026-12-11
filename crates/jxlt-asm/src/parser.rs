@@ -986,7 +986,10 @@ impl<'a> Parser<'a> {
                 self.next()?;
                 let mut v = Vec::new();
                 while !self.eat_punct(']')? {
-                    v.push(self.expect_int()?.0);
+                    let x = self.expect_int()?.0;
+                    // `x*n` repeats x n times.
+                    let n = if self.eat_punct('*')? { self.expect_uint("repeat count", 1 << 24)?.0 } else { 1 };
+                    v.extend(std::iter::repeat_n(x, n as usize));
                 }
                 KeyValue::List(v)
             }

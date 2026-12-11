@@ -160,3 +160,36 @@ fn garbage_roundtrip() {
     }
     check("empty", &[], PosMode::Blocks);
 }
+
+#[test]
+fn frozen_roundtrip() {
+    for (name, data) in fixtures() {
+        let text = jxlt_dump::dump(&data, &jxlt_dump::Options { frozen: true, ..Default::default() });
+        assert!(!text.contains("%symbols"), "{name}: --frozen still uses the live form");
+        assert_eq!(jxlt_asm::assemble(&name, &text, &Default::default()).unwrap(), data, "{name}");
+    }
+}
+
+/// Symbol streams of valid files use the live form; only streams nested in
+/// frozen headers (context maps) may stay frozen.
+#[test]
+fn live_form_used() {
+    for (name, data) in fixtures() {
+        let text = jxlt_dump::dump(&data, &Default::default());
+        let mut depth_frozen = 0i32;
+        let mut depth = 0i32;
+        for line in text.lines() {
+            let l = line.trim();
+            if l.contains("%code frozen") {
+                depth_frozen = depth + 1;
+            }
+            depth += l.matches('{').count() as i32 - l.matches('}').count() as i32;
+            if depth_frozen > 0 && depth < depth_frozen {
+                depth_frozen = 0;
+            }
+            if l.starts_with("<c=") && depth_frozen == 0 {
+                panic!("{name}: frozen symbol outside a frozen header: {l}");
+            }
+        }
+    }
+}

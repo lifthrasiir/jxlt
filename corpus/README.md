@@ -13,6 +13,7 @@ corpus/
   harness/jxl_decode.c       libjxl decode harness (verdict + coverage)
   harness/build.sh           builds the harness with coverage instrumentation
   run.py                     check / bless / coverage / agree
+  regen.py                   re-dump plain-dump cases after dumper changes
   known-disagreements.txt    cases where jxlt dump and libjxl disagree, for now
 ```
 
@@ -74,3 +75,12 @@ corpus/run.py agree                  # dumper markers vs recorded verdicts
 
 `CORPUS_OUT` sets the scratch directory (default `target/corpus`); use a
 separate one per concurrent run.
+
+## After dumper changes
+
+`corpus/regen.py` (dry run; `--write` to apply) re-dumps every case whose
+text is a plain dump: same field skeleton as a fresh dump (names and values,
+ignoring annotations, positions, encodings, entropy-coded bodies and jbrd
+contents), no comments besides the header, not in `entropy/` (hand-made
+entropy headers), and under 200 KB. Header lines and collapse options are
+kept and the bytes cannot change. The cases it lists need a manual merge.

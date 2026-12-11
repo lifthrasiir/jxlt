@@ -48,7 +48,7 @@ jxlt asm in.jxlt -o out.jxl     # back to bytes
 
 ## The language
 
-The language is layered, and the assembler core knows only field *encodings*, never bundle schemas.
+The language is layered, and the assembler core knows only field *encodings*, never bundle schemas. [`SYNTAX.md`](SYNTAX.md) is the complete reference.
 
 - **L0, raw items.** Bits and bytes: `u3 5`, `b"01100"`, `x"ff 0a"`, `"JX"`, `be32 …`, `u64 …`, `align`.
 - **L1, field encodings.** JPEG XL's `U32[0 | 1 | u4+2 | u6+18]`, `U64` and `F16`, with the selector chosen automatically or pinned (`U32[…].1`, `U64.3+2`) to write non-canonical forms.

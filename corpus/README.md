@@ -12,9 +12,12 @@ corpus/
   gen/<area>.py              generators, for families of similar cases (optional)
   harness/jxl_decode.c       libjxl decode harness (verdict + coverage)
   harness/build.sh           builds the harness with coverage instrumentation
+  harness/oxide/main.rs      jxl-oxide decode harness (same output format)
+  harness/build-oxide.sh     builds it with coverage instrumentation
   run.py                     check / bless / coverage / agree
   regen.py                   re-dump plain-dump cases after dumper changes
   known-disagreements.txt    cases where jxlt dump and libjxl disagree, for now
+  known-oxide-disagreements.txt  cases where jxl-oxide and libjxl disagree
 ```
 
 Areas: `headers`, `frame`, `modular`, `entropy`, `features`, `vardct`,
@@ -73,8 +76,30 @@ corpus/run.py coverage --uncovered splines.cc   # annotated source of a file
 corpus/run.py agree                  # dumper markers vs recorded verdicts
 ```
 
+### jxl-oxide
+
+The corpus also measures [jxl-oxide](https://github.com/tirr-c/jxl-oxide).
+Its harness prints verdicts in the same format; its passes feed the input
+byte by byte and in chunks with partial renders (1, 2), crop (2), reconstruct
+JPEG and read boxes (3), and request other output color encodings and ICC
+profiles (4 and up).
+
+```
+corpus/harness/build-oxide.sh /path/to/jxl-oxide /path/to/out   # prints the harness path
+export JXL_OXIDE_HARNESS=/path/to/out/jxl_oxide_decode
+corpus/run.py --oxide coverage --table 30
+corpus/run.py --oxide coverage --uncovered jxl-modular/
+corpus/run.py --oxide check          # jxl-oxide vs the recorded libjxl verdicts
+```
+
+`# expect:` stays libjxl's verdict (`bless` refuses `--oxide`). `--oxide
+check` compares accept/reject (main pass and passes 1-3), size and frame
+count only, and lists the cases that differ, panic or time out; those
+already known, with the reason, are in `known-oxide-disagreements.txt`.
+
 `CORPUS_OUT` sets the scratch directory (default `target/corpus`); use a
-separate one per concurrent run.
+separate one per concurrent run (`--oxide` defaults to
+`target/corpus-oxide`).
 
 ## After dumper changes
 

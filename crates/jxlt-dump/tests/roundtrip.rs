@@ -389,3 +389,15 @@ fn ac_group_reads_zeros_past_the_end() {
     let dump = jxlt_dump::dump(&bytes, &Default::default());
     assert!(dump.contains("Invalid AC: nzeros at end of block is 21"), "{}", dump.lines().filter(|l| l.contains("<!error")).collect::<Vec<_>>().join("\n"));
 }
+
+/// An empty brotli payload dumps as an empty `%view brotli {}`, which lint
+/// must accept as zero bytes.
+#[test]
+fn lint_accepts_empty_view() {
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../corpus/cases/jpeg/jbrd_empty_payload_ok.jxlt");
+    let text = std::fs::read_to_string(path).unwrap();
+    let bytes = jxlt_asm::assemble("t", &text, &Default::default()).unwrap();
+    let dump = jxlt_dump::dump(&bytes, &Default::default());
+    assert!(dump.contains("%view brotli {\n"));
+    assert_eq!(jxlt_dump::lint::lint("t", &dump).unwrap(), Vec::<String>::new());
+}

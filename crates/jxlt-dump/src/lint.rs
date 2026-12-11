@@ -352,8 +352,12 @@ pub fn lint(name: &str, src: &str) -> Result<Vec<String>, String> {
     Ok(diags)
 }
 
-/// The bytes a view body denotes (it is ordinary JXLT data).
+/// The bytes a view body denotes (it is ordinary JXLT data; an empty body is
+/// no bytes, while an empty document is an error to the assembler).
 fn view_bytes(body: &str) -> Result<Vec<u8>, String> {
+    if body.trim().is_empty() {
+        return Ok(Vec::new());
+    }
     jxlt_asm::assemble("view", &format!("%jxlt 1\n{body}\n"), &Default::default()).map_err(|e| e.to_string())
 }
 

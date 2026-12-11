@@ -293,3 +293,16 @@ fn quant_tables_checked_when_computed() {
     let redump = jxlt_dump::dump(&bytes, &Default::default());
     assert!(redump.contains("Invalid quantization table"), "out-of-range weights not detected");
 }
+
+/// A frozen %code whose keys disagree with its header bits gets a specific
+/// diagnostic, even when the disagreement keeps the text from assembling.
+#[test]
+fn lint_checks_frozen_header_keys() {
+    let data = std::fs::read(data_dir().join("d0_gray.jxl")).unwrap();
+    let text = jxlt_dump::dump(&data, &Default::default());
+    let from = "%code frozen { ctxs=2 hybrid[0]=(4,1,2)";
+    assert!(text.contains(from));
+    let edited = text.replacen(from, "%code frozen { ctxs=2 hybrid[0]=(4,0,0)", 1);
+    let err = jxlt_dump::lint::lint("t", &edited).unwrap_err();
+    assert!(err.contains("hybrid[0]: keys say `(4,0,0)`, header says `(4,1,2)`"), "{err}");
+}

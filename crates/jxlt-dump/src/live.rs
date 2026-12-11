@@ -164,7 +164,7 @@ fn symbols_text(label: &str, ctx: Option<u32>, lines: &[String]) -> String {
 }
 
 /// Key sets for ladder steps 1–3 and the frozen keys.
-fn keys(code: &Code, step: u32) -> String {
+pub(crate) fn keys(code: &Code, step: u32) -> String {
     let mut k = format!("ctxs={}", code.num_ctx);
     let hy: Vec<String> =
         code.configs.iter().map(|h| format!("({},{},{})", h.split_exponent, h.msb_in_token, h.lsb_in_token)).collect();

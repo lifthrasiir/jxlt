@@ -128,14 +128,85 @@ pub fn normalize(counts: &[u64]) -> Vec<u16> {
 
 // ---------------------------------------------------------------- ANS
 
-#[derive(Debug, Clone, Copy, Default)]
+#[derive(Debug, Clone, Copy)]
 struct Bucket {
     alias_symbol: u16,
     alias_cutoff: u16,
     alias_offset: u16,
 }
 
-/// The alias table of Annex C, and its inverse for encoding.
+/// The alias table of Annex C (shared by the assembler and the dumper).
+#[derive(Debug, Clone)]
+pub struct AliasTable {
+    buckets: Vec<Bucket>,
+    log_bucket_size: u32,
+}
+
+impl AliasTable {
+    /// `dist` has `4096 >> log_bucket_size` entries summing to 4096.
+    pub fn new(dist: &[u16], log_bucket_size: u32) -> AliasTable {
+        let table_size = dist.len();
+        let bucket_size = 1u16 << log_bucket_size;
+        if let Some(single) = dist.iter().position(|&x| x == 4096) {
+            let buckets = (0..table_size)
+                .map(|i| Bucket { alias_symbol: single as u16, alias_cutoff: 0, alias_offset: bucket_size * i as u16 })
+                .collect();
+            return AliasTable { buckets, log_bucket_size };
+        }
+        struct W {
+            sym: u16,
+            off: u16,
+            cutoff: u16,
+        }
+        let mut w: Vec<W> = dist.iter().map(|&x| W { sym: 0, off: 0, cutoff: x }).collect();
+        let mut under = Vec::new();
+        let mut over = Vec::new();
+        for (i, b) in w.iter().enumerate() {
+            match b.cutoff.cmp(&bucket_size) {
+                std::cmp::Ordering::Less => under.push(i),
+                std::cmp::Ordering::Equal => {}
+                std::cmp::Ordering::Greater => over.push(i),
+            }
+        }
+        while let (Some(o), Some(u)) = (over.pop(), under.pop()) {
+            let by = bucket_size - w[u].cutoff;
+            w[o].cutoff -= by;
+            w[u].sym = o as u16;
+            w[u].off = w[o].cutoff;
+            match w[o].cutoff.cmp(&bucket_size) {
+                std::cmp::Ordering::Less => under.push(o),
+                std::cmp::Ordering::Equal => {}
+                std::cmp::Ordering::Greater => over.push(o),
+            }
+        }
+        let buckets = w
+            .iter()
+            .enumerate()
+            .map(|(i, b)| {
+                if b.cutoff == bucket_size {
+                    Bucket { alias_symbol: i as u16, alias_cutoff: 0, alias_offset: 0 }
+                } else {
+                    Bucket { alias_symbol: b.sym, alias_cutoff: b.cutoff, alias_offset: b.off.wrapping_sub(b.cutoff) }
+                }
+            })
+            .collect();
+        AliasTable { buckets, log_bucket_size }
+    }
+
+    /// Maps the low 12 bits of the state to (symbol, offset within symbol).
+    pub fn lookup(&self, idx: u32) -> (usize, u32) {
+        let i = (idx >> self.log_bucket_size) as usize;
+        let pos = idx & ((1 << self.log_bucket_size) - 1);
+        let b = self.buckets[i];
+        if pos >= b.alias_cutoff as u32 {
+            (b.alias_symbol as usize, (b.alias_offset as u32).wrapping_add(pos) & 0xffff)
+        } else {
+            (i, pos)
+        }
+    }
+}
+
+/// The alias table and its inverse, for encoding.
 pub struct AnsTable {
     pub dist: Vec<u16>,
     /// `inv[s][o]`: the 12-bit slot decoding to symbol `s` at offset `o`.
@@ -144,74 +215,13 @@ pub struct AnsTable {
 
 impl AnsTable {
     pub fn new(mut dist: Vec<u16>, log_alpha: u32) -> AnsTable {
-        let table_size = 1usize << log_alpha;
-        dist.resize(table_size, 0);
-        let log_bucket_size = 12 - log_alpha;
-        let bucket_size = 1u16 << log_bucket_size;
-        let buckets: Vec<Bucket> = if let Some(single) = dist.iter().position(|&x| x == 4096) {
-            (0..table_size)
-                .map(|i| Bucket {
-                    alias_symbol: single as u16,
-                    alias_cutoff: 0,
-                    alias_offset: bucket_size * i as u16,
-                })
-                .collect()
-        } else {
-            struct W {
-                dist: u16,
-                sym: u16,
-                off: u16,
-                cutoff: u16,
-            }
-            let mut w: Vec<W> =
-                dist.iter().enumerate().map(|(i, &x)| W { dist: x, sym: i as u16, off: 0, cutoff: x }).collect();
-            let mut under = Vec::new();
-            let mut over = Vec::new();
-            for (i, b) in w.iter().enumerate() {
-                match b.dist.cmp(&bucket_size) {
-                    std::cmp::Ordering::Less => under.push(i),
-                    std::cmp::Ordering::Equal => {}
-                    std::cmp::Ordering::Greater => over.push(i),
-                }
-            }
-            while let (Some(o), Some(u)) = (over.pop(), under.pop()) {
-                let by = bucket_size - w[u].cutoff;
-                w[o].cutoff -= by;
-                w[u].sym = o as u16;
-                w[u].off = w[o].cutoff;
-                match w[o].cutoff.cmp(&bucket_size) {
-                    std::cmp::Ordering::Less => under.push(o),
-                    std::cmp::Ordering::Equal => {}
-                    std::cmp::Ordering::Greater => over.push(o),
-                }
-            }
-            (0..table_size)
-                .map(|i| {
-                    let b = &w[i];
-                    if b.cutoff == bucket_size {
-                        Bucket { alias_symbol: i as u16, alias_cutoff: 0, alias_offset: 0 }
-                    } else {
-                        Bucket {
-                            alias_symbol: b.sym,
-                            alias_cutoff: b.cutoff,
-                            alias_offset: b.off.wrapping_sub(b.cutoff),
-                        }
-                    }
-                })
-                .collect()
-        };
+        dist.resize(1usize << log_alpha, 0);
+        let alias = AliasTable::new(&dist, 12 - log_alpha);
         let mut inv: Vec<Vec<u16>> = dist.iter().map(|&f| vec![0; f as usize]).collect();
         for idx in 0..4096u32 {
-            let i = (idx >> log_bucket_size) as usize;
-            let pos = idx & ((1 << log_bucket_size) - 1);
-            let b = buckets[i];
-            let (s, o) = if pos >= b.alias_cutoff as u32 {
-                (b.alias_symbol as usize, ((b.alias_offset as u32).wrapping_add(pos) & 0xffff) as usize)
-            } else {
-                (i, pos as usize)
-            };
-            if o < inv[s].len() {
-                inv[s][o] = idx as u16;
+            let (s, o) = alias.lookup(idx);
+            if let Some(slot) = inv[s].get_mut(o as usize) {
+                *slot = idx as u16;
             }
         }
         AnsTable { dist, inv }

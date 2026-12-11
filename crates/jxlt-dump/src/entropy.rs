@@ -15,10 +15,7 @@ impl HybridCfg {
     }
 }
 
-/// Number of bits needed to store values in `0..=x`.
-pub fn add_log2_ceil(x: u32) -> u32 {
-    if x >= 0x8000_0000 { 32 } else { (x + 1).next_power_of_two().trailing_zeros() }
-}
+pub use jxlt_asm::entropy::enc::add_log2_ceil;
 
 fn hybrid_cfg(r: &mut Reader, log_alpha: u32) -> R<HybridCfg> {
     r.begin("HybridUintConfig");
@@ -40,20 +37,10 @@ fn hybrid_cfg(r: &mut Reader, log_alpha: u32) -> R<HybridCfg> {
 
 // ---------------------------------------------------------------- ANS
 
-#[derive(Debug, Clone, Copy, Default)]
-struct Bucket {
-    alias_symbol: u16,
-    alias_cutoff: u16,
-    alias_offset: u16,
-    dist: u16,
-    alias_dist: u16,
-}
-
 #[derive(Debug, Clone)]
 pub struct AnsHist {
     pub dist: Vec<u16>,
-    buckets: Vec<Bucket>,
-    log_bucket_size: u32,
+    alias: jxlt_asm::entropy::enc::AliasTable,
 }
 
 fn read_u8_untraced(r: &mut Reader) -> R<u32> {
@@ -225,77 +212,14 @@ impl AnsHist {
     }
 
     pub fn with_dist(dist: Vec<u16>, log_bucket_size: u32) -> AnsHist {
-        let bucket_size = 1u16 << log_bucket_size;
-        let table_size = dist.len();
-        if let Some(single) = dist.iter().position(|&x| x == 4096) {
-            let buckets = (0..table_size)
-                .map(|i| Bucket {
-                    alias_symbol: single as u16,
-                    alias_cutoff: 0,
-                    alias_offset: bucket_size * i as u16,
-                    dist: dist[i],
-                    alias_dist: 4096,
-                })
-                .collect();
-            return AnsHist { dist, buckets, log_bucket_size };
-        }
-        struct W {
-            dist: u16,
-            sym: u16,
-            off: u16,
-            cutoff: u16,
-        }
-        let mut w: Vec<W> =
-            dist.iter().enumerate().map(|(i, &x)| W { dist: x, sym: i as u16, off: 0, cutoff: x }).collect();
-        let mut under = Vec::new();
-        let mut over = Vec::new();
-        for (i, b) in w.iter().enumerate() {
-            match b.dist.cmp(&bucket_size) {
-                std::cmp::Ordering::Less => under.push(i),
-                std::cmp::Ordering::Equal => {}
-                std::cmp::Ordering::Greater => over.push(i),
-            }
-        }
-        while let (Some(o), Some(u)) = (over.pop(), under.pop()) {
-            let by = bucket_size - w[u].cutoff;
-            w[o].cutoff -= by;
-            w[u].sym = o as u16;
-            w[u].off = w[o].cutoff;
-            match w[o].cutoff.cmp(&bucket_size) {
-                std::cmp::Ordering::Less => under.push(o),
-                std::cmp::Ordering::Equal => {}
-                std::cmp::Ordering::Greater => over.push(o),
-            }
-        }
-        let buckets = (0..table_size)
-            .map(|i| {
-                let b = &w[i];
-                if b.cutoff == bucket_size {
-                    Bucket { alias_symbol: i as u16, alias_cutoff: 0, alias_offset: 0, dist: b.dist, alias_dist: b.dist }
-                } else {
-                    Bucket {
-                        alias_symbol: b.sym,
-                        alias_cutoff: b.cutoff,
-                        alias_offset: b.off.wrapping_sub(b.cutoff),
-                        dist: b.dist,
-                        alias_dist: w[b.sym as usize].dist,
-                    }
-                }
-            })
-            .collect();
-        AnsHist { dist, buckets, log_bucket_size }
+        let alias = jxlt_asm::entropy::enc::AliasTable::new(&dist, log_bucket_size);
+        AnsHist { dist, alias }
     }
 
-    /// Maps the low 12 bits of the state to (symbol, offset within symbol).
+    /// Maps the low 12 bits of the state to (symbol, offset, frequency).
     pub fn lookup(&self, idx: u32) -> (u32, u32, u32) {
-        let i = (idx >> self.log_bucket_size) as usize;
-        let pos = idx & ((1 << self.log_bucket_size) - 1);
-        let b = self.buckets[i];
-        if pos >= b.alias_cutoff as u32 {
-            (b.alias_symbol as u32, (b.alias_offset as u32).wrapping_add(pos) & 0xffff, b.alias_dist as u32)
-        } else {
-            (i as u32, pos, b.dist as u32)
-        }
+        let (s, o) = self.alias.lookup(idx);
+        (s as u32, o, self.dist[s] as u32)
     }
 }
 

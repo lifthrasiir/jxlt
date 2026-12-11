@@ -80,7 +80,11 @@ static Result run(const uint8_t *data, size_t size, Mode m) {
   JxlDecoderSetCoalescing(dec, m.coalesce ? JXL_TRUE : JXL_FALSE);
   if (m.boxes) JxlDecoderSetDecompressBoxes(dec, JXL_TRUE);
   if (m.progressive) JxlDecoderSetProgressiveDetail(dec, kPasses);
-  if (m.output) JxlDecoderSetCms(dec, *JxlGetDefaultCms());
+  if (m.output) {
+    JxlDecoderSetCms(dec, *JxlGetDefaultCms());
+    /* Read with the headers, so it must be set before decoding starts. */
+    JxlDecoderSetDesiredIntensityTarget(dec, m.output == 1 ? 80.f : 1000.f);
+  }
   if (m.output == 1) {
     JxlDecoderSetKeepOrientation(dec, JXL_TRUE);
     JxlDecoderSetUnpremultiplyAlpha(dec, JXL_TRUE);
@@ -147,10 +151,7 @@ static Result run(const uint8_t *data, size_t size, Mode m) {
           JxlDecoderGetColorAsICCProfile(dec, JXL_COLOR_PROFILE_TARGET_DATA, p, icc);
           free(p);
         }
-        if (m.output) {
-          JxlDecoderSetDesiredIntensityTarget(dec, m.output == 1 ? 80.f : 1000.f);
-          set_output_profile(dec, info.num_color_channels == 1, m.output == 2);
-        }
+        if (m.output) set_output_profile(dec, info.num_color_channels == 1, m.output == 2);
         break;
       }
       case JXL_DEC_NEED_PREVIEW_OUT_BUFFER: {

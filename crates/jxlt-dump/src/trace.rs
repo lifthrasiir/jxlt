@@ -149,11 +149,14 @@ pub struct Reader<'a> {
     pub jbrd: Option<crate::jbrd::Info>,
     /// What the first frame says about JPEG reconstruction.
     pub jpeg_frame: Option<crate::jbrd::FrameFacts>,
+    /// Reads past the limit give zero bits instead of failing, as libjxl's
+    /// bit reader does; the caller checks `pos() > limit()` afterwards.
+    pub zero_fill: bool,
 }
 
 impl<'a> Reader<'a> {
     pub fn new(data: &'a [u8]) -> Self {
-        Reader { data, pos: 0, limit: 8 * data.len() as u64, toks: Vec::new(), codes: Vec::new(), jbrd: None, jpeg_frame: None }
+        Reader { data, pos: 0, limit: 8 * data.len() as u64, toks: Vec::new(), codes: Vec::new(), jbrd: None, jpeg_frame: None, zero_fill: false }
     }
 
     pub fn data(&self) -> &'a [u8] {
@@ -207,16 +210,20 @@ impl<'a> Reader<'a> {
     /// Reads `n` bits without recording a token.
     pub fn read_untraced(&mut self, n: u32) -> R<u64> {
         debug_assert!(n <= 64);
+        let mut n_in = n;
         if self.pos + n as u64 > self.limit {
-            return Err(Error::Eof { at: self.pos, want: n as u64, limit: self.limit });
+            if !self.zero_fill {
+                return Err(Error::Eof { at: self.pos, want: n as u64, limit: self.limit });
+            }
+            n_in = self.limit.saturating_sub(self.pos) as u32;
         }
         let mut v = 0u64;
         let mut i = 0;
-        while i < n {
+        while i < n_in {
             let p = self.pos + i as u64;
             let byte = self.data[(p / 8) as usize] as u64;
             let off = (p % 8) as u32;
-            let take = (8 - off).min(n - i);
+            let take = (8 - off).min(n_in - i);
             v |= ((byte >> off) & ((1 << take) - 1)) << i;
             i += take;
         }

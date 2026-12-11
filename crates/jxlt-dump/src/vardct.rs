@@ -12,7 +12,7 @@ use crate::entropy::{self, Code, Stream};
 use crate::frame::{FLAG_USE_DC_FRAME, FrameInfo};
 use crate::modular::{self, Channel, Image};
 use crate::sections::FrameState;
-use crate::trace::{R, Reader, c, d};
+use crate::trace::{Error, R, Reader, c, d};
 
 const NUM_QUANT_TABLES: u64 = 17;
 const NUM_ORDERS: u32 = 13;
@@ -608,7 +608,20 @@ fn zero_density_context(nonzeros_left: usize, k: usize, covered: usize, log2_cov
     (COEFF_NUM_NONZERO_CONTEXT[nzl] as usize + COEFF_FREQ_CONTEXT[k] as usize) * 2 + prev
 }
 
+/// Like libjxl, reads past the end of the section give zeros: the per-block
+/// checks and the ANS final state come before the bounds check.
 pub fn pass_group(r: &mut Reader, st: &mut FrameState, pass: u32, group: u64) -> R<()> {
+    r.zero_fill = true;
+    let res = pass_group_inner(r, st, pass, group);
+    r.zero_fill = false;
+    res?;
+    if r.pos() > r.limit() {
+        return Err(Error::Eof { at: r.limit(), want: r.pos() - r.limit(), limit: r.limit() });
+    }
+    Ok(())
+}
+
+fn pass_group_inner(r: &mut Reader, st: &mut FrameState, pass: u32, group: u64) -> R<()> {
     let f = st.f;
     let v = &st.vardct;
     if !v.have_lf_global || !v.hf_global_done {

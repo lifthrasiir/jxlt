@@ -377,3 +377,15 @@ fn libjxl_ans_codes_are_live() {
     let text = jxlt_dump::dump(&data, &Default::default());
     assert!(text.contains("hist.rule=libjxl_0_12") && !text.contains("%code frozen"), "{text}");
 }
+
+/// libjxl reads zeros past the end of an AC group and checks the bounds only
+/// after the group: a block whose coefficients run past the end fails the
+/// per-block checks first, as in libjxl.
+#[test]
+fn ac_group_reads_zeros_past_the_end() {
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../corpus/cases/jpeg/cs_nzeros_left.jxlt");
+    let text = std::fs::read_to_string(path).unwrap();
+    let bytes = jxlt_asm::assemble("t", &text, &Default::default()).unwrap();
+    let dump = jxlt_dump::dump(&bytes, &Default::default());
+    assert!(dump.contains("Invalid AC: nzeros at end of block is 21"), "{}", dump.lines().filter(|l| l.contains("<!error")).collect::<Vec<_>>().join("\n"));
+}
